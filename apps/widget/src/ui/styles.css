@@ -35,7 +35,9 @@
 }
 
 .ac-bottom-right { right: 20px; bottom: 20px; }
-.ac-bottom-left { left: 20px; bottom: 20px; align-items: flex-start; }
+/* El sitio anfitrión puede mover la burbuja definiendo --aditum-chat-left / --aditum-chat-bottom en <body>
+   (p. ej. para no tapar su menú); sin esas variables queda a 20 px de la esquina, como siempre. */
+.ac-bottom-left { left: var(--aditum-chat-left, 20px); bottom: var(--aditum-chat-bottom, 20px); align-items: flex-start; }
 
 .ac-icon {
   font-family: "Material Symbols Rounded";
