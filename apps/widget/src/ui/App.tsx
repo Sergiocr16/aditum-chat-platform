@@ -43,6 +43,9 @@ export function App({ settings, onReady, emit }: Props) {
   // Escritorio: pestaña del widget izquierdo (el widget original completo).
   const [tabIzq, setTabIzq] = useState<'inicio' | 'tickets'>('inicio');
   const [state, setState] = useState<SessionState>({ status: 'idle' });
+  // The site's widget config, as soon as widgetSession answers (before the
+  // Firebase sign-in finishes), so the FAB can paint in its real color early.
+  const [earlyCfg, setEarlyCfg] = useState<WidgetSessionResponse['widgetConfig'] | null>(null);
   const [directas, setDirectas] = useState<Doc<Conversation>[]>([]);
   const [grupo, setGrupo] = useState<Doc<Conversation> | null>(null);
 
@@ -102,6 +105,7 @@ export function App({ settings, onReady, emit }: Props) {
     (async () => {
       try {
         const session = await openSession(settings);
+        if (!cancelled) setEarlyCfg(session.widgetConfig);
         const fb = getWidgetFirebase(usesEmulators(settings));
         await signIn(fb, session.token);
         if (!cancelled) setState({ status: 'ready', session, fb });
@@ -208,7 +212,11 @@ export function App({ settings, onReady, emit }: Props) {
   const idioma = state.status === 'ready' ? state.session.idioma : 'es';
   const t = useMemo(() => makeT(widgetMessages, idioma), [idioma]);
   // Prioridad: override del snippet del host → config por sitio (consola) → default.
-  const sessionCfg = state.status === 'ready' ? state.session.widgetConfig : null;
+  const sessionCfg = state.status === 'ready' ? state.session.widgetConfig : earlyCfg;
+  // Until the site's config arrives the FAB isn't drawn at all: painting it with
+  // the default navy and then switching to the site's color (or position)
+  // flashed. On a failed session it shows with the defaults so the error is reachable.
+  const configLista = sessionCfg !== null || state.status === 'error';
   const color = settings.config?.color ?? sessionCfg?.color ?? '#123C68';
   const accent = settings.config?.accent ?? sessionCfg?.accent ?? '#E8EEF5';
   const colorBurbuja = settings.config?.colorBurbuja ?? sessionCfg?.colorBurbuja ?? color;
@@ -528,7 +536,7 @@ export function App({ settings, onReady, emit }: Props) {
           )}
         </div>
       )}
-      {!ocultarBurbuja && (
+      {configLista && !ocultarBurbuja && (
         <button
           class="ac-bubble"
           aria-label="Abrir chat"
