@@ -764,7 +764,8 @@ function WidgetPreview({
           <div
             className="flex h-12 w-12 items-center justify-center text-white shadow-raised"
             style={{
-              background: config.colorBurbuja ?? config.color,
+              // Same gradient as the widget's `.ac-bubble` (styles.css).
+              background: launcherGradient(config.colorBurbuja ?? config.color),
               borderRadius: derecha ? '50% 50% 8px 50%' : '50% 50% 50% 8px',
             }}
           >
@@ -823,8 +824,30 @@ function PreviewBoton({
   );
 }
 
-/** Mirror of the widget's default launcher icon (apps/widget/src/ui/launcher-icon.png). */
+/** Mirror of the widget FAB's background gradient (`.ac-bubble` in apps/widget/src/ui/styles.css). */
+function launcherGradient(color: string) {
+  return `linear-gradient(160deg, color-mix(in srgb, ${color} 78%, #fff) 0%, ${color} 55%, color-mix(in srgb, ${color} 86%, #000) 100%)`;
+}
+
+/** Mirror of the widget's default launcher icon (apps/widget/src/ui/LauncherIcon.tsx). */
 function LauncherIconPreview() {
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src="/launcher-icon.png" width={34} height={34} alt="" className="block" />;
+  return (
+    <svg
+      width={26}
+      height={26}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.9}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="block"
+    >
+      <path d="M4 14v-3a8 8 0 1 1 16 0v3" />
+      <path d="M4 14a2 2 0 0 1 2-2h1a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" />
+      <path d="M15 14a2 2 0 0 1 2-2h1a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2z" />
+      <path d="M20 17v1.5a3.5 3.5 0 0 1-3.5 3.5H12" />
+    </svg>
+  );
 }

@@ -56,8 +56,8 @@ demo/           Host-simulator page. scripts/verify-*.mjs headless checks.
 - **Branding from config:** `--ac-primary` (color), `--ac-accent`, and `--ac-bubble`
   (`colorBurbuja`, falls back to color) are set in App.tsx. The home greeting uses
   `cfg.saludo` with `{nombre}` templating (empty = i18n default). The FAB's default icon is
-  `ui/LauncherIcon.tsx` (`launcher-icon.png` inlined as data URI; the console preview mirrors
-  `apps/dashboard/public/launcher-icon.png` — keep in sync).
+  `ui/LauncherIcon.tsx` (inline SVG headset in `currentColor`; the console preview
+  `LauncherIconPreview` in `WidgetConfigTab.tsx` draws the same paths — keep in sync).
 
 ## Notes
 
