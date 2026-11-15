@@ -34,10 +34,16 @@
   gap: 12px;
 }
 
-.ac-bottom-right { right: 20px; bottom: 20px; }
+.ac-bottom-right { --ac-off-x: 20px; --ac-off-y: 20px; right: var(--ac-off-x); bottom: var(--ac-off-y); }
 /* El sitio anfitrión puede mover la burbuja definiendo --aditum-chat-left / --aditum-chat-bottom en <body>
-   (p. ej. para no tapar su menú); sin esas variables queda a 20 px de la esquina, como siempre. */
-.ac-bottom-left { left: var(--aditum-chat-left, 20px); bottom: var(--aditum-chat-bottom, 20px); align-items: flex-start; }
+   (p. ej. para no tapar su menú); sin esas variables queda a 20 px de la esquina, como siempre.
+   --ac-off-x / --ac-off-y = actual distance from the anchored corner; the panel
+   sizes subtract it so a moved widget never runs off the viewport. */
+.ac-bottom-left {
+  --ac-off-x: var(--aditum-chat-left, 20px);
+  --ac-off-y: var(--aditum-chat-bottom, 20px);
+  left: var(--ac-off-x); bottom: var(--ac-off-y); align-items: flex-start;
+}
 
 .ac-icon {
   font-family: "Material Symbols Rounded";
@@ -111,8 +117,9 @@
 /* ---------- panel ---------- */
 .ac-panel {
   width: 380px;
-  height: min(730px, calc(100vh - 110px));
-  height: min(730px, calc(100dvh - 110px));
+  /* 90px = burbuja (56) + separación (12) + margen superior; plus the bottom offset. */
+  height: min(730px, calc(100vh - 90px - var(--ac-off-y, 20px)));
+  height: min(730px, calc(100dvh - 90px - var(--ac-off-y, 20px)));
   background: #fff;
   border-radius: 14px;
   box-shadow: 0 24px 60px rgba(10,29,49,.35);
@@ -135,10 +142,11 @@
 }
 /* Vista amplia (chat/grupo/tickets): casi toda la pantalla, estilo WhatsApp Web. */
 .ac-panel-amplio {
-  width: calc(100vw - 48px);
-  /* 110px = burbuja (56) + separación (12) + márgenes inferior/superior */
-  height: calc(100vh - 110px);
-  height: calc(100dvh - 110px);
+  /* Anchored-side offset + 28px gap on the far side (48px total by default). */
+  width: calc(100vw - var(--ac-off-x, 20px) - 28px);
+  /* 90px = burbuja (56) + separación (12) + margen superior; plus the bottom offset. */
+  height: calc(100vh - 90px - var(--ac-off-y, 20px));
+  height: calc(100dvh - 90px - var(--ac-off-y, 20px));
 }
 /* Phone layout (fullscreen panel, safe areas, keyboard inset) lives in the
    `@media (max-width: 640px)` block at the END of this file: it must come after
