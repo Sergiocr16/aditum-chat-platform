@@ -1,0 +1,651 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="780" viewBox="0 0 1040 780">
+<!-- Fondo del chat: dibujos propios de la vida en condominio. Calza al repetirse. -->
+<defs>
+<g id="torre"><path d="M-24 52V-46q0-4 4-4H16q4 0 4 4V52M-12-50v-8H8v8M-2-58v-8M20-18H36q4 0 4 4V52M-54 52H56M-8 52V36H4V52M-2 36V52"/><path d="M-16 -40h6v8h-6zM-16 -26h6v8h-6zM-16 -12h6v8h-6zM-16 2h6v8h-6zM-16 16h6v8h-6zM-5 -40h6v8h-6zM-5 -26h6v8h-6zM-5 -12h6v8h-6zM-5 2h6v8h-6zM-5 16h6v8h-6zM6 -40h6v8h-6zM6 -26h6v8h-6zM6 -12h6v8h-6zM6 2h6v8h-6zM6 16h6v8h-6zM26 -8h8v8h-8zM26 6h8v8h-8zM26 20h8v8h-8zM26 34h8v8h-8z"/><path d="M-54 52q-2-11 8-11 3-9 12-6 9 2 7 10"/></g>
+<g id="balcones"><path d="M-34 48V-40L0-52 34-40V48M-52 48H54M-7 48V30q0-4 4-4H3q4 0 4 4V48"/><path d="M-24 -32h12v10h-12zM-24 -12h12v10h-12zM-24 8h12v10h-12zM12 -32h12v10h-12zM12 -12h12v10h-12zM12 8h12v10h-12z"/><path d="M-28-18h20M8-18h20M-28 2h20M8 2h20M-28 22h20M8 22h20M-6-34h12"/><path d="M36 48q-2-12 8-12 10 0 9 12"/></g>
+<g id="casa"><path d="M-34 2L0-28 34 2M-26-4V30H26V-4M14-16V-28h8v19M-6 30V12q0-6 6-6 6 0 6 6V30M-20 10h8v8h-8zM13 10h8v8h-8zM-38 30H38"/></g>
+<g id="casita"><path d="M-28 24V-4L-6-24 16-4V24zM16-4H32V24H16M-34 24H36M-11 24V8H0V24M21 6h6v7h-6zM-6-12v.1"/><circle cx="-6" cy="-8" r="3"/></g>
+<g id="arbol"><path d="M0 32V-2M0 14L-10 4M0 8L9-1M-8 32H9"/><path d="M-14 12q-14 0-13-12-6-12 6-17 3-14 17-13 14-2 18 11 13 4 9 17 0 13-14 14-5 4-9 0-7 5-14 0z"/></g>
+<g id="palma"><path d="M-3 36Q4 10 0-12M3 36Q10 10 4-10M-12 36H14M1 24l6-1M3 12l5-1M4 1l4-1"/><path d="M2-12Q-14-30-30-14-14-20 2-12Q-20-12-24 6-12-8 2-12Q-4-34 14-36 4-26 2-12Q18-30 33-14 16-20 2-12Q22-12 26 6 16-8 2-12"/><circle cx="-1" cy="-6" r="3"/><circle cx="6" cy="-6" r="3"/></g>
+<g id="llaves"><g transform="rotate(-38)"><circle cx="-15" cy="0" r="11"/><circle cx="-18" cy="0" r="3.5"/><path d="M-4-3.5H24l4 3.5-4 3.5H20v6h-5v-6h-4v5H6v-5H-4M2 0H20"/></g></g>
+<g id="aguja"><path d="M-34 32V-14q0-4 4-4h10q4 0 4 4V32zM-40 32H-10M-30-18q5-10 10 0M-16-8L40-22V-14L-16 0M-4-11l4 8M12-15l4 8M28-19l4 8"/><circle cx="-25" cy="-5" r="4"/><path d="M-30 12h10"/></g>
+<g id="carro"><path d="M-26 14h-8q-4 0-4-5 0-9 9-10l8-1Q-14-18-6-18H8q7 0 13 15 17 1 17 10 0 7-5 7h-6M-12 14H12M-14-2H16M1-18V-2M3 4h5M34 2h4"/><circle cx="-19" cy="14" r="7"/><circle cx="19" cy="14" r="7"/><circle cx="-19" cy="14" r="2"/><circle cx="19" cy="14" r="2"/></g>
+<g id="piscina"><path d="M-44 14q0-18 24-16 16 2 28-1 34-6 36 13 0 20-40 20-48 2-48-16z"/><path d="M-36 14q2-10 18-9 16 2 28-1 24-5 26 7M-22 18q5-4 10 0t10 0M4 24q5-4 10 0t10 0M-28-2V-16q0-6 5-6M-18-3V-16q0-6 5-6M-28-10h10M24-4V-40M4-26Q8-42 24-42T44-26q-5-4-10 0-5-4-10 0-5-4-10 0-5-4-10 0z"/></g>
+<g id="gato"><path d="M-12-8Q-15-18-12-27l8 6q5-2 10 0l8-6q3 9 0 19-4 8-13 8t-13-8zM-10-1Q-18 12-14 28H14Q18 12 11-2M14 26q14 2 13-10 0-8-6-6M-4 28V16M5 28V16"/><path d="M-6-11v2M7-11v2M-1-6h3l-1.5 2zM-16-7l-7-2M-16-4l-7 1M18-7l7-2M18-4l7 1"/></g>
+<g id="perro"><path d="M-4-24q12-6 20 2 9 1 11 6 0 7-11 7-4 6-13 4M-4-24q-10-2-11 10 0 9 6 9 5-3 5-13M-9-6Q-20 8-18 28H14V4M14 28h6q0-6-6-6M-6 28q-1-12 8-13M-18 24q-12 0-11-12M-2-3l12 1"/><path d="M8-16v2M26-17l-3 2"/></g>
+<g id="buzon"><path d="M-26 6V-10q0-12 11-12H15q11 0 11 12V6zM-4 6V-10q0-12-11-12M-5 6V32H5V6M-12 32H12M16-22V-34h9v6h-9M4-10h15V0H4zM4-10l7.5 6L19-10"/></g>
+<g id="paquete"><path d="M-24-10L0-22 24-10V14L0 26-24 14zM-24-10L0 2 24-10M0 2V26M-12-16L12-4V6l5-2V-7L-7-19M-18 12l7 3"/></g>
+<g id="calendario"><path d="M-24-14q0-4 4-4H20q4 0 4 4V18q0 4-4 4H-20q-4 0-4-4zM-24-7H24M-12-24v10M12-24v10"/><path d="M-15 0h4M-3 0h4M9 0h4M-15 8h4M-3 8h4M-15 15h4M5 11l5 5 8-9"/></g>
+<g id="planta"><path d="M-13 10H13L9 30H-9zM-15 5H15V10H-15zM0 5V-14M0-2Q-16-2-18-18-3-17 0-2Q14-4 18-18 3-18 0-6M0-12Q-8-22 0-32 8-22 0-12"/></g>
+<g id="camara"><path d="M-28-14L14-24q4 0 5 4l3 10q0 4-3 5L-20 5q-5 1-6-4l-4-10q-1-4 2-5zM-14-17l5 19M2 0L6 12H24M24 2V22M24 12h-4"/><circle cx="-20" cy="-5" r="4"/><path d="M-32 12l-5 4M-24 14l-2 6"/></g>
+<g id="parrilla"><path d="M-24-6H24Q22 14 0 14T-24-6zM-28-6H28M-10 13L-18 32M10 13L18 32M0 14V26M-15 25H15M-20-10Q-18-13 0-13T20-10M-8-18q-4-5 0-9t0-8M2-18q-4-5 0-9t0-8M12-18q-4-5 0-9t0-8"/></g>
+<g id="vecinos"><circle cx="0" cy="-2" r="8"/><circle cx="-20" cy="2" r="7"/><circle cx="20" cy="2" r="7"/><path d="M-13 24Q-13 9 0 9T13 24zM-15 13Q-32 9-33 24H-13M15 13Q32 9 33 24H13M0-16Q-12-24-8-30-3-34 0-28 3-34 8-30 12-24 0-16z"/></g>
+<g id="globo"><path d="M-24-12q0-8 8-8H16q8 0 8 8V4q0 8-8 8H-4L-14 22V12h-2q-8 0-8-8z"/><path d="M-10-4v.1M0-4v.1M10-4v.1" stroke-width="4"/></g>
+<g id="campana"><path d="M-18 12q5-5 5-15 0-14 13-14T13-3q0 10 5 15zM-3-17q0-5 3-5t3 5M-5 12q0 7 5 7t5-7M-22-8q0-7 5-11M22-8q0-7-5-11"/></g>
+<g id="bici"><circle cx="-19" cy="10" r="13"/><circle cx="19" cy="10" r="13"/><path d="M-19 10L-8-10H12L0 10zM0 10L-10-15M-15-15h10M19 10L10-17h8M-3 14h6"/></g>
+<g id="nube"><path d="M-16 9q-7-1-6-8 1-6 8-5 2-9 11-8 8 0 9 8 11-2 12 6 0 7-8 7z"/></g>
+<g id="huella"><path d="M-6 6q0-7 6-7t6 7q0 4-6 3-6 1-6-3z"/><circle cx="-8" cy="-2" r="2.5"/><circle cx="-3" cy="-7" r="2.5"/><circle cx="3" cy="-7" r="2.5"/><circle cx="8" cy="-2" r="2.5"/></g>
+<g id="estrella"><path d="M0-8l2.5 5 5.5 1-4 4 1 6-5-3-5 3 1-6-4-4 5.5-1z"/></g>
+<g id="flor"><circle r="2.5"/><path d="M-2-2q-4-7 2-7t2 7q7-4 7 2t-7 2q4 7-2 7t-2-7q-7 4-7-2t7-2"/></g>
+<g id="hoja"><path d="M-7 7Q-9-7 8-8 8 8-7 7zM-9 9L3-3"/></g>
+<g id="corazon"><path d="M0 7Q-11-1-7-6-3-9 0-4 3-9 7-6 11-1 0 7z"/></g>
+<g id="punto"><circle r="3.2"/></g>
+</defs>
+<g fill="none" stroke="#ede7df" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+<use href="#torre" transform="translate(62 124)"/>
+<use href="#torre" transform="translate(1102 124)"/>
+<use href="#balcones" transform="translate(734 406)"/>
+<use href="#piscina" transform="translate(730 -46)"/>
+<use href="#piscina" transform="translate(730 734)"/>
+<use href="#torre" transform="translate(506 410)"/>
+<use href="#balcones" transform="translate(336 8)"/>
+<use href="#balcones" transform="translate(336 788)"/>
+<use href="#piscina" transform="translate(210 -72)"/>
+<use href="#piscina" transform="translate(210 708)"/>
+<use href="#aguja" transform="translate(222 302) rotate(4)"/>
+<use href="#torre" transform="translate(918 520)"/>
+<use href="#balcones" transform="translate(128 388)"/>
+<use href="#aguja" transform="translate(752 130)"/>
+<use href="#globo" transform="translate(330 86)"/>
+<use href="#planta" transform="translate(694 126)"/>
+<use href="#paquete" transform="translate(860 526) rotate(-4)"/>
+<use href="#vecinos" transform="translate(336 138)"/>
+<use href="#campana" transform="translate(800 422) rotate(4)"/>
+<use href="#bici" transform="translate(728 10) rotate(4)"/>
+<use href="#bici" transform="translate(728 790) rotate(4)"/>
+<use href="#calendario" transform="translate(736 62) rotate(12)"/>
+<use href="#perro" transform="translate(870 468) rotate(8)"/>
+<use href="#buzon" transform="translate(198 392) rotate(-4)"/>
+<use href="#gato" transform="translate(448 408) rotate(4)"/>
+<use href="#carro" transform="translate(722 482) rotate(8)"/>
+<use href="#parrilla" transform="translate(790 12)"/>
+<use href="#parrilla" transform="translate(790 792)"/>
+<use href="#arbol" transform="translate(154 300)"/>
+<use href="#casa" transform="translate(152 474) rotate(-4)"/>
+<use href="#palma" transform="translate(802 520) rotate(4)"/>
+<use href="#llaves" transform="translate(294 132) rotate(-28)"/>
+<use href="#casita" transform="translate(798 72) rotate(4)"/>
+<use href="#nube" transform="translate(154 692)"/>
+<use href="#camara" transform="translate(848 36) rotate(-4)"/>
+<use href="#camara" transform="translate(848 816) rotate(-4)"/>
+<use href="#llaves" transform="translate(972 488) rotate(64)"/>
+<use href="#buzon" transform="translate(668 718) rotate(4)"/>
+<use href="#globo" transform="translate(992 538)"/>
+<use href="#calendario" transform="translate(136 142) rotate(-8)"/>
+<use href="#campana" transform="translate(242 260) rotate(12)"/>
+<use href="#bici" transform="translate(236 -18) rotate(-4)"/>
+<use href="#bici" transform="translate(236 762) rotate(-4)"/>
+<use href="#carro" transform="translate(330 710) rotate(-4)"/>
+<use href="#casa" transform="translate(640 652) rotate(4)"/>
+<use href="#vecinos" transform="translate(932 612)"/>
+<use href="#nube" transform="translate(878 424) rotate(4)"/>
+<use href="#parrilla" transform="translate(248 340) rotate(-8)"/>
+<use href="#palma" transform="translate(408 30) rotate(4)"/>
+<use href="#palma" transform="translate(408 810) rotate(4)"/>
+<use href="#arbol" transform="translate(716 538)"/>
+<use href="#planta" transform="translate(572 422) rotate(4)"/>
+<use href="#casita" transform="translate(264 170)"/>
+<use href="#gato" transform="translate(108 68)"/>
+<use href="#paquete" transform="translate(194 138) rotate(-12)"/>
+<use href="#perro" transform="translate(328 198) rotate(8)"/>
+<use href="#camara" transform="translate(170 534) rotate(8)"/>
+<use href="#vecinos" transform="translate(756 176) rotate(-4)"/>
+<use href="#perro" transform="translate(62 400) rotate(-8)"/>
+<use href="#calendario" transform="translate(666 414) rotate(-4)"/>
+<use href="#carro" transform="translate(-10 134) rotate(-4)"/>
+<use href="#carro" transform="translate(1030 134) rotate(-4)"/>
+<use href="#planta" transform="translate(-2 510)"/>
+<use href="#planta" transform="translate(1038 510)"/>
+<use href="#globo" transform="translate(650 468) rotate(-4)"/>
+<use href="#casita" transform="translate(568 354)"/>
+<use href="#parrilla" transform="translate(600 496)"/>
+<use href="#casa" transform="translate(48 18)"/>
+<use href="#casa" transform="translate(48 798)"/>
+<use href="#casa" transform="translate(1088 18)"/>
+<use href="#casa" transform="translate(1088 798)"/>
+<use href="#arbol" transform="translate(328 650) rotate(4)"/>
+<use href="#nube" transform="translate(676 -8)"/>
+<use href="#nube" transform="translate(676 772)"/>
+<use href="#campana" transform="translate(284 688) rotate(4)"/>
+<use href="#llaves" transform="translate(848 104) rotate(-64)"/>
+<use href="#paquete" transform="translate(160 572) rotate(-12)"/>
+<use href="#palma" transform="translate(602 306) rotate(4)"/>
+<use href="#buzon" transform="translate(134 -32) rotate(-4)"/>
+<use href="#buzon" transform="translate(134 748) rotate(-4)"/>
+<use href="#bici" transform="translate(384 100) rotate(-8)"/>
+<use href="#camara" transform="translate(814 370)"/>
+<use href="#gato" transform="translate(646 134)"/>
+<use href="#llaves" transform="translate(632 536) rotate(-64)"/>
+<use href="#carro" transform="translate(662 68) rotate(4)"/>
+<use href="#calendario" transform="translate(228 536)"/>
+<use href="#vecinos" transform="translate(310 588) rotate(-4)"/>
+<use href="#campana" transform="translate(796 148) rotate(-4)"/>
+<use href="#casita" transform="translate(52 512) rotate(4)"/>
+<use href="#casita" transform="translate(1092 512) rotate(4)"/>
+<use href="#parrilla" transform="translate(60 582) rotate(4)"/>
+<use href="#nube" transform="translate(662 500) rotate(-4)"/>
+<use href="#planta" transform="translate(394 -44) rotate(4)"/>
+<use href="#planta" transform="translate(394 736) rotate(4)"/>
+<use href="#arbol" transform="translate(8 602)"/>
+<use href="#arbol" transform="translate(1048 602)"/>
+<use href="#paquete" transform="translate(598 102) rotate(-8)"/>
+<use href="#camara" transform="translate(6 82) rotate(4)"/>
+<use href="#camara" transform="translate(1046 82) rotate(4)"/>
+<use href="#globo" transform="translate(872 390) rotate(4)"/>
+<use href="#casa" transform="translate(914 332) rotate(4)"/>
+<use href="#perro" transform="translate(752 236)"/>
+<use href="#gato" transform="translate(790 316) rotate(-8)"/>
+<use href="#buzon" transform="translate(676 350) rotate(4)"/>
+<use href="#bici" transform="translate(942 390) rotate(4)"/>
+<use href="#palma" transform="translate(72 328) rotate(4)"/>
+<use href="#campana" transform="translate(492 494) rotate(-12)"/>
+<use href="#calendario" transform="translate(72 -42)"/>
+<use href="#calendario" transform="translate(72 738)"/>
+<use href="#globo" transform="translate(50 208) rotate(-8)"/>
+<use href="#llaves" transform="translate(534 310) rotate(-76)"/>
+<use href="#perro" transform="translate(212 594)"/>
+<use href="#vecinos" transform="translate(64 258)"/>
+<use href="#gato" transform="translate(942 674) rotate(-8)"/>
+<use href="#planta" transform="translate(116 246)"/>
+<use href="#carro" transform="translate(314 252) rotate(8)"/>
+<use href="#parrilla" transform="translate(-12 200) rotate(-4)"/>
+<use href="#parrilla" transform="translate(1028 200) rotate(-4)"/>
+<use href="#paquete" transform="translate(888 90)"/>
+<use href="#buzon" transform="translate(948 100)"/>
+<use href="#arbol" transform="translate(672 284) rotate(-4)"/>
+<use href="#nube" transform="translate(268 214) rotate(-4)"/>
+<use href="#bici" transform="translate(684 184) rotate(-4)"/>
+<use href="#casa" transform="translate(480 296) rotate(-4)"/>
+<use href="#camara" transform="translate(542 250) rotate(-12)"/>
+<use href="#casita" transform="translate(448 -48) rotate(4)"/>
+<use href="#casita" transform="translate(448 732) rotate(4)"/>
+<use href="#palma" transform="translate(4 -28) rotate(4)"/>
+<use href="#palma" transform="translate(4 752) rotate(4)"/>
+<use href="#palma" transform="translate(1044 -28) rotate(4)"/>
+<use href="#palma" transform="translate(1044 752) rotate(4)"/>
+<use href="#buzon" transform="translate(488 226) rotate(-8)"/>
+<use href="#carro" transform="translate(190 92) rotate(-8)"/>
+<use href="#calendario" transform="translate(696 622) rotate(-8)"/>
+<use href="#gato" transform="translate(884 148) rotate(4)"/>
+<use href="#bici" transform="translate(496 700) rotate(4)"/>
+<use href="#campana" transform="translate(990 614) rotate(-4)"/>
+<use href="#globo" transform="translate(196 654) rotate(-4)"/>
+<use href="#casita" transform="translate(748 658) rotate(4)"/>
+<use href="#llaves" transform="translate(514 -38) rotate(4)"/>
+<use href="#llaves" transform="translate(514 742) rotate(4)"/>
+<use href="#vecinos" transform="translate(130 648) rotate(-4)"/>
+<use href="#palma" transform="translate(330 536) rotate(-8)"/>
+<use href="#paquete" transform="translate(376 676) rotate(-4)"/>
+<use href="#nube" transform="translate(664 236) rotate(-4)"/>
+<use href="#casa" transform="translate(396 614) rotate(-4)"/>
+<use href="#perro" transform="translate(620 234) rotate(-4)"/>
+<use href="#planta" transform="translate(194 34) rotate(4)"/>
+<use href="#planta" transform="translate(194 814) rotate(4)"/>
+<use href="#parrilla" transform="translate(-42 382)"/>
+<use href="#parrilla" transform="translate(998 382)"/>
+<use href="#camara" transform="translate(558 670) rotate(-8)"/>
+<use href="#arbol" transform="translate(270 94) rotate(4)"/>
+<use href="#calendario" transform="translate(4 342)"/>
+<use href="#calendario" transform="translate(1044 342)"/>
+<use href="#casa" transform="translate(592 164) rotate(4)"/>
+<use href="#vecinos" transform="translate(226 436) rotate(-4)"/>
+<use href="#bici" transform="translate(-42 34)"/>
+<use href="#bici" transform="translate(-42 814)"/>
+<use href="#bici" transform="translate(998 34)"/>
+<use href="#bici" transform="translate(998 814)"/>
+<use href="#perro" transform="translate(454 576) rotate(-4)"/>
+<use href="#globo" transform="translate(434 674) rotate(4)"/>
+<use href="#gato" transform="translate(528 618) rotate(-8)"/>
+<use href="#camara" transform="translate(172 226) rotate(-4)"/>
+<use href="#parrilla" transform="translate(598 46)"/>
+<use href="#parrilla" transform="translate(598 826)"/>
+<use href="#campana" transform="translate(16 396) rotate(-8)"/>
+<use href="#campana" transform="translate(1056 396) rotate(-8)"/>
+<use href="#planta" transform="translate(618 724) rotate(-4)"/>
+<use href="#casita" transform="translate(294 416) rotate(-4)"/>
+<use href="#palma" transform="translate(298 314)"/>
+<use href="#arbol" transform="translate(364 424) rotate(4)"/>
+<use href="#carro" transform="translate(964 444) rotate(8)"/>
+<use href="#llaves" transform="translate(990 102) rotate(-60)"/>
+<use href="#buzon" transform="translate(406 542) rotate(4)"/>
+<use href="#paquete" transform="translate(972 308) rotate(4)"/>
+<use href="#nube" transform="translate(466 -2) rotate(-4)"/>
+<use href="#nube" transform="translate(466 778) rotate(-4)"/>
+<use href="#globo" transform="translate(814 670) rotate(12)"/>
+<use href="#calendario" transform="translate(460 174) rotate(-8)"/>
+<use href="#casa" transform="translate(528 0)"/>
+<use href="#casa" transform="translate(528 780)"/>
+<use href="#vecinos" transform="translate(790 612) rotate(4)"/>
+<use href="#carro" transform="translate(882 680) rotate(4)"/>
+<use href="#parrilla" transform="translate(732 308) rotate(4)"/>
+<use href="#nube" transform="translate(884 716)"/>
+<use href="#paquete" transform="translate(402 178) rotate(-4)"/>
+<use href="#camara" transform="translate(-22 262) rotate(-4)"/>
+<use href="#camara" transform="translate(1018 262) rotate(-4)"/>
+<use href="#casita" transform="translate(964 210) rotate(4)"/>
+<use href="#palma" transform="translate(864 308)"/>
+<use href="#buzon" transform="translate(890 -20) rotate(8)"/>
+<use href="#buzon" transform="translate(890 760) rotate(8)"/>
+<use href="#gato" transform="translate(290 480) rotate(-8)"/>
+<use href="#arbol" transform="translate(902 216)"/>
+<use href="#perro" transform="translate(930 38) rotate(8)"/>
+<use href="#perro" transform="translate(930 818) rotate(8)"/>
+<use href="#bici" transform="translate(382 482) rotate(-4)"/>
+<use href="#llaves" transform="translate(222 486) rotate(52)"/>
+<use href="#planta" transform="translate(844 614)"/>
+<use href="#campana" transform="translate(74 668)"/>
+<use href="#parrilla" transform="translate(434 248) rotate(8)"/>
+<use href="#palma" transform="translate(532 534)"/>
+<use href="#planta" transform="translate(554 78) rotate(8)"/>
+<use href="#vecinos" transform="translate(462 48)"/>
+<use href="#vecinos" transform="translate(462 828)"/>
+<use href="#gato" transform="translate(378 258) rotate(8)"/>
+<use href="#bici" transform="translate(962 160) rotate(8)"/>
+<use href="#buzon" transform="translate(828 196) rotate(8)"/>
+<use href="#arbol" transform="translate(958 -40)"/>
+<use href="#arbol" transform="translate(958 740)"/>
+<use href="#carro" transform="translate(432 354)"/>
+<use href="#campana" transform="translate(272 36)"/>
+<use href="#campana" transform="translate(272 816)"/>
+<use href="#camara" transform="translate(364 372) rotate(-4)"/>
+<use href="#casa" transform="translate(462 110) rotate(-4)"/>
+<use href="#calendario" transform="translate(826 720) rotate(-4)"/>
+<use href="#llaves" transform="translate(956 262) rotate(4)"/>
+<use href="#paquete" transform="translate(598 614) rotate(-4)"/>
+<use href="#perro" transform="translate(10 670) rotate(8)"/>
+<use href="#perro" transform="translate(1050 670) rotate(8)"/>
+<use href="#globo" transform="translate(78 470) rotate(-12)"/>
+<use href="#nube" transform="translate(536 176) rotate(-4)"/>
+<use href="#camara" transform="translate(16 456) rotate(4)"/>
+<use href="#camara" transform="translate(1056 456) rotate(4)"/>
+<use href="#nube" transform="translate(308 372) rotate(-4)"/>
+<use href="#paquete" transform="translate(820 260)"/>
+<use href="#llaves" transform="translate(356 316) rotate(-68)"/>
+<use href="#casita" transform="translate(582 558) rotate(-4)"/>
+<use href="#planta" transform="translate(-46 674) rotate(-4)"/>
+<use href="#planta" transform="translate(994 674) rotate(-4)"/>
+<use href="#globo" transform="translate(540 138) rotate(8)"/>
+<use href="#campana" transform="translate(486 654) rotate(-8)"/>
+<use href="#nube" transform="translate(106 558)"/>
+<use href="#campana" transform="translate(408 316) rotate(-4)"/>
+<use href="#llaves" transform="translate(752 600) rotate(-16)"/>
+<use href="#nube" transform="translate(132 194) rotate(-4)"/>
+<use href="#llaves" transform="translate(244 630) rotate(-36)"/>
+<use href="#nube" transform="translate(-38 -2)"/>
+<use href="#nube" transform="translate(-38 778)"/>
+<use href="#nube" transform="translate(1002 -2)"/>
+<use href="#nube" transform="translate(1002 778)"/>
+<use href="#llaves" transform="translate(830 442) rotate(-20)"/>
+<use href="#llaves" transform="translate(656 16) rotate(36)"/>
+<use href="#llaves" transform="translate(656 796) rotate(36)"/>
+<use href="#nube" transform="translate(478 528) rotate(-4)"/>
+<use href="#huella" transform="translate(756 520) rotate(5)"/>
+<use href="#estrella" transform="translate(116 454) rotate(-25)"/>
+<use href="#flor" transform="translate(386 218) rotate(15)"/>
+<use href="#hoja" transform="translate(434 88) rotate(5)"/>
+<use href="#corazon" transform="translate(936 424) rotate(-30)"/>
+<use href="#huella" transform="translate(696 50)"/>
+<use href="#estrella" transform="translate(786 730) rotate(-5)"/>
+<use href="#flor" transform="translate(996 426) rotate(15)"/>
+<use href="#hoja" transform="translate(856 658) rotate(-5)"/>
+<use href="#corazon" transform="translate(604 538) rotate(-20)"/>
+<use href="#huella" transform="translate(152 82) rotate(30)"/>
+<use href="#estrella" transform="translate(478 342) rotate(-25)"/>
+<use href="#flor" transform="translate(702 662) rotate(-20)"/>
+<use href="#hoja" transform="translate(924 122) rotate(5)"/>
+<use href="#corazon" transform="translate(760 472)"/>
+<use href="#huella" transform="translate(504 162) rotate(-20)"/>
+<use href="#estrella" transform="translate(236 142) rotate(20)"/>
+<use href="#flor" transform="translate(856 64) rotate(-25)"/>
+<use href="#hoja" transform="translate(116 324) rotate(5)"/>
+<use href="#corazon" transform="translate(412 220) rotate(-10)"/>
+<use href="#huella" transform="translate(90 0)"/>
+<use href="#huella" transform="translate(90 780)"/>
+<use href="#estrella" transform="translate(570 14) rotate(5)"/>
+<use href="#estrella" transform="translate(570 794) rotate(5)"/>
+<use href="#flor" transform="translate(266 596) rotate(25)"/>
+<use href="#hoja" transform="translate(638 178) rotate(25)"/>
+<use href="#corazon" transform="translate(738 586) rotate(5)"/>
+<use href="#huella" transform="translate(360 596) rotate(-10)"/>
+<use href="#estrella" transform="translate(782 242) rotate(5)"/>
+<use href="#flor" transform="translate(284 0) rotate(25)"/>
+<use href="#flor" transform="translate(284 780) rotate(25)"/>
+<use href="#hoja" transform="translate(638 44) rotate(-15)"/>
+<use href="#corazon" transform="translate(272 388) rotate(5)"/>
+<use href="#huella" transform="translate(184 352) rotate(5)"/>
+<use href="#estrella" transform="translate(388 130) rotate(-5)"/>
+<use href="#flor" transform="translate(-14 558) rotate(-5)"/>
+<use href="#flor" transform="translate(1026 558) rotate(-5)"/>
+<use href="#hoja" transform="translate(764 280) rotate(15)"/>
+<use href="#corazon" transform="translate(1012 580) rotate(5)"/>
+<use href="#huella" transform="translate(658 530) rotate(-20)"/>
+<use href="#estrella" transform="translate(650 312) rotate(-20)"/>
+<use href="#flor" transform="translate(958 348) rotate(5)"/>
+<use href="#hoja" transform="translate(236 16) rotate(-30)"/>
+<use href="#hoja" transform="translate(236 796) rotate(-30)"/>
+<use href="#corazon" transform="translate(800 214) rotate(5)"/>
+<use href="#huella" transform="translate(92 198) rotate(20)"/>
+<use href="#estrella" transform="translate(-4 98) rotate(25)"/>
+<use href="#estrella" transform="translate(1036 98) rotate(25)"/>
+<use href="#flor" transform="translate(232 118)"/>
+<use href="#hoja" transform="translate(818 -20)"/>
+<use href="#hoja" transform="translate(818 760)"/>
+<use href="#corazon" transform="translate(528 218) rotate(25)"/>
+<use href="#huella" transform="translate(360 214) rotate(-20)"/>
+<use href="#estrella" transform="translate(908 652) rotate(-25)"/>
+<use href="#flor" transform="translate(710 264) rotate(10)"/>
+<use href="#hoja" transform="translate(164 246) rotate(-25)"/>
+<use href="#corazon" transform="translate(-4 714) rotate(-5)"/>
+<use href="#corazon" transform="translate(1036 714) rotate(-5)"/>
+<use href="#huella" transform="translate(220 68) rotate(-15)"/>
+<use href="#estrella" transform="translate(320 334) rotate(25)"/>
+<use href="#flor" transform="translate(588 230) rotate(25)"/>
+<use href="#hoja" transform="translate(380 562) rotate(5)"/>
+<use href="#corazon" transform="translate(900 30) rotate(15)"/>
+<use href="#huella" transform="translate(718 222) rotate(25)"/>
+<use href="#estrella" transform="translate(6 32) rotate(-5)"/>
+<use href="#estrella" transform="translate(1046 32) rotate(-5)"/>
+<use href="#flor" transform="translate(906 590) rotate(20)"/>
+<use href="#hoja" transform="translate(90 494) rotate(20)"/>
+<use href="#corazon" transform="translate(284 758) rotate(10)"/>
+<use href="#huella" transform="translate(834 0)"/>
+<use href="#huella" transform="translate(834 780)"/>
+<use href="#estrella" transform="translate(120 582) rotate(20)"/>
+<use href="#flor" transform="translate(524 488) rotate(-20)"/>
+<use href="#hoja" transform="translate(650 370) rotate(10)"/>
+<use href="#corazon" transform="translate(822 116) rotate(20)"/>
+<use href="#huella" transform="translate(18 554)"/>
+<use href="#huella" transform="translate(1058 554)"/>
+<use href="#estrella" transform="translate(692 218) rotate(-15)"/>
+<use href="#flor" transform="translate(500 88) rotate(30)"/>
+<use href="#hoja" transform="translate(712 694) rotate(30)"/>
+<use href="#corazon" transform="translate(846 330) rotate(25)"/>
+<use href="#huella" transform="translate(218 176) rotate(20)"/>
+<use href="#estrella" transform="translate(468 618) rotate(-20)"/>
+<use href="#flor" transform="translate(260 504) rotate(15)"/>
+<use href="#hoja" transform="translate(762 340) rotate(-30)"/>
+<use href="#corazon" transform="translate(638 -10) rotate(20)"/>
+<use href="#corazon" transform="translate(638 770) rotate(20)"/>
+<use href="#huella" transform="translate(880 594) rotate(15)"/>
+<use href="#estrella" transform="translate(552 688) rotate(20)"/>
+<use href="#flor" transform="translate(180 266) rotate(30)"/>
+<use href="#hoja" transform="translate(696 244) rotate(-25)"/>
+<use href="#corazon" transform="translate(568 -12)"/>
+<use href="#corazon" transform="translate(568 768)"/>
+<use href="#huella" transform="translate(252 404) rotate(10)"/>
+<use href="#estrella" transform="translate(626 432) rotate(-25)"/>
+<use href="#flor" transform="translate(800 472) rotate(15)"/>
+<use href="#hoja" transform="translate(852 218) rotate(30)"/>
+<use href="#corazon" transform="translate(846 758) rotate(-10)"/>
+<use href="#huella" transform="translate(274 724)"/>
+<use href="#estrella" transform="translate(908 440) rotate(-20)"/>
+<use href="#flor" transform="translate(356 554) rotate(-25)"/>
+<use href="#hoja" transform="translate(1012 716) rotate(-25)"/>
+<use href="#corazon" transform="translate(192 180) rotate(20)"/>
+<use href="#huella" transform="translate(834 154) rotate(-10)"/>
+<use href="#estrella" transform="translate(74 702) rotate(25)"/>
+<use href="#flor" transform="translate(866 238) rotate(-20)"/>
+<use href="#hoja" transform="translate(168 188)"/>
+<use href="#corazon" transform="translate(514 556) rotate(15)"/>
+<use href="#huella" transform="translate(104 528) rotate(-25)"/>
+<use href="#estrella" transform="translate(956 588) rotate(25)"/>
+<use href="#flor" transform="translate(780 540) rotate(20)"/>
+<use href="#hoja" transform="translate(510 46) rotate(20)"/>
+<use href="#corazon" transform="translate(54 348) rotate(-25)"/>
+<use href="#huella" transform="translate(34 630) rotate(10)"/>
+<use href="#estrella" transform="translate(920 712) rotate(5)"/>
+<use href="#flor" transform="translate(844 564) rotate(30)"/>
+<use href="#hoja" transform="translate(444 622)"/>
+<use href="#corazon" transform="translate(544 712) rotate(-5)"/>
+<use href="#huella" transform="translate(1016 308) rotate(-25)"/>
+<use href="#estrella" transform="translate(436 450) rotate(-20)"/>
+<use href="#flor" transform="translate(40 688) rotate(5)"/>
+<use href="#hoja" transform="translate(926 250) rotate(-5)"/>
+<use href="#corazon" transform="translate(886 646) rotate(20)"/>
+<use href="#huella" transform="translate(520 70) rotate(-10)"/>
+<use href="#estrella" transform="translate(268 526) rotate(20)"/>
+<use href="#flor" transform="translate(206 202) rotate(20)"/>
+<use href="#hoja" transform="translate(448 516) rotate(-5)"/>
+<use href="#corazon" transform="translate(194 756) rotate(20)"/>
+<use href="#huella" transform="translate(114 694) rotate(-5)"/>
+<use href="#estrella" transform="translate(18 268) rotate(15)"/>
+<use href="#estrella" transform="translate(1058 268) rotate(15)"/>
+<use href="#flor" transform="translate(2 306) rotate(-5)"/>
+<use href="#flor" transform="translate(1042 306) rotate(-5)"/>
+<use href="#hoja" transform="translate(754 546) rotate(15)"/>
+<use href="#corazon" transform="translate(862 262) rotate(10)"/>
+<use href="#huella" transform="translate(270 636)"/>
+<use href="#estrella" transform="translate(674 548) rotate(15)"/>
+<use href="#flor" transform="translate(600 442)"/>
+<use href="#hoja" transform="translate(572 212) rotate(-10)"/>
+<use href="#corazon" transform="translate(998 480) rotate(-15)"/>
+<use href="#huella" transform="translate(92 604) rotate(-5)"/>
+<use href="#estrella" transform="translate(204 260) rotate(-20)"/>
+<use href="#flor" transform="translate(586 722) rotate(15)"/>
+<use href="#hoja" transform="translate(388 448) rotate(-10)"/>
+<use href="#corazon" transform="translate(268 552) rotate(25)"/>
+<use href="#huella" transform="translate(556 734) rotate(5)"/>
+<use href="#estrella" transform="translate(822 544) rotate(-30)"/>
+<use href="#flor" transform="translate(416 464) rotate(-25)"/>
+<use href="#hoja" transform="translate(570 700) rotate(10)"/>
+<use href="#corazon" transform="translate(556 302) rotate(10)"/>
+<use href="#huella" transform="translate(414 422) rotate(-30)"/>
+<use href="#estrella" transform="translate(538 270) rotate(20)"/>
+<use href="#flor" transform="translate(178 -6) rotate(20)"/>
+<use href="#flor" transform="translate(178 774) rotate(20)"/>
+<use href="#hoja" transform="translate(32 298) rotate(25)"/>
+<use href="#corazon" transform="translate(30 246) rotate(5)"/>
+<use href="#huella" transform="translate(608 416) rotate(-20)"/>
+<use href="#estrella" transform="translate(322 454) rotate(-20)"/>
+<use href="#flor" transform="translate(614 -8) rotate(5)"/>
+<use href="#flor" transform="translate(614 772) rotate(5)"/>
+<use href="#hoja" transform="translate(284 566) rotate(-25)"/>
+<use href="#corazon" transform="translate(330 480) rotate(-5)"/>
+<use href="#huella" transform="translate(692 586) rotate(10)"/>
+<use href="#estrella" transform="translate(406 392) rotate(10)"/>
+<use href="#flor" transform="translate(102 628) rotate(-25)"/>
+<use href="#hoja" transform="translate(160 56) rotate(15)"/>
+<use href="#corazon" transform="translate(60 624) rotate(20)"/>
+<use href="#huella" transform="translate(434 488) rotate(15)"/>
+<use href="#estrella" transform="translate(108 294) rotate(-20)"/>
+<use href="#flor" transform="translate(1000 746) rotate(5)"/>
+<use href="#hoja" transform="translate(664 594) rotate(20)"/>
+<use href="#corazon" transform="translate(150 612) rotate(15)"/>
+<use href="#huella" transform="translate(820 574) rotate(-15)"/>
+<use href="#estrella" transform="translate(548 480) rotate(-20)"/>
+<use href="#flor" transform="translate(486 584) rotate(-5)"/>
+<use href="#hoja" transform="translate(932 -12) rotate(20)"/>
+<use href="#hoja" transform="translate(932 768) rotate(20)"/>
+<use href="#corazon" transform="translate(164 34) rotate(-5)"/>
+<use href="#huella" transform="translate(632 336) rotate(20)"/>
+<use href="#estrella" transform="translate(142 42) rotate(15)"/>
+<use href="#flor" transform="translate(618 360) rotate(15)"/>
+<use href="#hoja" transform="translate(990 568) rotate(-15)"/>
+<use href="#corazon" transform="translate(666 574) rotate(15)"/>
+<use href="#huella" transform="translate(900 272) rotate(20)"/>
+<use href="#estrella" transform="translate(1012 638) rotate(15)"/>
+<use href="#flor" transform="translate(644 580) rotate(25)"/>
+<use href="#hoja" transform="translate(230 210) rotate(20)"/>
+<use href="#corazon" transform="translate(920 290) rotate(-5)"/>
+<use href="#estrella" transform="translate(-12 422) rotate(-10)"/>
+<use href="#estrella" transform="translate(1028 422) rotate(-10)"/>
+<use href="#flor" transform="translate(106 26) rotate(-15)"/>
+<use href="#hoja" transform="translate(594 758) rotate(-25)"/>
+<use href="#corazon" transform="translate(622 386) rotate(-20)"/>
+<use href="#estrella" transform="translate(236 44)"/>
+<use href="#corazon" transform="translate(1010 284) rotate(25)"/>
+<use href="#hoja" transform="translate(572 472)"/>
+<use href="#corazon" transform="translate(414 136) rotate(10)"/>
+<use href="#estrella" transform="translate(548 206) rotate(-15)"/>
+<use href="#punto" transform="translate(102 582)"/>
+<use href="#punto" transform="translate(40 62)"/>
+<use href="#punto" transform="translate(424 562)"/>
+<use href="#punto" transform="translate(708 94)"/>
+<use href="#punto" transform="translate(630 414)"/>
+<use href="#punto" transform="translate(366 176)"/>
+<use href="#punto" transform="translate(266 746)"/>
+<use href="#punto" transform="translate(956 56)"/>
+<use href="#punto" transform="translate(784 264)"/>
+<use href="#punto" transform="translate(504 122)"/>
+<use href="#punto" transform="translate(-10 22)"/>
+<use href="#punto" transform="translate(1030 22)"/>
+<use href="#punto" transform="translate(312 396)"/>
+<use href="#punto" transform="translate(830 132)"/>
+<use href="#punto" transform="translate(658 38)"/>
+<use href="#punto" transform="translate(154 766)"/>
+<use href="#punto" transform="translate(288 234)"/>
+<use href="#punto" transform="translate(210 694)"/>
+<use href="#punto" transform="translate(968 120)"/>
+<use href="#punto" transform="translate(242 66)"/>
+<use href="#punto" transform="translate(594 208)"/>
+<use href="#punto" transform="translate(910 376)"/>
+<use href="#punto" transform="translate(432 702)"/>
+<use href="#punto" transform="translate(178 412)"/>
+<use href="#punto" transform="translate(450 642)"/>
+<use href="#punto" transform="translate(724 96)"/>
+<use href="#punto" transform="translate(14 290)"/>
+<use href="#punto" transform="translate(242 474)"/>
+<use href="#punto" transform="translate(366 70)"/>
+<use href="#punto" transform="translate(730 720)"/>
+<use href="#punto" transform="translate(1024 400)"/>
+<use href="#punto" transform="translate(460 270)"/>
+<use href="#punto" transform="translate(590 392)"/>
+<use href="#punto" transform="translate(772 486)"/>
+<use href="#punto" transform="translate(978 764)"/>
+<use href="#punto" transform="translate(926 188)"/>
+<use href="#punto" transform="translate(740 100)"/>
+<use href="#punto" transform="translate(582 0)"/>
+<use href="#punto" transform="translate(582 780)"/>
+<use href="#punto" transform="translate(648 736)"/>
+<use href="#punto" transform="translate(292 628)"/>
+<use href="#punto" transform="translate(116 110)"/>
+<use href="#punto" transform="translate(814 596)"/>
+<use href="#punto" transform="translate(186 450)"/>
+<use href="#punto" transform="translate(412 82)"/>
+<use href="#punto" transform="translate(544 44)"/>
+<use href="#punto" transform="translate(130 712)"/>
+<use href="#punto" transform="translate(572 748)"/>
+<use href="#punto" transform="translate(636 614)"/>
+<use href="#punto" transform="translate(220 314)"/>
+<use href="#punto" transform="translate(906 2)"/>
+<use href="#punto" transform="translate(906 782)"/>
+<use href="#punto" transform="translate(998 62)"/>
+<use href="#punto" transform="translate(840 52)"/>
+<use href="#punto" transform="translate(490 16)"/>
+<use href="#punto" transform="translate(676 38)"/>
+<use href="#punto" transform="translate(382 582)"/>
+<use href="#punto" transform="translate(258 660)"/>
+<use href="#punto" transform="translate(134 112)"/>
+<use href="#punto" transform="translate(12 252)"/>
+<use href="#punto" transform="translate(16 108)"/>
+<use href="#punto" transform="translate(698 564)"/>
+<use href="#punto" transform="translate(1024 658)"/>
+<use href="#punto" transform="translate(154 176)"/>
+<use href="#punto" transform="translate(512 108)"/>
+<use href="#punto" transform="translate(566 318)"/>
+<use href="#punto" transform="translate(382 70)"/>
+<use href="#punto" transform="translate(528 102)"/>
+<use href="#punto" transform="translate(908 420)"/>
+<use href="#punto" transform="translate(174 748)"/>
+<use href="#punto" transform="translate(394 344)"/>
+<use href="#punto" transform="translate(246 592)"/>
+<use href="#punto" transform="translate(868 194)"/>
+<use href="#punto" transform="translate(590 652)"/>
+<use href="#punto" transform="translate(802 234)"/>
+<use href="#punto" transform="translate(958 8)"/>
+<use href="#punto" transform="translate(958 788)"/>
+<use href="#punto" transform="translate(848 356)"/>
+<use href="#punto" transform="translate(238 386)"/>
+<use href="#punto" transform="translate(12 478)"/>
+<use href="#punto" transform="translate(970 20)"/>
+<use href="#punto" transform="translate(664 96)"/>
+<use href="#punto" transform="translate(252 378)"/>
+<use href="#punto" transform="translate(490 550)"/>
+<use href="#punto" transform="translate(28 488)"/>
+<use href="#punto" transform="translate(340 344)"/>
+<use href="#punto" transform="translate(436 -10)"/>
+<use href="#punto" transform="translate(436 770)"/>
+<use href="#punto" transform="translate(580 328)"/>
+<use href="#punto" transform="translate(368 528)"/>
+<use href="#punto" transform="translate(718 584)"/>
+<use href="#punto" transform="translate(220 34)"/>
+<use href="#punto" transform="translate(804 386)"/>
+<use href="#punto" transform="translate(882 254)"/>
+<use href="#punto" transform="translate(44 366)"/>
+<use href="#punto" transform="translate(1016 454)"/>
+<use href="#punto" transform="translate(22 -4)"/>
+<use href="#punto" transform="translate(22 776)"/>
+<use href="#punto" transform="translate(110 716)"/>
+<use href="#punto" transform="translate(566 504)"/>
+<use href="#punto" transform="translate(206 506)"/>
+<use href="#punto" transform="translate(1028 766)"/>
+<use href="#punto" transform="translate(128 520)"/>
+<use href="#punto" transform="translate(96 708)"/>
+<use href="#punto" transform="translate(654 614)"/>
+<use href="#punto" transform="translate(994 718)"/>
+<use href="#punto" transform="translate(118 -10)"/>
+<use href="#punto" transform="translate(118 770)"/>
+<use href="#punto" transform="translate(270 272)"/>
+<use href="#punto" transform="translate(-10 628)"/>
+<use href="#punto" transform="translate(1030 628)"/>
+<use href="#punto" transform="translate(210 242)"/>
+<use href="#punto" transform="translate(1010 504)"/>
+<use href="#punto" transform="translate(114 490)"/>
+<use href="#punto" transform="translate(418 444)"/>
+<use href="#punto" transform="translate(682 668)"/>
+<use href="#punto" transform="translate(870 614)"/>
+<use href="#punto" transform="translate(-8 288)"/>
+<use href="#punto" transform="translate(1032 288)"/>
+<use href="#punto" transform="translate(36 722)"/>
+<use href="#punto" transform="translate(1008 330)"/>
+<use href="#punto" transform="translate(456 482)"/>
+<use href="#punto" transform="translate(556 282)"/>
+<use href="#punto" transform="translate(868 -4)"/>
+<use href="#punto" transform="translate(868 776)"/>
+<use href="#punto" transform="translate(288 648)"/>
+<use href="#punto" transform="translate(50 708)"/>
+<use href="#punto" transform="translate(870 630)"/>
+<use href="#punto" transform="translate(498 564)"/>
+<use href="#punto" transform="translate(564 598)"/>
+<use href="#punto" transform="translate(250 572)"/>
+<use href="#punto" transform="translate(432 286)"/>
+<use href="#punto" transform="translate(886 42)"/>
+<use href="#punto" transform="translate(84 222)"/>
+<use href="#punto" transform="translate(920 152)"/>
+<use href="#punto" transform="translate(112 6)"/>
+<use href="#punto" transform="translate(112 786)"/>
+<use href="#punto" transform="translate(86 238)"/>
+<use href="#punto" transform="translate(344 448)"/>
+<use href="#punto" transform="translate(154 630)"/>
+<use href="#punto" transform="translate(736 562)"/>
+<use href="#punto" transform="translate(884 622)"/>
+<use href="#punto" transform="translate(380 152)"/>
+<use href="#punto" transform="translate(600 666)"/>
+<use href="#punto" transform="translate(516 340)"/>
+<use href="#punto" transform="translate(592 270)"/>
+<use href="#punto" transform="translate(412 706)"/>
+<use href="#punto" transform="translate(168 622)"/>
+<use href="#punto" transform="translate(490 622)"/>
+<use href="#punto" transform="translate(114 608)"/>
+<use href="#punto" transform="translate(164 14)"/>
+<use href="#punto" transform="translate(752 568)"/>
+<use href="#punto" transform="translate(768 562)"/>
+<use href="#punto" transform="translate(130 602)"/>
+<use href="#punto" transform="translate(338 312)"/>
+<use href="#punto" transform="translate(266 572)"/>
+<use href="#punto" transform="translate(790 568)"/>
+<use href="#punto" transform="translate(492 606)"/>
+<use href="#punto" transform="translate(126 14)"/>
+<use href="#punto" transform="translate(144 12)"/>
+<use href="#punto" transform="translate(836 406)"/>
+<use href="#punto" transform="translate(442 312)"/>
+<use href="#punto" transform="translate(510 576)"/>
+<use href="#punto" transform="translate(352 470)"/>
+<use href="#punto" transform="translate(600 694)"/>
+<use href="#punto" transform="translate(286 540)"/>
+<use href="#punto" transform="translate(788 700)"/>
+<use href="#punto" transform="translate(210 226)"/>
+<use href="#punto" transform="translate(830 304)"/>
+<use href="#punto" transform="translate(80 632)"/>
+</g>
+</svg>
