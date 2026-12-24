@@ -858,17 +858,14 @@ export const ConversationView = forwardRef<
                   : '';
                 nodes.push(
                   <div key={`res_${f.convId}_${f.msg.id}`} className="self-stretch my-1 flex justify-center">
-                    <span
-                      className={`inline-flex items-center gap-1.5 text-[10px] tracking-wide rounded-full px-3 py-1 ${
-                        escalada ? 'bg-ai-bg text-ai' : 'bg-ok-bg text-ok-dark'
-                      }`}
-                    >
-                      <span className="msr text-[13px]">
-                        {escalada ? 'support_agent' : 'check_circle'}
+                    {escalada ? (
+                      <span className="inline-flex items-center gap-1.5 text-[10px] tracking-wide rounded-full px-3 py-1 bg-ai-bg text-ai">
+                        <span className="msr text-[13px]">support_agent</span>
+                        {t('inbox.convEscalada')}
                       </span>
-                      {escalada ? t('inbox.convEscalada') : t('inbox.convResuelta')}
-                      {!escalada && cat ? ` · ${cat}` : ''}
-                    </span>
+                    ) : (
+                      <MarcaResuelta texto={[t('inbox.convResuelta'), cat].filter(Boolean).join(' · ')} />
+                    )}
                   </div>,
                 );
               }
@@ -1307,6 +1304,26 @@ function ModoRespuesta({ modo, onModo }: { modo: 'responder' | 'nota'; onModo(m:
 /** Stable ref callback, so it scrolls once when the menu opens and not on every render. */
 function mostrarMenu(el: HTMLDivElement | null) {
   el?.scrollIntoView({ block: 'nearest' });
+}
+
+/** Where a conversation was resolved: just the check, and a click shows or hides the text. */
+function MarcaResuelta({ texto }: { texto: string }) {
+  const [abierta, setAbierta] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={() => setAbierta((v) => !v)}
+      title={abierta ? undefined : texto}
+      aria-label={texto}
+      aria-expanded={abierta}
+      className={`inline-flex items-center gap-1.5 text-[10px] tracking-wide rounded-full bg-ok-bg text-ok-dark ${
+        abierta ? 'px-3 py-1' : 'p-1'
+      }`}
+    >
+      <span className="msr text-[16px]">check_circle</span>
+      {abierta && texto}
+    </button>
+  );
 }
 
 /** Whether a row draws a message bubble, and not a notice, a note or the survey. */

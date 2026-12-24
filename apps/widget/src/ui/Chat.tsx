@@ -1067,6 +1067,9 @@ export function Chat({
           const yaCalifico = !!ratingDe(fila.convId) || csatEnviados.has(fila.convId);
           const mostrarGracias = graciasVisibles.has(fila.convId);
           const mostrarCsat = !yaCalifico || mostrarGracias;
+          // Old notices of the resolution say the same as the check.
+          const avisoViejo =
+            sistema && resuelta && /^(Conversación resuelta|Conversation resolved)/.test(m.data.texto);
           // Marca "resuelta" derivada del estado (aparece de una, sin esperar
           // el siguiente mensaje): encima de la tarjeta CSAT, o al final de la
           // conversación si se resolvió sin encuesta.
@@ -1096,17 +1099,21 @@ export function Chat({
             !!m.data.texto &&
             !m.data.ticketRef;
           const conReacciones = Object.values(m.data.reacciones ?? {}).some((ids) => ids.length > 0);
-          const separadorResuelta = (
+          const separadorResuelta = escalada ? (
             <div class="ac-sep ac-sep-conv">
-              <span class="ac-icon">{escalada ? 'support_agent' : 'check_circle'}</span>
-              {escalada
-                ? t('chat.convEscalada')
-                : conv?.data.categoria
+              <span class="ac-icon">support_agent</span>
+              {t('chat.convEscalada')}
+            </div>
+          ) : (
+            <MarcaResuelta
+              texto={
+                conv?.data.categoria
                   ? t('chat.convResuelta', {
                       categoria: categoryLabel(conv.data.categoria, session.idioma),
                     })
-                  : t('chat.convResueltaSin')}
-            </div>
+                  : t('chat.convResueltaSin')
+              }
+            />
           );
 
           return (
@@ -1118,7 +1125,10 @@ export function Chat({
                     : t('chat.noLeidos', { n: unreadAlAbrir })}
                 </div>
               )}
-              {sep && <div class="ac-sep">{sep}</div>}
+              {/* A hidden notice only needs its date if what follows is from the same day. */}
+              {sep && !(avisoViejo && (finDeConv || dateSeparator(next!.msg, m, session.idioma))) && (
+                <div class="ac-sep">{sep}</div>
+              )}
               {esInicioActiva && burbujaBienvenida}
               {marcaResueltaAntes && separadorResuelta}
               {csat ? (
@@ -1138,7 +1148,7 @@ export function Chat({
                     }}
                   />
                 )
-              ) : sistema ? (
+              ) : avisoViejo ? null : sistema ? (
                 <div class="ac-msg-sistema">
                   {m.data.texto}
                   {m.data.ticketRef &&
@@ -1561,6 +1571,24 @@ function esPdf(a: Attachment): boolean {
   return (
     a.mimeType === 'application/pdf' ||
     (a.nombre ?? a.storagePath ?? '').toLowerCase().endsWith('.pdf')
+  );
+}
+
+/** Where a conversation was resolved: just the check, and a tap shows or hides the text. */
+function MarcaResuelta({ texto }: { texto: string }) {
+  const [abierta, setAbierta] = useState(false);
+  return (
+    <button
+      type="button"
+      class={`ac-sep ac-sep-conv ac-sep-resuelta ${abierta ? 'ac-sep-abierta' : ''}`}
+      title={abierta ? undefined : texto}
+      aria-label={texto}
+      aria-expanded={abierta}
+      onClick={() => setAbierta((v) => !v)}
+    >
+      <span class="ac-icon">check_circle</span>
+      {abierta && texto}
+    </button>
   );
 }
 

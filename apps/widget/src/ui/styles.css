@@ -1093,6 +1093,9 @@
   margin: 10px auto;
 }
 .ac-sep-conv .ac-icon { font-size: 14px; }
+.ac-sep-resuelta { border: none; font-family: inherit; cursor: pointer; }
+.ac-sep-resuelta .ac-icon { font-size: 16px; }
+.ac-root .ac-sep-resuelta:not(.ac-sep-abierta) { padding: 4px; }
 .ac-cargando { opacity: .7; letter-spacing: 3px; }
 
 /* ---------- Anclaje al fondo (WhatsApp): con pocos mensajes, el hilo pega abajo ---------- */
