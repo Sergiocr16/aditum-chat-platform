@@ -362,7 +362,7 @@
 }
 /* The chosen row has the same tint as the circle. */
 .ac-accion-on .ac-accion-ico { background: #fff; }
-.ac-accion-ico-img { width: 38px; height: 38px; padding: 8px; box-sizing: border-box; object-fit: contain; flex: none; }
+.ac-accion-ico-img { width: 38px; height: 38px; border-radius: 99px; object-fit: cover; flex: none; }
 .ac-accion-txt { flex: 1; }
 .ac-accion-flecha { color: #0a0a0a; font-size: 20px; }
 .ac-accion-ai {
@@ -1089,7 +1089,7 @@
 .ac-sep-conv {
   display: flex; width: fit-content; max-width: 100%;
   align-items: center; gap: 6px;
-  background: var(--ac-green-bg); color: #1E7A46;
+  background: var(--ac-green-bg); color: #1E7A46; font-weight: 400;
   margin: 10px auto;
 }
 .ac-sep-conv .ac-icon { font-size: 14px; }
@@ -1297,6 +1297,14 @@
 
 /* ---------- Escritorio con el chat cerrado: solo el widget ---------- */
 .ac-escritorio-solo .ac-side-widget { width: 100%; border-right: none; }
+
+/* ---------- Escritorio con el panel angosto: chat a escala de teléfono ---------- */
+.ac-panel-angosto .ac-chat-body { padding: 14px 12px; }
+.ac-panel-angosto .ac-msg { max-width: 85%; }
+.ac-panel-angosto .ac-adj-img { max-width: min(230px, 100%); max-height: 300px; }
+.ac-panel-angosto .ac-chat-header,
+.ac-panel-angosto .ac-tk-d-topbar { padding-left: 14px; padding-right: 14px; }
+.ac-panel-angosto .ac-tk-d-body { padding: 16px; }
 
 /* ---------- Logo horizontal (formato natural, no circular) ---------- */
 .ac-logo-marca {

@@ -859,7 +859,7 @@ export const ConversationView = forwardRef<
                 nodes.push(
                   <div key={`res_${f.convId}_${f.msg.id}`} className="self-stretch my-1 flex justify-center">
                     <span
-                      className={`inline-flex items-center gap-1.5 text-[10px] font-bold tracking-wide rounded-full px-3 py-1 ${
+                      className={`inline-flex items-center gap-1.5 text-[10px] tracking-wide rounded-full px-3 py-1 ${
                         escalada ? 'bg-ai-bg text-ai' : 'bg-ok-bg text-ok-dark'
                       }`}
                     >

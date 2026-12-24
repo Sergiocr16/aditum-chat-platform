@@ -59,7 +59,7 @@ demo/           Host-simulator page. scripts/verify-*.mjs headless checks.
   attachment-only messages use `messagePreview` ("📷 Foto").
 - **What opens** (`irAVistaInicial` in App.tsx, for the bubble and the host's `open()`): the chat with unread messages, else the
   agent conversation if one isn't resolved, else the home. On desktop the wide panel is 1320×840 at most by default; the user can
-  drag its free edges and the split between columns, or hide the left column while a chat is open (`ui/PanelSize.tsx`, kept in the host page's localStorage).
+  drag its free edges and the split between columns, or hide the left column while a chat is open; under 640px wide (down to 340) it shows one screen at a time like a phone (`ui/PanelSize.tsx`, kept in the host page's localStorage).
 - **Welcome / auto-reply** is server-side (`functions/welcome.ts`); the widget just renders those
   first messages. Launcher button text/icon and the AI chip come from `session.widgetConfig`.
 - **Branding from config:** `--ac-primary` (color), `--ac-accent`, and `--ac-bubble`

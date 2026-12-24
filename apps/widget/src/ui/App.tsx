@@ -312,9 +312,10 @@ export function App({ settings, onReady, emit }: Props) {
     else setOpenPanel(true);
   };
 
-  // Escritorio: con algo abierto al lado, la columna izquierda se puede ocultar.
-  const columnaOculta = tamano.columnHidden && view !== 'inicio';
-  const mostrarColumna = columnaOculta && (
+  // Escritorio: con algo abierto al lado, la columna izquierda se puede ocultar. En el panel
+  // angosto no cabe: se ve una pantalla a la vez y la flecha del chat vuelve al inicio.
+  const columnaOculta = (tamano.columnHidden || tamano.narrow) && view !== 'inicio';
+  const mostrarColumna = columnaOculta && !tamano.narrow && (
     <button
       class="ac-icon-btn"
       aria-label={t('panel.mostrar')}
@@ -331,14 +332,14 @@ export function App({ settings, onReady, emit }: Props) {
   const enTicketDetalle = view === 'tickets' && !!ticketSel;
   // Escritorio: amplio solo cuando hay algo abierto al lado; si se cierra el
   // chat (X) queda únicamente el widget compacto. Móvil: como antes.
-  const amplio = esEscritorio ? view !== 'inicio' : enChat || view === 'tickets';
+  const amplio = esEscritorio ? view !== 'inicio' || tamano.narrow : enChat || view === 'tickets';
 
   return (
     <div class={`ac-root ac-${posicion} ${openPanel ? 'ac-abierto' : ''}`} style={`--ac-primary:${color};--ac-accent:${accent};--ac-bubble:${colorBurbuja};--ac-kb:${keyboardInset}px`}>
       {openPanel && esEscritorio && (
         <div
           ref={tamano.panelRef}
-          class={`ac-panel ${amplio ? 'ac-panel-amplio' : ''} ${tamano.dragging ? 'ac-panel-arrastre' : ''}`}
+          class={`ac-panel ${amplio ? 'ac-panel-amplio' : ''} ${tamano.narrow ? 'ac-panel-angosto' : ''} ${tamano.dragging ? 'ac-panel-arrastre' : ''}`}
           style={tamano.style}
         >
           {amplio && state.status === 'ready' && (

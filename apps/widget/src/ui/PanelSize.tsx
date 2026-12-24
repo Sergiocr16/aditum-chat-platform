@@ -10,7 +10,9 @@ interface Size {
 }
 
 const KEY = 'aditum-chat-tamano';
-const MIN = { w: 700, h: 420, col: 250, chat: 380 };
+const MIN = { w: 340, h: 420, col: 250, chat: 380 };
+/** Below this the two columns don't fit: one screen at a time, like on a phone. */
+const TWO_COLUMNS = 640;
 
 function load(): Size {
   try {
@@ -45,7 +47,9 @@ export function usePanelSize(anchoredRight: boolean) {
     const box = panel.getBoundingClientRect();
     const col0 = panel.querySelector('.ac-side-widget')?.getBoundingClientRect().width ?? 0;
     // The panel grows away from the corner the bubble is in; the far side keeps a margin.
-    const maxW = anchoredRight ? box.right - 12 : window.innerWidth - box.left - 12;
+    const room = anchoredRight ? box.right - 12 : window.innerWidth - box.left - 12;
+    // The home on its own only takes the narrow panel's size.
+    const maxW = panel.querySelector('.ac-escritorio-solo') ? Math.min(room, TWO_COLUMNS - 1) : room;
     const maxH = box.bottom - 12;
     const clamp = (v: number, lo: number, hi: number) => Math.round(Math.max(Math.min(lo, hi), Math.min(hi, v)));
     let next = size;
@@ -97,7 +101,8 @@ export function usePanelSize(anchoredRight: boolean) {
     .filter(Boolean)
     .join(';');
 
-  return { panelRef, style, dragging, startDrag, reset, columnHidden: !!size.hidden, toggleColumn };
+  const narrow = !!size.w && size.w < TWO_COLUMNS;
+  return { panelRef, style, dragging, startDrag, reset, narrow, columnHidden: !!size.hidden, toggleColumn };
 }
 
 export function SizeHandle({

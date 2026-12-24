@@ -407,16 +407,16 @@ function ConversationRow({
     <button
       onClick={onClick}
       title={detalle}
-      className={`flex w-full items-center gap-[15px] rounded-xl px-2.5 py-3 text-left font-chat transition-colors ${
+      className={`flex w-full items-center gap-3 rounded-xl px-2.5 py-3 text-left font-chat transition-colors ${
         activa ? 'bg-navy/10' : 'hover:bg-black/[0.04]'
       }`}
     >
       <div
-        className={`flex h-12 w-12 flex-none items-center justify-center rounded-full text-[15px] font-medium ${
+        className={`flex h-[38px] w-[38px] flex-none items-center justify-center rounded-full text-[13px] font-medium ${
           grupo ? 'bg-ai-bg text-ai' : 'bg-cream-3 text-chat-name'
         }`}
       >
-        {grupo ? <span className="msr msr-fill text-[24px]">group</span> : iniciales(nombre)}
+        {grupo ? <span className="msr msr-fill text-[20px]">group</span> : iniciales(nombre)}
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline gap-2">

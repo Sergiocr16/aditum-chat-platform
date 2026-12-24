@@ -243,7 +243,7 @@ export function WidgetConfigTab() {
           <div className="h-9 w-9 rounded-xl bg-cream-1 flex items-center justify-center overflow-hidden flex-none">
             {eff[iconoKey] ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={eff[iconoKey]} alt="" className="h-6 w-6 object-contain" />
+              <img src={eff[iconoKey]} alt="" className="h-6 w-6 rounded-full object-cover" />
             ) : (
               <span className="msr text-[18px] text-navy">{iconoDefault}</span>
             )}
@@ -800,7 +800,7 @@ function PreviewBoton({
       >
       {iconUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={iconUrl} alt="" className="h-[18px] w-[18px] flex-none rounded object-contain" />
+        <img src={iconUrl} alt="" className="h-[18px] w-[18px] flex-none rounded-full object-cover" />
       ) : (
         <span className="msr flex-none text-[17px]" style={{ color }}>
           {icon}
