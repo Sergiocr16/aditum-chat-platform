@@ -11,7 +11,7 @@ import {
   useState,
 } from 'react';
 import type { Attachment, Conversation, Idioma, Message } from '@aditum-chat/shared';
-import { categoryLabel, formatTicketNumber } from '@aditum-chat/shared';
+import { firstName, categoryLabel, formatTicketNumber } from '@aditum-chat/shared';
 import { useAuth } from '@/lib/auth';
 import { useT } from '@/lib/i18n';
 import {
@@ -631,7 +631,7 @@ export const ConversationView = forwardRef<
             <div className="text-[11px] text-warm-gray truncate">
               {grupo
                 ? Object.values(c.participantesInfo ?? {})
-                    .map((p) => p.nombre.split(' ')[0])
+                    .map((p) => firstName(p.nombre))
                     .join(', ')
                 : `${c.clientNombre ?? ''}${(activaAgente ?? activa).data.asignadoNombre ? ` · ${(activaAgente ?? activa).data.asignadoNombre}` : ''}`}
             </div>
@@ -992,7 +992,7 @@ export const ConversationView = forwardRef<
                   : tab === 'nota'
                     ? t('inbox.placeholderNota')
                     : esSm
-                      ? t('inbox.placeholderRespuesta', { nombre: nombre.split(' ')[0] })
+                      ? t('inbox.placeholderRespuesta', { nombre: firstName(nombre) })
                       : t('inbox.placeholderRespuestaCorta')
               }
               className="block w-full bg-transparent resize-none outline-none text-[14.5px] leading-[22px] px-2 min-h-[22px] max-h-40 overflow-y-auto placeholder:text-warm-gray"

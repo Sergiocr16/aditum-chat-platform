@@ -26,6 +26,7 @@ import type {
   InvestigatorRunnerState,
   InvestigationCondominium,
 } from '@aditum-chat/shared';
+import { withPersonNames } from '@aditum-chat/shared';
 import { confirmPassword } from './auth';
 import { db, fns, storage } from './firebase';
 import { randomFileToken, useDoc, type Row } from './data';
@@ -41,7 +42,7 @@ function useRows<T>(path: string | null, constraints: QueryConstraint[]): Row<T>
       return;
     }
     return onSnapshot(query(collection(db, path), ...constraints), (snap) => {
-      setRows(snap.docs.map((d) => ({ id: d.id, data: d.data() as T })));
+      setRows(snap.docs.map((d) => ({ id: d.id, data: withPersonNames(d.data() as T, path) })));
     });
   }, [path, constraints]);
   return rows;
@@ -81,7 +82,7 @@ export function useInvestigationList(threadKey: string | null, pageSize = INVEST
     ];
     return onSnapshot(
       query(collection(db, 'investigations'), ...constraints),
-      (snap) => setState({ key: listKey, rows: snap.docs.map((d) => ({ id: d.id, data: d.data() as Investigation })), error: false }),
+      (snap) => setState({ key: listKey, rows: snap.docs.map((d) => ({ id: d.id, data: withPersonNames(d.data() as Investigation) })), error: false }),
       () => setState({ key: listKey, rows: [], error: true }),
     );
   }, [threadKey, listKey, max]);

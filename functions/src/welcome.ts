@@ -1,5 +1,6 @@
 import { onDocumentCreated } from 'firebase-functions/v2/firestore';
 import type { Conversation, Message, Site } from '@aditum-chat/shared';
+import { firstName } from '@aditum-chat/shared';
 import { db, FieldValue } from './lib/admin.js';
 import { isWithinSchedule, resolveSiteConfig } from './lib/config.js';
 
@@ -23,7 +24,7 @@ export const welcomeOnConversation = onDocumentCreated(
     const cfg = await resolveSiteConfig((siteSnap.data() as Site) ?? null);
     if (!cfg.bot.activo) return; // sin bot activo no hay saludo automático
 
-    const nombre = (conv.contactNombre ?? '').split(' ')[0] ?? '';
+    const nombre = firstName(conv.contactNombre);
     let texto = (cfg.widget.mensajeAI?.trim() || cfg.bot.saludo || '').trim();
     if (!texto) return;
     texto = texto.replace(/\{nombre\}/g, nombre);
@@ -67,7 +68,7 @@ export const agentAutoReply = onDocumentCreated(
     const cfg = await resolveSiteConfig((siteSnap.data() as Site) ?? null);
     const enHorario = isWithinSchedule(cfg.schedule);
     const idioma = conv.idioma === 'en' ? 'en' : 'es';
-    const nombre = (conv.contactNombre ?? '').split(' ')[0] ?? '';
+    const nombre = firstName(conv.contactNombre);
 
     const defIn =
       idioma === 'es'

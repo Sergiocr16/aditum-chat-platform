@@ -3,6 +3,7 @@ import { logger } from 'firebase-functions/v2';
 import {
   contactIdFor,
   groupConversationIdFor,
+  personName,
   type Contact,
   type ContactClaims,
   type EncryptedPayloadClaims,
@@ -43,6 +44,7 @@ export const widgetSession = onRequest({ cors: true, region: 'us-central1' }, as
 
     const claims = await decryptWithSiteKeys(siteId, payload);
     validateClaims(claims);
+    claims.name = personName(claims.name);
 
     const idioma: Idioma = claims.language === 'en' ? 'en' : 'es';
     const contactId = contactIdFor(siteId, claims.userId);

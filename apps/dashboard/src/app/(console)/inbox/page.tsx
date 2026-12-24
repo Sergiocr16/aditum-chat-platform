@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { Conversation } from '@aditum-chat/shared';
-import { categoryLabel, conversationStatusLabels } from '@aditum-chat/shared';
+import { firstName, categoryLabel, conversationStatusLabels } from '@aditum-chat/shared';
 import { useAuth } from '@/lib/auth';
 import { useT } from '@/lib/i18n';
 import { useNavViews, useSectionView } from '@/lib/nav';
@@ -395,7 +395,7 @@ function ConversationRow({
     deAgente && ultimo.senderId === uid
       ? t('inbox.tu')
       : grupo || deAgente
-        ? ultimo?.senderNombre?.split(' ')[0]
+        ? firstName(ultimo?.senderNombre)
         : undefined;
   const origen = !grupo && c.groupName ? c.groupName : siteNombre;
   const lugar = grupo ? siteNombre : c.clientNombre || origen;

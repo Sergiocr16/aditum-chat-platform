@@ -2,6 +2,7 @@ import { onDocumentCreated } from 'firebase-functions/v2/firestore';
 import { logger } from 'firebase-functions/v2';
 import { FieldValue } from 'firebase-admin/firestore';
 import type { Conversation, Message, TeamMember } from '@aditum-chat/shared';
+import { personName } from '@aditum-chat/shared';
 import { db, messaging } from './lib/admin.js';
 import { attachmentSummary, markdownToPlain } from './lib/markdown.js';
 
@@ -53,7 +54,7 @@ export const notifyAgentsOnMessage = onDocumentCreated(
     const tokens = [...tokenDuenos.keys()];
     if (tokens.length === 0) return;
 
-    const titulo = [conv.contactNombre ?? msg.sender.nombre, conv.clientNombre]
+    const titulo = [personName(conv.contactNombre ?? msg.sender.nombre), conv.clientNombre]
       .filter(Boolean)
       .join(' · ');
     const textoPlano =

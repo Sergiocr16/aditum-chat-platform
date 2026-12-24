@@ -22,6 +22,7 @@ import type {
   TicketEvent,
   WidgetSessionResponse,
 } from '@aditum-chat/shared';
+import { firstName, withPersonNames } from '@aditum-chat/shared';
 import type { WidgetFirebase } from './firebase.js';
 
 export interface Doc<T> {
@@ -44,7 +45,7 @@ export function subscribeMyConversation(
   );
   return onSnapshot(q, (snap) => {
     const d = snap.docs[0];
-    cb(d ? { id: d.id, data: d.data() as Conversation } : null);
+    cb(d ? { id: d.id, data: withPersonNames(d.data() as Conversation) } : null);
   });
 }
 
@@ -71,7 +72,7 @@ export function subscribeMyConversations(
     const rows: Doc<Conversation>[] = [];
     for (const d of snap.docs) {
       if (!d.metadata.hasPendingWrites) confirmadas.add(d.id);
-      if (confirmadas.has(d.id)) rows.push({ id: d.id, data: d.data() as Conversation });
+      if (confirmadas.has(d.id)) rows.push({ id: d.id, data: withPersonNames(d.data() as Conversation) });
     }
     cb(rows);
   });
@@ -106,7 +107,7 @@ export function subscribeMyGroupConversations(
       for (const d of snap.docs) {
         if (!d.metadata.hasPendingWrites) confirmadas.add(d.id);
         if (!confirmadas.has(d.id)) continue;
-        const data = d.data() as Conversation;
+        const data = withPersonNames(d.data() as Conversation);
         // v2 group chats are org-level: keyed by groupId (they carry no
         // clientId). Same filter ensureGroupConversation uses below.
         if (!session.groupId || data.groupId === session.groupId) {
@@ -176,7 +177,7 @@ export async function fetchOlderMessages(
     : query(base, orderBy('createdAt', 'desc'), limit(pageSize));
   const snap = await getDocsFn(q);
   return {
-    docs: snap.docs.map((d) => ({ id: d.id, data: d.data() as Message })).reverse(),
+    docs: snap.docs.map((d) => ({ id: d.id, data: withPersonNames(d.data() as Message) })).reverse(),
     cursor: snap.docs[snap.docs.length - 1] ?? cursor,
     hayMas: snap.docs.length === pageSize,
   };
@@ -196,7 +197,7 @@ export function subscribeLatestMessages(
   );
   return onSnapshot(q, (snap) => {
     cb(
-      snap.docs.map((d) => ({ id: d.id, data: d.data() as Message })).reverse(),
+      snap.docs.map((d) => ({ id: d.id, data: withPersonNames(d.data() as Message) })).reverse(),
       snap.docs[snap.docs.length - 1] ?? null,
       snap.docs.length === pageSize,
     );
@@ -209,7 +210,7 @@ export function subscribeConversation(
   cb: (conv: Doc<Conversation> | null) => void,
 ): Unsubscribe {
   return onSnapshot(doc(fb.db, 'conversations', convId), (snap) => {
-    cb(snap.exists() ? { id: snap.id, data: snap.data() as Conversation } : null);
+    cb(snap.exists() ? { id: snap.id, data: withPersonNames(snap.data() as Conversation) } : null);
   });
 }
 
@@ -224,7 +225,7 @@ export function subscribeMessages(
     limit(200),
   );
   return onSnapshot(q, (snap) => {
-    cb(snap.docs.map((d) => ({ id: d.id, data: d.data() as Message })));
+    cb(snap.docs.map((d) => ({ id: d.id, data: withPersonNames(d.data() as Message) })));
   });
 }
 
@@ -384,7 +385,7 @@ export function subscribeMyTickets(
     limit(50),
   );
   return onSnapshot(q, (snap) => {
-    cb(snap.docs.map((d) => ({ id: d.id, data: d.data() as Ticket })));
+    cb(snap.docs.map((d) => ({ id: d.id, data: withPersonNames(d.data() as Ticket) })));
   });
 }
 
@@ -401,7 +402,7 @@ export function subscribeSystemTickets(
     limit(20),
   );
   return onSnapshot(q, (snap) => {
-    cb(snap.docs.map((d) => ({ id: d.id, data: d.data() as Ticket })));
+    cb(snap.docs.map((d) => ({ id: d.id, data: withPersonNames(d.data() as Ticket) })));
   });
 }
 
@@ -420,7 +421,7 @@ export function subscribeGroupTickets(
     limit(50),
   );
   return onSnapshot(q, (snap) => {
-    cb(snap.docs.map((d) => ({ id: d.id, data: d.data() as Ticket })));
+    cb(snap.docs.map((d) => ({ id: d.id, data: withPersonNames(d.data() as Ticket) })));
   });
 }
 
@@ -434,7 +435,7 @@ export function subscribeTicketHistory(
     orderBy('createdAt', 'asc'),
   );
   return onSnapshot(q, (snap) => {
-    cb(snap.docs.map((d) => ({ id: d.id, data: d.data() as TicketEvent })));
+    cb(snap.docs.map((d) => ({ id: d.id, data: withPersonNames(d.data() as TicketEvent) })));
   });
 }
 
@@ -666,7 +667,7 @@ export async function setTyping(
     const rtdb = getDatabase(fb.app);
     const node = ref(rtdb, `typing/${convId}/${session.contactId}`);
     if (typing) {
-      await set(node, { nombre: session.nombre.split(' ')[0], at: Date.now() });
+      await set(node, { nombre: firstName(session.nombre), at: Date.now() });
       onDisconnect(node).remove();
     } else {
       await set(node, null);

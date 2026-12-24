@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { collection, limit as fsLimit, onSnapshot, orderBy, query } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
 import type { WriteAuditEntry, WriteProposal } from '@aditum-chat/shared';
+import { withPersonNames } from '@aditum-chat/shared';
 import { confirmPassword } from './auth';
 import { db, fns } from './firebase';
 import type { Row } from './data';
@@ -20,7 +21,7 @@ function useList<T>(path: string | null, field: string, direction: 'asc' | 'desc
     }
     return onSnapshot(
       built,
-      (snap) => setRows(snap.docs.map((d) => ({ id: d.id, data: d.data() as T }))),
+      (snap) => setRows(snap.docs.map((d) => ({ id: d.id, data: withPersonNames(d.data() as T) }))),
       () => setRows([]),
     );
   }, [built]);

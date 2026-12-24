@@ -14,6 +14,7 @@ import {
   type QueryConstraint,
 } from 'firebase/firestore';
 import type { Client, Contact, Conversation, CsatRating, DailyMetrics } from '@aditum-chat/shared';
+import { withPersonNames } from '@aditum-chat/shared';
 import { db } from './firebase';
 import type { Row } from './data';
 
@@ -22,7 +23,7 @@ function useCollection<T>(path: string, constraints: QueryConstraint[], deps: un
   useEffect(() => {
     const q = query(collection(db, path), ...constraints);
     return onSnapshot(q, (snap) => {
-      setRows(snap.docs.map((d) => ({ id: d.id, data: d.data() as T })));
+      setRows(snap.docs.map((d) => ({ id: d.id, data: withPersonNames(d.data() as T, path) })));
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);

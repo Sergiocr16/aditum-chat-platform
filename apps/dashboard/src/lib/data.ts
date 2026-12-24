@@ -34,6 +34,7 @@ import type {
   TicketEvent,
   TicketNote,
 } from '@aditum-chat/shared';
+import { withPersonNames } from '@aditum-chat/shared';
 import { db, storage } from './firebase';
 
 export interface Row<T> {
@@ -46,7 +47,7 @@ function useCollection<T>(path: string, constraints: QueryConstraint[], deps: un
   useEffect(() => {
     const q = query(collection(db, path), ...constraints);
     return onSnapshot(q, (snap) => {
-      setRows(snap.docs.map((d) => ({ id: d.id, data: d.data() as T })));
+      setRows(snap.docs.map((d) => ({ id: d.id, data: withPersonNames(d.data() as T, path) })));
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
@@ -61,7 +62,7 @@ export function useDoc<T>(path: string | null): Row<T> | null {
       return;
     }
     return onSnapshot(doc(db, path), (snap) => {
-      setRow(snap.exists() ? { id: snap.id, data: snap.data() as T } : null);
+      setRow(snap.exists() ? { id: snap.id, data: withPersonNames(snap.data() as T, path) } : null);
     });
   }, [path]);
   return row;
@@ -288,7 +289,7 @@ export function usePaginatedMessages(convId: string | null, pageSize = 50): Pagi
         cursorRef.current = docs[docs.length - 1];
         setHayMas(true);
       }
-      setRecientes(docs.map((d) => ({ id: d.id, data: d.data() as Message })).reverse());
+      setRecientes(docs.map((d) => ({ id: d.id, data: withPersonNames(d.data() as Message) })).reverse());
     });
   }, [convId, pageSize]);
 
@@ -306,7 +307,7 @@ export function usePaginatedMessages(convId: string | null, pageSize = 50): Pagi
       );
       cursorRef.current = snap.docs[snap.docs.length - 1] ?? cursorRef.current;
       setHayMas(snap.docs.length === pageSize);
-      const pagina = snap.docs.map((d) => ({ id: d.id, data: d.data() as Message })).reverse();
+      const pagina = snap.docs.map((d) => ({ id: d.id, data: withPersonNames(d.data() as Message) })).reverse();
       setViejos((prev) => [...pagina, ...prev]);
     } finally {
       setCargando(false);
@@ -406,7 +407,7 @@ function useConvThread(
       const rows: Row<Conversation>[] = [];
       for (const d of snap.docs) {
         if (!d.metadata.hasPendingWrites) confirmadas.add(d.id);
-        if (confirmadas.has(d.id)) rows.push({ id: d.id, data: d.data() as Conversation });
+        if (confirmadas.has(d.id)) rows.push({ id: d.id, data: withPersonNames(d.data() as Conversation) });
       }
       setConvsDesc(rows);
     });
@@ -433,7 +434,7 @@ function useConvThread(
     return onSnapshot(q, (snap) => {
       const docs = snap.docs;
       setLiveMsgs(
-        docs.map((d) => ({ convId: liveId, msg: { id: d.id, data: d.data() as Message } })).reverse(),
+        docs.map((d) => ({ convId: liveId, msg: { id: d.id, data: withPersonNames(d.data() as Message) } })).reverse(),
       );
       setListo(true);
       if (first) {
@@ -477,7 +478,7 @@ function useConvThread(
         agotada: docs.length < pageSize,
       };
       setViejos((prev) => [
-        ...docs.map((d) => ({ convId: targetConv, msg: { id: d.id, data: d.data() as Message } })).reverse(),
+        ...docs.map((d) => ({ convId: targetConv, msg: { id: d.id, data: withPersonNames(d.data() as Message) } })).reverse(),
         ...prev,
       ]);
       setCursorVersion((v) => v + 1);
@@ -500,7 +501,7 @@ function useConvThread(
         ),
       );
       const frescas = snap.docs
-        .map((d) => ({ convId, msg: { id: d.id, data: d.data() as Message } }))
+        .map((d) => ({ convId, msg: { id: d.id, data: withPersonNames(d.data() as Message) } }))
         .reverse();
       setViejos((prev) => {
         let ini = prev.findIndex((f) => f.convId === convId);

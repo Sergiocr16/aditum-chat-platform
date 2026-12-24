@@ -1,4 +1,5 @@
 import type { AditumChatSettings, WidgetSessionResponse } from '@aditum-chat/shared';
+import { personName } from '@aditum-chat/shared';
 
 const DEFAULT_API = 'https://us-central1-aditum-chat-1a5cd.cloudfunctions.net';
 
@@ -30,7 +31,10 @@ async function postWidgetSession(settings: AditumChatSettings, payload: string):
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ siteId: settings.siteId, payload }),
   });
-  if (res.ok) return { ok: true, session: (await res.json()) as WidgetSessionResponse };
+  if (res.ok) {
+    const session = (await res.json()) as WidgetSessionResponse;
+    return { ok: true, session: { ...session, nombre: personName(session.nombre) } };
+  }
   const body = (await res.json().catch(() => ({}))) as { message?: string };
   return { ok: false, status: res.status, message: body.message ?? `widgetSession falló (${res.status})` };
 }

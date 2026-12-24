@@ -5,6 +5,7 @@ import { cert, getApps, initializeApp, type App } from 'firebase-admin/app';
 import { getDatabase } from 'firebase-admin/database';
 import { getMessaging, type Messaging } from 'firebase-admin/messaging';
 import type { Contact, Conversation, Message, Site } from '@aditum-chat/shared';
+import { personName } from '@aditum-chat/shared';
 import { db, messaging as defaultMessaging } from './lib/admin.js';
 import { attachmentSummary, markdownToPlain } from './lib/markdown.js';
 import { getSiteServiceAccount } from './pushConfig.js';
@@ -123,15 +124,15 @@ export const pushNotify = onDocumentCreated(
         conv.tipo === 'grupo'
           ? (conv.clientNombre ?? 'Chat de equipo')
           : idioma === 'es'
-            ? `${msg.sender.nombre} te respondió`
-            : `${msg.sender.nombre} replied`;
+            ? `${personName(msg.sender.nombre)} te respondió`
+            : `${personName(msg.sender.nombre)} replied`;
       // Plain text: bot replies carry markdown that reads as noise in a push.
       // Attachment-only messages fall back to a "📷 Foto"-style summary.
       const textoPlano =
         markdownToPlain(msg.texto) || attachmentSummary(msg.adjuntos, idioma);
       const body =
         conv.tipo === 'grupo'
-          ? `${msg.sender.nombre}: ${textoPlano}`.slice(0, 140)
+          ? `${personName(msg.sender.nombre)}: ${textoPlano}`.slice(0, 140)
           : textoPlano.slice(0, 140);
 
       try {

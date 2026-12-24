@@ -3,6 +3,7 @@ import type { VNode } from 'preact';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Attachment, Conversation, Message, WidgetSessionResponse } from '@aditum-chat/shared';
 import {
+  firstName,
   categoryLabel,
   formatTicketNumber,
   makeT,
@@ -766,7 +767,7 @@ export function Chat({
   const botVaAResponder =
     esBotCanal && (session.enHorario || session.botConfig.responderFueraDeHorario !== false);
   const bienvenida = (session.widgetConfig.mensajeAI?.trim() || session.botConfig.saludo || '')
-    .replace(/\{nombre\}/g, session.nombre.split(' ')[0]);
+    .replace(/\{nombre\}/g, firstName(session.nombre));
   // Keep the virtual bubble through the first-message race: after the first send
   // there is a window where only the user's message exists (the welcome trigger
   // hasn't written `_bienvenida` yet); hide it only once the real welcome or any
@@ -1771,7 +1772,7 @@ function participantesResumen(conv: Doc<Conversation> | null): string {
   const info = conv?.data.participantesInfo;
   if (!info) return '';
   return Object.values(info)
-    .map((p) => p.nombre.split(' ')[0])
+    .map((p) => firstName(p.nombre))
     .slice(0, 5)
     .join(', ');
 }

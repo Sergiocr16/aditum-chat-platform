@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { Conversation, Ticket, WidgetSessionResponse } from '@aditum-chat/shared';
-import { formatTicketNumber, makeT, ticketStatusLabels, widgetMessages } from '@aditum-chat/shared';
+import { firstName, formatTicketNumber, makeT, ticketStatusLabels, widgetMessages } from '@aditum-chat/shared';
 import { subscribeMyTickets, timeAgo, type Doc } from '../data.js';
 import type { WidgetFirebase } from '../firebase.js';
 import type { WidgetView } from './App.js';
@@ -42,7 +42,7 @@ export function Home({ fb, session, go, directaBot, directaAgente, grupo, activo
   useEffect(() => subscribeMyTickets(fb, session, setTickets), [fb, session]);
 
   const abiertos = tickets.filter((tk) => tk.data.estado !== 'resuelto').slice(0, 3);
-  const primerNombre = session.nombre.split(' ')[0];
+  const primerNombre = firstName(session.nombre);
   const cfg = session.widgetConfig;
 
   // No-leídos por botón: cada canal (bot / agente / equipo) tiene su conversación.

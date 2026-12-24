@@ -11,6 +11,8 @@ export function formatTicketNumber(numero: number): string {
   return `#${TICKET_NUMBER_PREFIX}-${String(numero).padStart(4, '0')}`;
 }
 
+export * from './names';
+
 /** Id determinístico de contacto: un contacto por (sitio, usuario del host). */
 export function contactIdFor(siteId: string, externalId: string): string {
   return `${siteId}_${externalId}`;

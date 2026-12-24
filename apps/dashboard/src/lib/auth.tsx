@@ -11,6 +11,7 @@ import {
 } from 'firebase/auth';
 import { doc, onSnapshot } from 'firebase/firestore';
 import type { Idioma, TeamMember } from '@aditum-chat/shared';
+import { withPersonNames } from '@aditum-chat/shared';
 import { auth, db } from './firebase';
 
 export interface AgentSession {
@@ -54,7 +55,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return;
     }
     return onSnapshot(doc(db, 'team', user.uid), (snap) => {
-      setPerfil(snap.exists() ? (snap.data() as TeamMember) : null);
+      setPerfil(snap.exists() ? withPersonNames(snap.data() as TeamMember, 'team') : null);
     });
   }, [user]);
 

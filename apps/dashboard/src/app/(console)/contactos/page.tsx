@@ -5,6 +5,7 @@
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Contact, Idioma, Ticket } from '@aditum-chat/shared';
+import { firstName } from '@aditum-chat/shared';
 import { useAuth } from '@/lib/auth';
 import { PageHero } from '@/components/PageHero';
 import { capitalizar, PanelProfile, PanelSection, TicketCard } from '@/components/PanelLista';
@@ -413,7 +414,7 @@ function ContactPanel({
               </div>
               <div className="mt-0.5 truncate text-[12.5px]">
                 {cv.data.lastMessage
-                  ? `${cv.data.lastMessage.senderNombre ? cv.data.lastMessage.senderNombre.split(' ')[0] + ': ' : ''}${cv.data.lastMessage.texto}`
+                  ? `${cv.data.lastMessage.senderNombre ? firstName(cv.data.lastMessage.senderNombre) + ': ' : ''}${cv.data.lastMessage.texto}`
                   : '—'}
               </div>
             </div>
