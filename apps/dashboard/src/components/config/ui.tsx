@@ -51,8 +51,8 @@ export function ToggleRow({
   return (
     <div className="flex items-start gap-3 py-2.5">
       <div className="flex-1 min-w-0">
-        <div className="text-[12.5px] font-semibold text-ink">{label}</div>
-        {hint && <div className="text-[11px] text-warm-gray mt-0.5">{hint}</div>}
+        <div className="text-[12.5px] font-semibold text-chat-name">{label}</div>
+        {hint && <div className="text-[12px] text-chat-name mt-0.5">{hint}</div>}
         {extra}
       </div>
       <Toggle on={on} onChange={onChange} />
@@ -75,13 +75,13 @@ export function Card({
   className?: string;
 }) {
   return (
-    <section className={`bg-white border border-warm-border shadow-card rounded-lg ${className}`}>
+    <section className={`bg-white rounded-[20px] shadow-[var(--card-shadow)] ${className}`}>
       {title && (
         <header className="px-5 pt-4 pb-1 flex items-start gap-2.5">
           {icon && <span className="msr text-[19px] text-navy mt-0.5">{icon}</span>}
           <div>
-            <h3 className="text-[13px] font-bold text-ink">{title}</h3>
-            {subtitle && <p className="text-[11px] text-warm-gray mt-0.5">{subtitle}</p>}
+            <h3 className="text-[15px] font-semibold text-chat-name">{title}</h3>
+            {subtitle && <p className="text-[12px] text-chat-name mt-0.5">{subtitle}</p>}
           </div>
         </header>
       )}
@@ -94,15 +94,15 @@ export function Card({
 export function HerenciaTag({ porSitio, idioma }: { porSitio: boolean; idioma: Idioma }) {
   const texto = porSitio
     ? idioma === 'es'
-      ? '(Por sitio)'
-      : '(Per site)'
+      ? 'Por sitio'
+      : 'Per site'
     : idioma === 'es'
-      ? '(Global)'
-      : '(Global)';
+      ? 'Global'
+      : 'Global';
   return (
     <span
-      className={`text-[9.5px] font-bold tracking-wide px-1.5 py-0.5 rounded-full ${
-        porSitio ? 'bg-tag-blue-bg text-navy' : 'bg-cream-2 text-warm-gray'
+      className={`py-0.5 rounded-full text-[11.5px] font-medium px-2 ${
+        porSitio ? 'bg-tag-blue-bg text-navy' : 'bg-cream-2 text-chat-name'
       }`}
     >
       {texto}
@@ -110,7 +110,7 @@ export function HerenciaTag({ porSitio, idioma }: { porSitio: boolean; idioma: I
   );
 }
 
-/** Label de campo (mayúsculas pequeñas) con children debajo. */
+/** Label de campo con children debajo. */
 export function Campo({
   label,
   tag,
@@ -122,7 +122,7 @@ export function Campo({
 }) {
   return (
     <label className="flex flex-col gap-1.5">
-      <span className="flex items-center gap-1.5 text-[10.5px] font-bold tracking-wide text-warm-gray uppercase">
+      <span className="flex items-center gap-1.5 text-chat-name text-[13px] font-semibold">
         {label} {tag}
       </span>
       {children}
@@ -131,4 +131,4 @@ export function Campo({
 }
 
 export const inputCls =
-  'w-full border border-warm-border rounded-lg px-3 py-2 text-[13px] text-ink outline-none focus:border-navy bg-white';
+  'w-full border px-3 py-2 text-[13px] text-chat-name outline-none focus:border-navy border-transparent bg-cream-1 rounded-xl';

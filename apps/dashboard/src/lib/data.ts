@@ -7,6 +7,7 @@ import {
   arrayUnion,
   collection,
   deleteField,
+  FieldPath,
   doc,
   getDoc,
   getDocs,
@@ -677,9 +678,12 @@ export async function toggleReaction(
   actuales: Record<string, string[]> | undefined,
 ) {
   const ya = actuales?.[emoji]?.includes(uid);
-  await updateDoc(doc(db, 'conversations', convId, 'messages', messageId), {
-    [`reacciones.${emoji}`]: ya ? arrayRemove(uid) : arrayUnion(uid),
-  });
+  // FieldPath and not text: "*️⃣" isn't valid in a text path.
+  await updateDoc(
+    doc(db, 'conversations', convId, 'messages', messageId),
+    new FieldPath('reacciones', emoji),
+    ya ? arrayRemove(uid) : arrayUnion(uid),
+  );
 }
 
 export async function agentSendMessage(
@@ -732,7 +736,7 @@ function restartWaiting(conv: Row<Conversation>): Record<string, unknown> {
 
 /** Destinatarios del contador de no-leídos: el contacto (directa) o los
  *  participantes-contacto del grupo. */
-function destinosNoLeidos(conv: Row<Conversation>): string[] {
+export function destinosNoLeidos(conv: Row<Conversation>): string[] {
   return conv.data.tipo === 'grupo'
     ? (conv.data.participantes ?? []).filter((p) => p.includes('_'))
     : conv.data.contactId
@@ -909,6 +913,21 @@ export function fmtRelativo(ts: unknown): string {
   const hours = Math.floor(mins / 60);
   if (hours < 24) return `hace ${hours} h`;
   return fmtFecha(ts);
+}
+
+/** When a chat last moved, the way messaging apps date their lists: the time today, "Ayer", the weekday
+ *  within the last week, and the date before that. */
+export function fmtFechaChat(ts: unknown, idioma: 'es' | 'en', ayer: string): string {
+  const d = toDate(ts);
+  if (!d) return '';
+  const dia = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const dias = Math.round((dia(new Date()) - dia(d)) / 86_400_000);
+  if (dias <= 0) return fmtHora(ts);
+  if (dias === 1) return ayer;
+  const locale = idioma === 'en' ? 'en-US' : 'es-CR';
+  return dias < 7
+    ? d.toLocaleDateString(locale, { weekday: 'long' })
+    : d.toLocaleDateString(locale, { day: 'numeric', month: 'numeric', year: 'numeric' });
 }
 
 export function iniciales(nombre: string): string {

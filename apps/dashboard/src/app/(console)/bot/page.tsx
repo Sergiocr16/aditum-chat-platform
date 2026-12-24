@@ -4,15 +4,18 @@
 // La config editada es el override del sitio (sites/{siteId}.botConfig);
 // los valores efectivos son el merge de settings/global.botConfig + override.
 
+import { PageHero } from '@/components/PageHero';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { BotConfig, CodeIndexState, Idioma, KbDoc, KbDocEstado, WidgetConfig } from '@aditum-chat/shared';
-import { EMOJI_CATEGORIES, makeT, widgetMessages } from '@aditum-chat/shared';
+import { makeT, widgetMessages } from '@aditum-chat/shared';
 import { renderMarkdown } from '@/components/ConversationView';
+import { EmojiPicker } from '@/components/EmojiPicker';
 // The test chat reuses the REAL widget stylesheet so it always looks identical.
 import '@aditum-chat/widget/src/ui/styles.css';
 import './probar-widget.css';
 import { useAuth } from '@/lib/auth';
 import { useSiteFilter } from '@/components/Shell';
+import { useSectionView } from '@/lib/nav';
 import { useSites, type Row } from '@/lib/data';
 import {
   agregarUrlKb,
@@ -38,7 +41,7 @@ import { Toggle } from '@/components/bot/Toggle';
 const M = {
   es: {
     titulo: 'Configuración del bot',
-    powered: 'POWERED BY CLAUDE',
+    powered: 'Powered by Claude',
     restringido: 'Acceso restringido',
     restringidoDesc: 'Esta sección solo está disponible para administradores.',
     configurando: 'Configurando:',
@@ -47,7 +50,7 @@ const M = {
     sinGuardar: 'Cambios sin guardar',
     guardar: 'Guardar cambios',
     guardando: 'Guardando…',
-    global: 'GLOBAL',
+    global: 'Global',
     globalHint: 'Valor heredado de la configuración global (settings/global)',
     instrucciones: 'Instrucciones y contexto del bot',
     instruccionesHint: 'Se incluye en cada llamada al modelo',
@@ -57,7 +60,7 @@ const M = {
     agregarUrl: 'Agregar URL',
     ambitoSitio: 'Este sitio',
     ambitoTodos: 'Todos los sitios',
-    todos: 'TODOS',
+    todos: 'Todos',
     pags: 'págs',
     articulos: 'artículos',
     fragmentos: 'fragmentos',
@@ -116,7 +119,7 @@ const M = {
     tonoCercano: 'Cercano (vos)',
     tonoFormal: 'Formal (usted)',
     probar: 'Probar el bot',
-    asiLoVe: 'ASÍ LO VE EL ADMINISTRADOR',
+    asiLoVe: 'Así lo ve el administrador',
     probarPlaceholder: '¿Cómo configuro una multa del 2% por pago tardío?',
     probarEnLinea: 'En línea',
     probarAdjuntar: 'Adjuntar imagen',
@@ -130,7 +133,7 @@ const M = {
   },
   en: {
     titulo: 'Bot configuration',
-    powered: 'POWERED BY CLAUDE',
+    powered: 'Powered by Claude',
     restringido: 'Restricted access',
     restringidoDesc: 'This section is only available to administrators.',
     configurando: 'Configuring:',
@@ -139,7 +142,7 @@ const M = {
     sinGuardar: 'Unsaved changes',
     guardar: 'Save changes',
     guardando: 'Saving…',
-    global: 'GLOBAL',
+    global: 'Global',
     globalHint: 'Value inherited from global settings (settings/global)',
     instrucciones: 'Bot instructions and context',
     instruccionesHint: 'Included in every model call',
@@ -208,7 +211,7 @@ const M = {
     tonoCercano: 'Friendly (informal)',
     tonoFormal: 'Formal',
     probar: 'Test the bot',
-    asiLoVe: 'THIS IS HOW THE ADMIN SEES IT',
+    asiLoVe: 'This is how the admin sees it',
     probarPlaceholder: 'How do I set up a 2% late-payment fine?',
     probarEnLinea: 'Online',
     probarAdjuntar: 'Attach image',
@@ -284,6 +287,12 @@ export default function BotPage() {
     }
   }, [siteDoc, siteId]);
 
+  // Las opciones del menú son las tarjetas de esta página: elegir una la trae a la vista.
+  const [tarjeta, , elegidas] = useSectionView('/bot');
+  useEffect(() => {
+    if (elegidas) document.getElementById(`bot-${tarjeta}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [tarjeta, elegidas]);
+
   const globalBot = globalDoc?.data.botConfig;
   const efectivo: BotConfig = useMemo(
     () => ({ ...DEFAULT_BOT, ...(globalBot ?? {}), ...override }),
@@ -317,7 +326,7 @@ export default function BotPage() {
         <div className="text-center max-w-sm">
           <span className="msr text-[44px] text-warm-gray-3 block mb-3">lock</span>
           <h1 className="text-[15px] font-bold mb-1">{m.restringido}</h1>
-          <p className="text-[12.5px] text-warm-gray">{m.restringidoDesc}</p>
+          <p className="text-[12.5px] text-chat-name">{m.restringidoDesc}</p>
         </div>
       </div>
     );
@@ -341,21 +350,25 @@ export default function BotPage() {
 
   return (
     <div className="h-full overflow-y-auto">
-      <div className="p-4 sm:p-6">
-        {/* Header */}
-        <header className="flex items-center gap-3 flex-wrap">
-          <h1 className="text-[17px] font-bold">{m.titulo}</h1>
-          <span className="text-[8.5px] font-bold tracking-wider bg-ai text-white px-2 py-1 rounded-full">
-            {m.powered}
-          </span>
-          <div className="flex-1" />
+      <div className="px-4 pb-6 pt-2.5">
+        <PageHero
+          icon="smart_toy"
+          title={
+            <>
+              {m.titulo}
+          <span className="bg-ai text-white px-2 py-1 rounded-full text-[12.5px] font-medium">
+                {m.powered}
+              </span>
+            </>
+          }
+        >
           <div className="flex items-center gap-2">
-            <span className="text-[12px] font-semibold text-ink-2">{m.botActivo}</span>
+            <span className="text-[12px] font-semibold text-chat-name">{m.botActivo}</span>
             <GlobalTag show={esGlobal('activo')} m={m} />
             <Toggle checked={efectivo.activo} onChange={(v) => setCampo('activo', v)} label={m.botActivo} />
           </div>
           {dirty && (
-            <span className="flex items-center gap-1.5 text-[11.5px] font-semibold text-warn-dark">
+            <span className="flex items-center gap-1.5 text-[12.5px] font-semibold text-warn-dark">
               <span className="h-1.5 w-1.5 rounded-full bg-warn inline-block" />
               {m.sinGuardar}
             </span>
@@ -363,15 +376,15 @@ export default function BotPage() {
           <button
             onClick={guardar}
             disabled={!dirty || saving || !siteId}
-            className="text-[12px] font-semibold bg-navy text-white px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-navy-light transition-colors"
+            className="text-[12px] font-semibold bg-navy text-white px-4 py-2 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-navy-light transition-colors rounded-full"
           >
             {saving ? m.guardando : m.guardar}
           </button>
-        </header>
+        </PageHero>
 
         {/* Selector de sitio */}
         <div className="mt-4 flex items-center gap-2 flex-wrap">
-          <span className="text-[12px] font-semibold text-warm-gray">{m.configurando}</span>
+          <span className="text-[12px] font-semibold text-chat-name">{m.configurando}</span>
           {sites.map((s) => (
             <button
               key={s.id}
@@ -379,14 +392,14 @@ export default function BotPage() {
               className={`flex items-center gap-1.5 text-[12px] font-semibold px-3 py-1.5 rounded-full border transition-colors ${
                 siteId === s.id
                   ? 'bg-navy border-navy text-white'
-                  : 'bg-white border-warm-border text-warm-gray hover:border-navy'
+                  : 'bg-white border-transparent text-chat-name hover:bg-cream-2'
               }`}
             >
               <span className="msr text-[15px]">{s.data.icono || 'apartment'}</span>
               {s.data.nombre}
             </button>
           ))}
-          <span className="text-[11px] text-warm-gray-2 flex items-center gap-1">
+          <span className="text-[12px] text-chat-name flex items-center gap-1">
             <span className="msr text-[13px]">info</span>
             {m.notaSitios}
           </span>
@@ -395,55 +408,69 @@ export default function BotPage() {
         {/* Cards */}
         <div className="mt-4 grid gap-4 xl:grid-cols-2 items-start">
           <div className="flex flex-col gap-4 min-w-0">
-            <CardInstrucciones
-              valor={efectivo.instrucciones}
-              global={esGlobal('instrucciones')}
-              onChange={(v) => setCampo('instrucciones', v)}
-              idioma={idioma}
-              m={m}
-            />
-            <CardKb kbDocs={kbDocs} siteId={siteId} siteNombre={siteNombre} m={m} />
-            <CardCodigo
-              estado={codeIndex}
-              activo={efectivo.codeRagEnabled === true}
-              global={esGlobal('codeRagEnabled')}
-              onActivo={(v) => setCampo('codeRagEnabled', v)}
-              idioma={idioma}
-              m={m}
-            />
+            <div id="bot-instrucciones" className="scroll-mt-4 min-w-0">
+              <CardInstrucciones
+                valor={efectivo.instrucciones}
+                global={esGlobal('instrucciones')}
+                onChange={(v) => setCampo('instrucciones', v)}
+                idioma={idioma}
+                m={m}
+              />
+            </div>
+            <div id="bot-kb" className="scroll-mt-4 min-w-0">
+              <CardKb kbDocs={kbDocs} siteId={siteId} siteNombre={siteNombre} m={m} />
+            </div>
+            <div id="bot-codigo" className="scroll-mt-4 min-w-0">
+              <CardCodigo
+                estado={codeIndex}
+                activo={efectivo.codeRagEnabled === true}
+                global={esGlobal('codeRagEnabled')}
+                onActivo={(v) => setCampo('codeRagEnabled', v)}
+                idioma={idioma}
+                m={m}
+              />
+            </div>
           </div>
 
           <div className="flex flex-col gap-4 min-w-0">
-            <CardIdentidad
-              siteId={siteId}
-              nombre={efectivo.nombre}
-              nombreGlobal={esGlobal('nombre')}
-              onNombre={(v) => setCampo('nombre', v)}
-              avatarUrl={efectivo.avatarUrl}
-              global={esGlobal('avatarUrl')}
-              onAvatar={(url) => setCampo('avatarUrl', url)}
-              m={m}
-            />
-            <CardSaludoBot
-              valor={mensajeEfectivo('mensajeAI')}
-              global={mensajeEsGlobal('mensajeAI')}
-              onChange={(v) => setMensaje('mensajeAI', v)}
-              m={m}
-            />
-            <CardComportamiento efectivo={efectivo} esGlobal={esGlobal} setCampo={setCampo} m={m} />
-            <CardProbar
-              siteId={siteId}
-              override={override}
-              avatarUrl={efectivo.avatarUrl}
-              nombre={efectivo.nombre}
-              saludo={(
-                mensajeEfectivo('mensajeAI') ||
-                efectivo.saludo ||
-                m.probarSaludoDefault.replace('{nombre}', efectivo.nombre)
-              ).replace('{nombre}', agent?.perfil?.nombre?.split(' ')[0] ?? 'admin')}
-              idioma={idioma}
-              m={m}
-            />
+            <div id="bot-identidad" className="scroll-mt-4 min-w-0">
+              <CardIdentidad
+                siteId={siteId}
+                nombre={efectivo.nombre}
+                nombreGlobal={esGlobal('nombre')}
+                onNombre={(v) => setCampo('nombre', v)}
+                avatarUrl={efectivo.avatarUrl}
+                global={esGlobal('avatarUrl')}
+                onAvatar={(url) => setCampo('avatarUrl', url)}
+                m={m}
+              />
+            </div>
+            <div id="bot-saludo" className="scroll-mt-4 min-w-0">
+              <CardSaludoBot
+                valor={mensajeEfectivo('mensajeAI')}
+                global={mensajeEsGlobal('mensajeAI')}
+                onChange={(v) => setMensaje('mensajeAI', v)}
+                m={m}
+              />
+            </div>
+            <div id="bot-comportamiento" className="scroll-mt-4 min-w-0">
+              <CardComportamiento efectivo={efectivo} esGlobal={esGlobal} setCampo={setCampo} m={m} />
+            </div>
+            <div id="bot-probar" className="scroll-mt-4 min-w-0">
+              <CardProbar
+                siteId={siteId}
+                override={override}
+                avatarUrl={efectivo.avatarUrl}
+                nombre={efectivo.nombre}
+                saludo={(
+                  mensajeEfectivo('mensajeAI') ||
+                  efectivo.saludo ||
+                  m.probarSaludoDefault.replace('{nombre}', efectivo.nombre)
+                ).replace('{nombre}', agent?.perfil?.nombre?.split(' ')[0] ?? 'admin')}
+                idioma={idioma}
+                m={m}
+              />
+            </div>
           </div>
         </div>
       </div>
@@ -458,7 +485,7 @@ function GlobalTag({ show, m }: { show: boolean; m: Msgs }) {
   return (
     <span
       title={m.globalHint}
-      className="text-[8px] font-bold tracking-wider bg-cream-2 text-warm-gray-2 px-1.5 py-0.5 rounded-full cursor-help"
+      className="bg-cream-2 text-chat-name py-0.5 rounded-full cursor-help text-[11.5px] font-medium px-2"
     >
       {m.global}
     </span>
@@ -467,9 +494,9 @@ function GlobalTag({ show, m }: { show: boolean; m: Msgs }) {
 
 function Card({ titulo, extra, children }: { titulo: React.ReactNode; extra?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <section className="bg-white rounded-panel border border-warm-border shadow-card p-5">
+    <section className="bg-white p-5 rounded-[20px] shadow-[var(--card-shadow)]">
       <header className="flex items-center gap-2 mb-3 flex-wrap">
-        <h2 className="text-[13px] font-bold flex items-center gap-2">{titulo}</h2>
+        <h2 className="text-[15px] font-semibold flex items-center gap-2">{titulo}</h2>
         {extra && <div className="ml-auto flex items-center gap-2">{extra}</div>}
       </header>
       {children}
@@ -507,14 +534,14 @@ function CardInstrucciones({
         maxLength={MAX_INSTRUCCIONES}
         onChange={(e) => onChange(e.target.value)}
         rows={10}
-        className="w-full border border-warm-border rounded-card p-3 text-[12.5px] leading-relaxed outline-none focus:border-navy resize-y bg-cream-0"
+        className="w-full border p-3 text-[12.5px] leading-relaxed outline-none focus:border-navy resize-y border-transparent bg-cream-1 rounded-xl"
       />
       <div className="flex items-center justify-between mt-1.5">
-        <span className="text-[11px] text-warm-gray-2 flex items-center gap-1">
+        <span className="text-[12px] text-chat-name flex items-center gap-1">
           <span className="msr text-[13px]">info</span>
           {m.instruccionesHint}
         </span>
-        <span className={`text-[11px] font-medium ${cuenta >= MAX_INSTRUCCIONES ? 'text-danger' : 'text-warm-gray-2'}`}>
+        <span className={`text-[12px] font-medium ${cuenta >= MAX_INSTRUCCIONES ? 'text-danger' : 'text-chat-name'}`}>
           {cuenta.toLocaleString(idioma === 'es' ? 'es-CR' : 'en-US')} / 10 000 {m.caracteres}
         </span>
       </div>
@@ -663,7 +690,7 @@ function CardKb({
             <select
               value={ambito}
               onChange={(e) => setAmbito(e.target.value as 'sitio' | 'TODOS')}
-              className="text-[11px] font-medium border border-warm-border rounded-lg px-2 py-1.5 bg-white text-warm-gray outline-none cursor-pointer"
+              className="text-[12px] font-medium border px-2 py-1.5 text-chat-name outline-none cursor-pointer border-transparent bg-cream-1 rounded-xl"
             >
               <option value="TODOS">{m.ambitoTodos}</option>
               <option value="sitio">{m.ambitoSitio}</option>
@@ -672,7 +699,7 @@ function CardKb({
               onClick={() => fileRef.current?.click()}
               disabled={ocupado}
               title={m.kbSoltarSub}
-              className="flex items-center gap-1 text-[11.5px] font-semibold border border-warm-border rounded-lg px-2.5 py-1.5 text-ink-2 hover:border-navy disabled:opacity-40 transition-colors"
+              className="flex items-center gap-1 text-[12.5px] font-semibold px-2.5 py-1.5 text-chat-name disabled:opacity-40 transition-colors rounded-full bg-cream-1 hover:bg-cream-2"
             >
               <span className="msr text-[15px]">upload_file</span>
               {m.subirArchivo}
@@ -680,7 +707,7 @@ function CardKb({
             <button
               onClick={onUrl}
               disabled={ocupado}
-              className="flex items-center gap-1 text-[11.5px] font-semibold border border-warm-border rounded-lg px-2.5 py-1.5 text-ink-2 hover:border-navy disabled:opacity-40 transition-colors"
+              className="flex items-center gap-1 text-[12.5px] font-semibold px-2.5 py-1.5 text-chat-name disabled:opacity-40 transition-colors rounded-full bg-cream-1 hover:bg-cream-2"
             >
               <span className="msr text-[15px]">add_link</span>
               {m.agregarUrl}
@@ -696,7 +723,7 @@ function CardKb({
           </>
         }
       >
-        {error && <div className="text-[11.5px] text-danger mb-2">{error}</div>}
+        {error && <div className="text-[12.5px] text-danger mb-2">{error}</div>}
 
         {/* Buscador de archivos */}
         {kbDocs.length > 0 && (
@@ -708,27 +735,27 @@ function CardKb({
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
               placeholder={m.kbBuscar}
-              className="w-full border border-warm-border rounded-lg bg-cream-0 pl-8 pr-3 py-2 text-[12px] outline-none focus:border-navy focus:bg-white transition-colors"
+              className="w-full border pl-8 pr-3 py-2 text-[12px] outline-none focus:border-navy focus:bg-white transition-colors border-transparent bg-cream-1 rounded-xl"
             />
           </div>
         )}
 
-        <div className="divide-y divide-cream-3">
+        <div className="flex flex-col">
           {filtrados.map((d) => {
             const kd = d.data;
             const confirming = confirmingId === d.id;
             const deleting = deletingId === d.id;
             return (
               <div key={d.id} className="flex items-center gap-3 py-2.5">
-                <div className="h-8 w-8 rounded-lg bg-cream-2 text-warm-gray flex-none flex items-center justify-center">
+                <div className="h-8 w-8 rounded-xl bg-cream-2 text-chat-name flex-none flex items-center justify-center">
                   <span className="msr text-[17px]">{KB_ICONO[kd.tipo] ?? 'description'}</span>
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="text-[12.5px] font-semibold truncate">{kd.nombre}</div>
                   {confirming ? (
-                    <div className="text-[11px] text-danger">{m.kbEliminarPregunta}</div>
+                    <div className="text-[12px] text-danger">{m.kbEliminarPregunta}</div>
                   ) : (
-                    <div className="text-[11px] text-warm-gray-2">{metaDe(kd)}</div>
+                    <div className="text-[12px] text-chat-name">{metaDe(kd)}</div>
                   )}
                 </div>
                 {confirming ? (
@@ -736,14 +763,14 @@ function CardKb({
                     <button
                       onClick={() => setConfirmingId(null)}
                       disabled={deleting}
-                      className="flex-none text-[11.5px] font-semibold border border-warm-border rounded-lg px-2.5 py-1.5 touch:min-h-9 text-ink-2 hover:border-navy disabled:opacity-40 transition-colors"
+                      className="flex-none text-[12.5px] font-semibold px-2.5 py-1.5 touch:min-h-9 text-chat-name disabled:opacity-40 transition-colors rounded-full bg-cream-1 hover:bg-cream-2"
                     >
                       {m.kbCancelar}
                     </button>
                     <button
                       onClick={() => onDelete(d.id)}
                       disabled={deleting}
-                      className="flex-none text-[11.5px] font-semibold rounded-lg px-2.5 py-1.5 touch:min-h-9 bg-danger text-white hover:bg-danger-bright disabled:opacity-60 transition-colors"
+                      className="flex-none text-[12.5px] font-semibold px-2.5 py-1.5 touch:min-h-9 bg-danger text-white hover:bg-danger-bright disabled:opacity-60 transition-colors rounded-full"
                     >
                       {deleting ? m.kbEliminando : m.kbEliminar}
                     </button>
@@ -751,23 +778,23 @@ function CardKb({
                 ) : (
                   <>
                     <span
-                      className={`text-[8.5px] font-bold tracking-wider px-1.5 py-0.5 rounded flex-none ${
-                        kd.sitio === 'TODOS' ? 'bg-cream-2 text-warm-gray' : 'bg-tag-blue-bg text-navy'
+                      className={`py-0.5 flex-none text-[12.5px] font-medium rounded-full px-2 ${
+                        kd.sitio === 'TODOS' ? 'bg-cream-2 text-chat-name' : 'bg-tag-blue-bg text-navy'
                       }`}
                     >
-                      {kd.sitio === 'TODOS' ? m.todos : (siteNombre[kd.sitio] ?? kd.sitio).toUpperCase()}
+                      {kd.sitio === 'TODOS' ? m.todos : (siteNombre[kd.sitio] ?? kd.sitio)}
                     </span>
                     <span
-                      className={`text-[8.5px] font-bold tracking-wider px-1.5 py-0.5 rounded-full flex-none ${KB_ESTADO_CLS[kd.estado]}`}
+                      className={`py-0.5 rounded-full flex-none text-[11.5px] font-medium px-2 ${KB_ESTADO_CLS[kd.estado]}`}
                     >
-                      {estadoLabel[kd.estado].toUpperCase()}
+                      {estadoLabel[kd.estado]}
                     </span>
                     <button
                       onClick={() => setConfirmingId(d.id)}
                       disabled={deletingId !== null}
                       title={m.kbEliminar}
                       aria-label={`${m.kbEliminar}: ${kd.nombre}`}
-                      className="flex-none h-7 w-7 touch:h-9 touch:w-9 flex items-center justify-center rounded-lg text-warm-gray-2 hover:text-danger hover:bg-danger-bg disabled:opacity-40 transition-colors"
+                      className="flex-none h-7 w-7 touch:h-9 touch:w-9 flex items-center justify-center rounded-xl text-chat-name hover:text-danger hover:bg-danger-bg disabled:opacity-40 transition-colors"
                     >
                       <span className="msr text-[16px]">delete</span>
                     </button>
@@ -777,10 +804,10 @@ function CardKb({
             );
           })}
           {kbDocs.length === 0 && (
-            <div className="py-5 text-center text-[12px] text-warm-gray-2">{m.kbVacia}</div>
+            <div className="py-5 text-center text-[12px] text-chat-name">{m.kbVacia}</div>
           )}
           {kbDocs.length > 0 && filtrados.length === 0 && (
-            <div className="py-5 text-center text-[12px] text-warm-gray-2">{m.kbSinResultados}</div>
+            <div className="py-5 text-center text-[12px] text-chat-name">{m.kbSinResultados}</div>
           )}
         </div>
       </Card>
@@ -789,8 +816,8 @@ function CardKb({
       {arrastrando && (
         <div className="absolute inset-0 z-10 rounded-panel border-2 border-dashed border-navy bg-info-bg/90 flex flex-col items-center justify-center gap-1 pointer-events-none">
           <span className="msr text-[32px] text-navy">upload_file</span>
-          <div className="text-[13px] font-bold text-navy">{m.kbSoltar}</div>
-          <div className="text-[11.5px] text-ink-2">{m.kbSoltarSub}</div>
+          <div className="text-[15px] font-semibold text-navy">{m.kbSoltar}</div>
+          <div className="text-[12.5px] text-chat-name">{m.kbSoltarSub}</div>
         </div>
       )}
     </div>
@@ -837,8 +864,8 @@ function CardIdentidad({
       {/* Nombre del bot */}
       <div className="mb-4">
         <div className="flex items-center gap-2 mb-1.5">
-          <span className="text-[10px] font-bold tracking-wider text-warm-gray-2">
-            {m.identidadNombre.toUpperCase()}
+          <span className="text-chat-name text-[13px] font-semibold">
+            {m.identidadNombre}
           </span>
           <GlobalTag show={nombreGlobal} m={m} />
         </div>
@@ -846,13 +873,13 @@ function CardIdentidad({
           value={nombre}
           onChange={(e) => onNombre(e.target.value)}
           maxLength={40}
-          className="w-full border border-warm-border rounded-lg bg-cream-0 px-3 py-2 text-[12.5px] outline-none focus:border-navy focus:bg-white transition-colors"
+          className="w-full border px-3 py-2 text-[12.5px] outline-none focus:border-navy focus:bg-white transition-colors border-transparent bg-cream-1 rounded-xl"
         />
-        <div className="text-[10.5px] text-warm-gray-2 mt-1">{m.identidadNombreHint}</div>
+        <div className="text-[12px] text-chat-name mt-1">{m.identidadNombreHint}</div>
       </div>
 
       {/* Imagen del bot */}
-      <div className="flex items-center gap-3 pt-3 border-t border-cream-3">
+      <div className="flex items-center gap-3 pt-3">
         <div className="h-12 w-12 rounded-full flex-none overflow-hidden bg-ai-bg text-ai flex items-center justify-center">
           {avatarUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -866,12 +893,12 @@ function CardIdentidad({
             {m.identidadTitulo}
             <GlobalTag show={global} m={m} />
           </div>
-          <div className="text-[11px] text-warm-gray-2">{m.identidadDesc}</div>
+          <div className="text-[12px] text-chat-name">{m.identidadDesc}</div>
         </div>
         <button
           onClick={() => fileRef.current?.click()}
           disabled={!siteId || subiendo}
-          className="text-[11.5px] font-semibold border border-warm-border rounded-lg px-3 py-1.5 text-ink-2 hover:border-navy disabled:opacity-40 transition-colors"
+          className="text-[12.5px] font-semibold px-3 py-1.5 text-chat-name disabled:opacity-40 transition-colors rounded-full bg-cream-1 hover:bg-cream-2"
         >
           {subiendo ? m.subiendo : m.cambiar}
         </button>
@@ -909,18 +936,18 @@ function CardSaludoBot({
           <GlobalTag show={global} m={m} />
         </>
       }
-      extra={<span className="text-[10.5px] text-warm-gray-2">{m.saludoBotSub}</span>}
+      extra={<span className="text-[12px] text-chat-name">{m.saludoBotSub}</span>}
     >
       <textarea
         rows={2}
         value={valor}
         onChange={(e) => onChange(e.target.value)}
         placeholder={m.saludoBotHint}
-        className="w-full border border-warm-border rounded-card p-2.5 text-[12.5px] leading-relaxed outline-none focus:border-navy resize-none bg-cream-0"
+        className="w-full border p-2.5 text-[12.5px] leading-relaxed outline-none focus:border-navy resize-none border-transparent bg-cream-1 rounded-xl"
       />
       <div className="flex flex-col gap-0.5 mt-1">
-        <span className="text-[10.5px] text-warm-gray-2">{m.saludoBotHint}</span>
-        <span className="text-[10.5px] text-warm-gray-2">{m.saludoBotNombre}</span>
+        <span className="text-[12px] text-chat-name">{m.saludoBotHint}</span>
+        <span className="text-[12px] text-chat-name">{m.saludoBotNombre}</span>
       </div>
     </Card>
   );
@@ -945,7 +972,7 @@ function CardComportamiento({
 
   return (
     <Card titulo={m.comportamiento}>
-      <div className="flex flex-col divide-y divide-cream-3">
+      <div className="flex flex-col">
         <FilaToggle
           label={m.escalar}
           hint={
@@ -961,7 +988,7 @@ function CardComportamiento({
                   const n = Math.max(1, Math.min(10, Number(e.target.value) || 1));
                   setCampo('escalarTrasIntentos', n);
                 }}
-                className="w-12 border border-warm-border rounded px-1 py-0.5 text-center text-[11px] bg-white disabled:opacity-40 outline-none focus:border-navy"
+                className="w-12 border px-1 py-0.5 text-center text-[12px] disabled:opacity-40 outline-none focus:border-navy border-transparent bg-cream-1 rounded-xl"
               />
               {m.escalarPost}
             </span>
@@ -982,10 +1009,10 @@ function CardComportamiento({
       </div>
 
       {/* Tono de respuesta */}
-      <div className="mt-4 pt-3 border-t border-cream-3">
+      <div className="mt-4 pt-3">
         <div className="flex items-center gap-2 mb-2">
-          <span className="text-[10px] font-bold tracking-wider text-warm-gray-2">
-            {m.tono.toUpperCase()}
+          <span className="text-chat-name text-[13px] font-semibold">
+            {m.tono}
           </span>
           <GlobalTag show={esGlobal('tono')} m={m} />
         </div>
@@ -1035,7 +1062,7 @@ function FilaToggle({
           {label}
           <GlobalTag show={global} m={m} />
         </div>
-        <div className="text-[11px] text-warm-gray-2 mt-0.5">{hint}</div>
+        <div className="text-[12px] text-chat-name mt-0.5">{hint}</div>
       </div>
       <Toggle checked={checked} onChange={onChange} label={label} />
     </div>
@@ -1094,8 +1121,8 @@ function CardCodigo({
         onChange={onActivo}
         m={m}
       />
-      <div className="mt-2 pt-3 border-t border-cream-3 text-[11.5px] text-warm-gray-2 flex flex-col gap-1">
-        <span className="text-[10px] font-bold tracking-wider">{m.codigoEstado.toUpperCase()}</span>
+      <div className="mt-2 pt-3 text-[12.5px] text-chat-name flex flex-col gap-1">
+        <span className="text-[13px] font-semibold">{m.codigoEstado}</span>
         {indexadoEl ? (
           <span>
             {m.codigoIndexado}: {indexadoEl} · {estado?.indexedSha?.slice(0, 8)} · {estado?.files ?? 0} {m.codigoArchivos} ·{' '}
@@ -1115,14 +1142,14 @@ function CardCodigo({
           </span>
         )}
         {estado?.lastError && <span className="text-danger break-words">{estado.lastError}</span>}
-        {aviso && <span className="text-ink">{aviso}</span>}
+        {aviso && <span className="text-chat-name">{aviso}</span>}
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
         <button
           type="button"
           disabled={accion !== null}
           onClick={() => void correr('codigo')}
-          className="text-[11.5px] font-semibold border border-warm-border rounded px-2.5 py-1.5 bg-white hover:bg-cream-2 disabled:opacity-50"
+          className="text-[12.5px] font-semibold px-2.5 py-1.5 disabled:opacity-50 rounded-full bg-cream-1 hover:bg-cream-2"
         >
           {accion === 'codigo' ? m.codigoSincronizando : m.codigoSincronizar}
         </button>
@@ -1130,7 +1157,7 @@ function CardCodigo({
           type="button"
           disabled={accion !== null}
           onClick={() => void correr('kb')}
-          className="text-[11.5px] font-semibold border border-warm-border rounded px-2.5 py-1.5 bg-white hover:bg-cream-2 disabled:opacity-50"
+          className="text-[12.5px] font-semibold px-2.5 py-1.5 disabled:opacity-50 rounded-full bg-cream-1 hover:bg-cream-2"
         >
           {accion === 'kb' ? m.codigoReindexando : m.codigoReindexarKb}
         </button>
@@ -1200,6 +1227,7 @@ function CardProbar({
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const cajaRef = useRef<HTMLDivElement>(null);
   const pendingFileUrl = useMemo(
     () => (pendingFile ? URL.createObjectURL(pendingFile) : null),
     [pendingFile],
@@ -1280,10 +1308,7 @@ function CardProbar({
 
   const burbujaBot = (texto: string, error: boolean, hora: string, key: React.Key) => (
     <div key={key} className="ac-msg ac-msg-other">
-      <div className="ac-msg-avatar" data-tipo="bot">
-        {avatarBot}
-      </div>
-      <div className="ac-burbuja">
+      <div className="ac-burbuja ac-pico">
         <div className="ac-msg-texto" style={error ? { color: 'var(--ac-red)' } : undefined}>
           {renderMarkdown(texto)}
         </div>
@@ -1324,12 +1349,12 @@ function CardProbar({
     <Card
       titulo={m.probar}
       extra={
-        <span className="text-[8.5px] font-bold tracking-wider text-warm-gray-2 bg-cream-2 px-2 py-1 rounded-full">
+        <span className="text-chat-name bg-cream-2 px-2 py-1 rounded-full text-[12.5px] font-medium">
           {m.asiLoVe}
         </span>
       }
     >
-      <div className="rounded-card border border-warm-border overflow-hidden">
+      <div className="rounded-2xl border border-cream-3 overflow-hidden">
         <div className="ac-root ac-probar">
           <div className="ac-chat">
             {/* Header idéntico al widget: avatar + nombre + chip AI + estado. */}
@@ -1346,12 +1371,13 @@ function CardProbar({
               </div>
             </div>
 
+            <div className="ac-chat-fondo">
             <div className="ac-chat-body" ref={scrollRef}>
               {burbujaBot(saludo, false, '', 'saludo')}
               {msgs.map((msg, i) =>
                 msg.rol === 'user' ? (
                   <div key={i} className="ac-msg ac-msg-own">
-                    <div className="ac-burbuja ac-burbuja-own">
+                    <div className="ac-burbuja ac-burbuja-own ac-pico">
                       {msg.imgUrl && (
                         <div className="ac-adjuntos">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -1374,10 +1400,7 @@ function CardProbar({
               )}
               {cargando && (
                 <div className="ac-msg ac-msg-other">
-                  <div className="ac-msg-avatar" data-tipo="bot">
-                    {avatarBot}
-                  </div>
-                  <div className="ac-burbuja ac-typing">
+                  <div className="ac-burbuja ac-pico ac-typing">
                     <span />
                     <span />
                     <span />
@@ -1386,6 +1409,17 @@ function CardProbar({
               )}
             </div>
 
+            <div className="ac-composer" ref={cajaRef}>
+              {showEmoji && (
+                <EmojiPicker
+                  idioma={idioma}
+                  textos={{ buscar: t('emoji.buscar'), recientes: t('emoji.recientes'), vacio: t('emoji.vacio') }}
+                  ancla={cajaRef}
+                  onPick={insertEmoji}
+                  onClose={() => setShowEmoji(false)}
+                />
+              )}
+              <div className="ac-comp-caja">
             {pendingFile && (
               <div className="ac-attach-preview">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -1405,56 +1439,6 @@ function CardProbar({
             )}
             {aviso && <div className="ac-attach-error">{aviso}</div>}
 
-            {showEmoji && (
-              <div className="ac-emoji-panel">
-                {EMOJI_CATEGORIES.map((cat) => (
-                  <div key={cat.label.es}>
-                    <div className="ac-emoji-cat">{cat.label[idioma]}</div>
-                    <div className="ac-emoji-grid">
-                      {cat.emojis.map((emoji) => (
-                        <button
-                          key={emoji}
-                          type="button"
-                          className="ac-emoji-btn"
-                          onMouseDown={(e) => e.preventDefault()}
-                          onClick={() => insertEmoji(emoji)}
-                        >
-                          {emoji}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            <div className="ac-composer">
-              <input
-                ref={fileRef}
-                type="file"
-                accept={TEST_IMG_TYPES.join(',')}
-                hidden
-                onChange={(e) => {
-                  elegirAdjunto(e.target.files?.[0] ?? null);
-                  e.target.value = '';
-                }}
-              />
-              <button
-                className={`ac-comp-btn${showEmoji ? ' ac-comp-btn-activo' : ''}`}
-                aria-label="Emoji"
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => setShowEmoji((v) => !v)}
-              >
-                <span className="ac-icon">{showEmoji ? 'keyboard' : 'mood'}</span>
-              </button>
-              <button
-                className="ac-comp-btn"
-                aria-label={m.probarAdjuntar}
-                title={m.probarAdjuntar}
-                onClick={() => fileRef.current?.click()}
-              >
-                <span className="ac-icon">attach_file</span>
-              </button>
               <textarea
                 ref={inputRef}
                 className="ac-input"
@@ -1475,6 +1459,34 @@ function CardProbar({
                     : t('chat.placeholder')
                 }
               />
+              <div className="ac-comp-fila">
+              <input
+                ref={fileRef}
+                type="file"
+                accept={TEST_IMG_TYPES.join(',')}
+                hidden
+                onChange={(e) => {
+                  elegirAdjunto(e.target.files?.[0] ?? null);
+                  e.target.value = '';
+                }}
+              />
+              <button
+                className="ac-comp-btn"
+                aria-label={m.probarAdjuntar}
+                title={m.probarAdjuntar}
+                onClick={() => fileRef.current?.click()}
+              >
+                <span className="ac-icon">add</span>
+              </button>
+              <button
+                className={`ac-comp-btn${showEmoji ? ' ac-comp-btn-activo' : ''}`}
+                aria-label="Emoji"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => setShowEmoji((v) => !v)}
+              >
+                <span className="ac-icon">mood</span>
+              </button>
+              <span className="ac-comp-hueco" />
               <button
                 className="ac-send"
                 aria-label={m.enviar}
@@ -1483,6 +1495,9 @@ function CardProbar({
               >
                 <span className="ac-icon">send</span>
               </button>
+              </div>
+              </div>
+            </div>
             </div>
           </div>
         </div>

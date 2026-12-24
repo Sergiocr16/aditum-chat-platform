@@ -1,11 +1,13 @@
 'use client';
 
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
-import { useT } from '@/lib/i18n';
-import { iniciales, toDate, useConversations, useSites } from '@/lib/data';
+import { CHATS_SECTION, NavViewsProvider } from '@/lib/nav';
+import { type MainNavProps, MobileNav, NavRail } from './MainNav';
+import { NavPanel } from './NavPanel';
+import { useMediaQuery } from './ResizeHandle';
+import { toDate, useConversations, useSites } from '@/lib/data';
 import { playNotificationSound } from '@/lib/sound';
 import {
   deshabilitarPush,
@@ -27,30 +29,35 @@ export const useSiteFilter = () => useContext(SiteCtx);
 const TopbarCtx = createContext<{ setOculto(v: boolean): void }>({ setOculto: () => {} });
 export const useMobileTopbar = () => useContext(TopbarCtx);
 
-const NAV = [
-  { href: '/inbox', icon: 'inbox', key: 'nav.inbox' as const },
-  { href: '/tickets', icon: 'confirmation_number', key: 'nav.tickets' as const },
-  { href: '/investigaciones', icon: 'troubleshoot', key: 'nav.investigaciones' as const },
-  { href: '/contactos', icon: 'group', key: 'nav.contactos' as const },
-  { href: '/bot', icon: 'smart_toy', key: 'nav.bot' as const, badge: 'CLAUDE', admin: true },
-  { href: '/reportes', icon: 'monitoring', key: 'nav.reportes' as const, admin: true },
-  { href: '/configuracion', icon: 'settings', key: 'nav.config' as const, admin: true },
-];
-
 export function Shell({ children }: { children: React.ReactNode }) {
   const { agent, loading, logout } = useAuth();
-  const t = useT();
   const router = useRouter();
-  const pathname = usePathname();
   const sites = useSites();
   const [siteId, setSiteId] = useState<string | null>(null);
-  // Drawer de la barra lateral en móvil (off-canvas). En ≥md siempre visible.
-  const [menuAbierto, setMenuAbierto] = useState(false);
   const [topbarOculto, setTopbarOculto] = useState(false);
-  // Al navegar, cerrar el drawer.
+
+  // Panel blanco del menú: fijo al lado de la página si hay ancho (y no lo contrajeron);
+  // si no, flota encima al abrirlo. En el inbox lleva adentro la lista de chats, así que ahí
+  // no quita espacio y va fijo en todo escritorio.
+  const enInbox = usePathname().startsWith(CHATS_SECTION);
+  const esAncha = useMediaQuery('(min-width: 1440px)');
+  const esMd = useMediaQuery('(min-width: 768px)');
+  const hayAncho = esAncha || (enInbox && esMd);
+  const [panelContraido, setPanelContraido] = useState(false);
+  const [panelFlotando, setPanelFlotando] = useState(false);
   useEffect(() => {
-    setMenuAbierto(false);
-  }, [pathname]);
+    setPanelContraido(localStorage.getItem('aditum-menu-contraido') === 'on');
+  }, []);
+  useEffect(() => {
+    if (enInbox) setPanelFlotando(false);
+  }, [enInbox]);
+  const panelFijo = hayAncho && !panelContraido;
+  const panelAbierto = panelFijo || (!hayAncho && panelFlotando);
+  function abrirPanel(abrir: boolean) {
+    if (!hayAncho) return setPanelFlotando(abrir);
+    setPanelContraido(!abrir);
+    localStorage.setItem('aditum-menu-contraido', abrir ? 'off' : 'on');
+  }
 
   // Push de escritorio (FCM). En emulador queda 'no-disponible'.
   const [push, setPush] = useState<PushEstado>('desactivado');
@@ -108,140 +115,46 @@ export function Shell({ children }: { children: React.ReactNode }) {
     return <div className="min-h-screen flex items-center justify-center text-warm-gray">…</div>;
   }
 
-  const esAdmin = agent.perfil?.rol === 'admin';
+  const nav: MainNavProps = {
+    isAdmin: agent.perfil?.rol === 'admin',
+    name: agent.perfil?.nombre ?? agent.user.email ?? '?',
+    unread: inboxUnread,
+    sites: sites.map((s) => ({ id: s.id, nombre: s.data.nombre, icono: s.data.icono })),
+    siteId,
+    onSite: setSiteId,
+    push,
+    onTogglePush: togglePush,
+    onLogout: () => void logout().then(() => router.replace('/login')),
+  };
 
   return (
     <SiteCtx.Provider value={{ siteId, setSiteId }}>
       <TopbarCtx.Provider value={{ setOculto: setTopbarOculto }}>
+      <NavViewsProvider panelFixed={panelFijo}>
       {/* h-dvh (no h-screen): 100vh se pasa del viewport visible en Safari
           móvil — corta el composer y deja scrollear la ventana entera. */}
-      <div className="flex h-dvh overflow-hidden">
-        {/* Backdrop del drawer (solo móvil) */}
-        {menuAbierto && (
-          <div
-            className="fixed inset-0 z-40 bg-black/40 md:hidden"
-            onClick={() => setMenuAbierto(false)}
-            aria-hidden
-          />
+      <div className="flex h-dvh overflow-hidden bg-cream-1">
+        <NavRail
+          {...nav}
+          panelFixed={panelFijo}
+          panelOpen={panelAbierto}
+          onExpand={() => abrirPanel(!panelAbierto)}
+        />
+        <NavPanel
+          {...nav}
+          mode={panelFijo ? 'fixed' : panelAbierto ? 'overlay' : 'closed'}
+          onCollapse={() => abrirPanel(false)}
+        />
+        {panelAbierto && !panelFijo && (
+          <div className="nav-panel-scrim hidden md:block" onClick={() => abrirPanel(false)} aria-hidden />
         )}
-        <aside
-          className={`fixed inset-y-0 left-0 z-50 w-52 flex-none bg-navy-deep text-white flex flex-col transition-transform duration-200 md:static md:z-auto md:translate-x-0 ${
-            menuAbierto ? 'translate-x-0' : '-translate-x-full'
-          }`}
-        >
-          <div className="px-4 py-4 pt-[max(1rem,env(safe-area-inset-top))]">
-            {/* Lockup de marca: emblema (rounded recorta las esquinas del tile)
-                + wordmark como texto para nitidez en cualquier densidad. */}
-            <div className="flex items-center gap-2.5">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/aditum-chat-icon.png" alt="" className="h-7 w-7 rounded-lg" />
-              <span className="text-[13.5px] font-bold tracking-[0.12em] leading-none">
-                ADITUM <span className="text-white/60 font-semibold">CHAT</span>
-              </span>
-            </div>
-          </div>
 
-          <div className="px-3 pb-3">
-            <select
-              value={siteId ?? ''}
-              onChange={(e) => setSiteId(e.target.value || null)}
-              className="w-full bg-white/10 text-white text-xs font-medium rounded-lg px-2.5 py-2 outline-none cursor-pointer [&>option]:text-ink"
-            >
-              <option value="">{t('nav.todosLosSitios')}</option>
-              {sites.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.data.nombre}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <nav className="flex-1 px-2 flex flex-col gap-0.5">
-            {NAV.filter((n) => !n.admin || esAdmin).map((n) => {
-              const activo = pathname.startsWith(n.href);
-              return (
-                <Link
-                  key={n.href}
-                  href={n.href}
-                  className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-medium transition-colors ${
-                    activo ? 'bg-white/15 text-white' : 'text-white/65 hover:bg-white/8 hover:text-white'
-                  }`}
-                >
-                  <span className={`msr text-[19px] ${activo ? 'msr-fill' : ''}`}>{n.icon}</span>
-                  <span className="flex-1">{t(n.key)}</span>
-                  {n.href === '/inbox' && inboxUnread > 0 && (
-                    <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-danger text-white text-[10px] font-bold flex items-center justify-center">
-                      {inboxUnread}
-                    </span>
-                  )}
-                  {n.badge && (
-                    <span className="text-[8px] font-bold tracking-wider bg-ai text-white px-1.5 py-0.5 rounded">
-                      {n.badge}
-                    </span>
-                  )}
-                </Link>
-              );
-            })}
-          </nav>
-
-          <div className="p-3 border-t border-white/10 flex items-center gap-2.5">
-            <div className="h-8 w-8 rounded-full bg-navy flex items-center justify-center text-[11px] font-bold">
-              {iniciales(agent.perfil?.nombre ?? agent.user.email ?? '?')}
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="text-[12.5px] font-semibold truncate">
-                {agent.perfil?.nombre ?? agent.user.email}
-              </div>
-              <div className="text-[10.5px] text-white/55 flex items-center gap-1">
-                <span className="h-1.5 w-1.5 rounded-full bg-ok inline-block" />
-                {agent.perfil?.rol === 'admin' ? 'Admin' : 'Agente'} · En línea
-              </div>
-            </div>
-            <button
-              onClick={togglePush}
-              className={
-                push === 'activado' ? 'text-ok hover:text-white' : 'text-white/50 hover:text-white'
-              }
-              title={
-                push === 'no-disponible'
-                  ? 'Notificaciones de escritorio: requiere proyecto Firebase de producción (VAPID)'
-                  : push === 'denegado'
-                    ? 'Permiso de notificaciones denegado en el navegador'
-                    : push === 'activado'
-                      ? 'Notificaciones de escritorio activadas'
-                      : 'Activar notificaciones de escritorio'
-              }
-              disabled={push === 'no-disponible'}
-            >
-              <span className="msr text-[18px]">
-                {push === 'activado' ? 'notifications_active' : 'notifications_off'}
-              </span>
-            </button>
-            <button
-              onClick={() => logout().then(() => router.replace('/login'))}
-              className="text-white/50 hover:text-white"
-              title="Salir"
-            >
-              <span className="msr text-[18px]">logout</span>
-            </button>
-          </div>
-        </aside>
-
-        <div className="flex-1 min-w-0 flex flex-col overflow-hidden">
-          {/* Topbar móvil: hamburguesa + logo (oculto en ≥md y con conversación abierta) */}
+        {/* En escritorio empieza 10px antes, bajo el espacio del menú, para no recortar la sombra de las tarjetas. */}
+        <div className="flex-1 min-w-0 flex flex-col overflow-hidden md:-ml-2.5">
+          {/* Topbar móvil: solo la marca (oculto en ≥md y con conversación abierta) */}
           <header
-            className={`${topbarOculto ? 'hidden' : 'flex'} md:hidden flex-none items-center gap-3 min-h-14 px-3 pt-[env(safe-area-inset-top)] bg-navy-deep text-white`}
+            className={`${topbarOculto ? 'hidden' : 'flex'} md:hidden flex-none items-center min-h-12 px-4 pt-[env(safe-area-inset-top)] bg-navy-deep text-white`}
           >
-            <button
-              onClick={() => setMenuAbierto(true)}
-              className="relative -ml-1 p-1.5 text-white/80 hover:text-white"
-              aria-label="Abrir menú"
-            >
-              <span className="msr text-[24px]">menu</span>
-              {inboxUnread > 0 && (
-                <span className="absolute top-0.5 right-0.5 h-2 w-2 rounded-full bg-danger ring-2 ring-navy-deep" />
-              )}
-            </button>
             <span className="flex items-center gap-2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/aditum-chat-icon.png" alt="" className="h-6 w-6 rounded-md" />
@@ -250,9 +163,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
               </span>
             </span>
           </header>
-          <main className="flex-1 min-w-0 overflow-hidden bg-cream-1">{children}</main>
+          <main className="flex-1 min-w-0 overflow-hidden bg-cream-1 md:pl-2.5">{children}</main>
+          <MobileNav {...nav} hidden={topbarOculto} />
         </div>
       </div>
+      </NavViewsProvider>
       </TopbarCtx.Provider>
     </SiteCtx.Provider>
   );

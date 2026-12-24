@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { Ticket, TicketEvent, WidgetSessionResponse } from '@aditum-chat/shared';
 import {
@@ -30,9 +31,10 @@ interface Props {
   /** Mobile: back arrow on the left (→ list) + close on the right, same contract
       as the chat header. Desktop right pane passes false to keep the single `‹`. */
   mostrarVolver?: boolean;
+  inicioHeader?: ComponentChildren;
 }
 
-export function Tickets({ fb, session, ticketId, onSelect, onClose, mostrarVolver = true }: Props) {
+export function Tickets({ fb, session, ticketId, onSelect, onClose, mostrarVolver = true, inicioHeader }: Props) {
   const t = makeT(widgetMessages, session.idioma);
   const [tab, setTab] = useState<Tab>('mis');
   const [filtro, setFiltro] = useState<SubFiltro>('todos');
@@ -65,6 +67,7 @@ export function Tickets({ fb, session, ticketId, onSelect, onClose, mostrarVolve
         onBack={() => onSelect(null)}
         onClose={onClose}
         mostrarVolver={mostrarVolver}
+        inicioHeader={inicioHeader}
       />
     );
   }
@@ -164,6 +167,7 @@ function TicketDetail({
   onBack,
   onClose,
   mostrarVolver = true,
+  inicioHeader,
 }: {
   fb: WidgetFirebase;
   session: WidgetSessionResponse;
@@ -171,6 +175,7 @@ function TicketDetail({
   onBack(): void;
   onClose?(): void;
   mostrarVolver?: boolean;
+  inicioHeader?: ComponentChildren;
 }) {
   const t = makeT(widgetMessages, session.idioma);
   const [eventos, setEventos] = useState<Doc<TicketEvent>[]>([]);
@@ -188,6 +193,7 @@ function TicketDetail({
       {/* Header estilo chat: volver (←) a la lista + asunto/estado + cerrar.
           En el panel derecho de escritorio (mostrarVolver=false) queda solo `‹`. */}
       <div class="ac-tk-d-topbar">
+        {inicioHeader}
         {mostrarVolver && (
           <button class="ac-icon-btn" aria-label="Volver" onClick={onBack}>
             <span class="ac-icon">arrow_back</span>

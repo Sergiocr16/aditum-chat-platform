@@ -353,18 +353,18 @@ export function TicketDetailModal({
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-panel shadow-modal w-full max-w-5xl max-h-[90dvh] overflow-y-auto"
+        className="bg-white shadow-modal w-full max-w-5xl max-h-[90dvh] overflow-y-auto rounded-[28px]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header (sticky al hacer scroll) */}
-        <div className="sticky top-0 z-10 bg-white px-6 py-5 border-b border-cream-3 flex items-start gap-4">
+        <div className="sticky top-0 z-10 bg-white px-6 py-5 flex items-start gap-4">
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="font-mono text-[13px] font-bold text-navy">
                 {formatTicketNumber(tk.numero)}
               </span>
               {publicoDraft && (
-                <span className="msr text-[16px] text-warm-gray" title={t('ticket.publico')}>
+                <span className="msr text-[16px] text-chat-name" title={t('ticket.publico')}>
                   public
                 </span>
               )}
@@ -374,9 +374,9 @@ export function TicketDetailModal({
               value={asuntoDraft}
               onChange={(e) => setAsuntoDraft(e.target.value)}
               title={m('tituloLabel')}
-              className="w-full text-[17px] font-bold mt-1.5 leading-snug bg-transparent outline-none rounded border border-transparent px-1 -mx-1 hover:border-warm-border focus:border-navy focus:bg-cream-0"
+              className="w-full text-[17px] font-bold mt-1.5 leading-snug bg-transparent outline-none rounded-xl border border-transparent px-2 -mx-2 hover:bg-cream-1 focus:border-navy focus:bg-cream-1"
             />
-            <div className="flex items-center gap-2 mt-1.5 text-[11.5px] text-warm-gray">
+            <div className="flex items-center gap-2 mt-1.5 text-[12.5px] text-chat-name">
               {t('ticket.reportadoPor', { nombre: tk.contactNombre ?? '—' })}
               <span>·</span>
               <SitioChip nombre={siteNombre} />
@@ -386,7 +386,7 @@ export function TicketDetailModal({
             <button
               onClick={() => setConfirmarGuardar(true)}
               disabled={busy}
-              className="flex-none flex items-center gap-1.5 bg-navy text-white text-[12px] font-semibold px-3.5 py-2 rounded-lg hover:bg-navy-light disabled:opacity-40"
+              className="flex-none flex items-center gap-1.5 bg-navy text-white text-[12px] font-semibold px-3.5 py-2 hover:bg-navy-light disabled:opacity-40 rounded-full"
             >
               <span className="msr text-[15px]">save</span>
               {m('guardarCambios')}
@@ -395,7 +395,7 @@ export function TicketDetailModal({
           <button
             onClick={onClose}
             title={m('cerrar')}
-            className="h-8 w-8 flex-none rounded-lg flex items-center justify-center text-warm-gray hover:bg-cream-1 hover:text-ink"
+            className="h-8 w-8 flex-none flex items-center justify-center text-chat-name hover:bg-cream-1 hover:text-navy rounded-full"
           >
             <span className="msr text-[20px]">close</span>
           </button>
@@ -404,7 +404,7 @@ export function TicketDetailModal({
         {/* Aviso SLA */}
         {sla && (
           <div
-            className={`px-6 py-2.5 flex items-center gap-2 text-[12px] font-semibold border-b border-cream-3 ${
+            className={`px-6 py-2.5 flex items-center gap-2 text-[12px] font-semibold ${
               sla.ms > 0 ? 'bg-warn-bg text-warn-dark' : 'bg-danger-bg text-danger'
             }`}
           >
@@ -421,27 +421,27 @@ export function TicketDetailModal({
           <div className="min-w-0">
             {/* Descripción editable */}
             <div className="mb-5">
-              <div className="text-[10.5px] font-bold tracking-wider text-warm-gray-2 mb-2">
+              <div className="text-chat-name mb-2 text-[13px] font-semibold">
                 {m('descripcion')}
               </div>
               <textarea
                 rows={4}
                 value={descDraft}
                 onChange={(e) => setDescDraft(e.target.value)}
-                className="w-full border border-warm-border rounded-lg bg-cream-0 px-3 py-2 text-[12.5px] text-ink-2 leading-relaxed outline-none focus:border-navy focus:bg-white resize-y"
+                className="w-full border px-3 py-2 text-[12.5px] text-chat-name leading-relaxed outline-none focus:border-navy focus:bg-white resize-y border-transparent bg-cream-1 rounded-xl"
               />
             </div>
 
             {/* Conversación de origen — vista read-only, colapsable */}
             {tk.conversationId && (
-              <div className="mb-5 border border-warm-border rounded-lg overflow-hidden">
+              <div className="mb-5 rounded-2xl bg-cream-1 overflow-hidden">
                 <button
                   onClick={() => setVerConvOrigen((v) => !v)}
                   className="w-full flex items-center gap-2 px-3 py-2 bg-cream-0 hover:bg-cream-1 text-left"
                 >
                   <span className="msr text-[16px] text-navy">forum</span>
-                  <span className="text-[12px] font-bold text-ink-2 flex-1">{m('convOrigen')}</span>
-                  <span className="msr text-[18px] text-warm-gray">
+                  <span className="text-[12px] font-bold text-chat-name flex-1">{m('convOrigen')}</span>
+                  <span className="msr text-[18px] text-chat-name">
                     {verConvOrigen ? 'expand_less' : 'expand_more'}
                   </span>
                 </button>
@@ -456,12 +456,12 @@ export function TicketDetailModal({
                         mm.data.tipoContenido !== 'csat',
                     );
                     return (
-                      <div className="chat-doodle-bg max-h-72 overflow-y-auto px-4 py-3 flex flex-col gap-2.5 border-t border-cream-3">
+                      <div className="chat-doodle-bg font-chat max-h-72 overflow-y-auto px-4 py-3 flex flex-col gap-2.5">
                         {visibles.map((mm) => (
                           <ConvOrigenBurbuja key={mm.id} m={mm.data} />
                         ))}
                         {visibles.length === 0 && (
-                          <div className="text-[12px] text-warm-gray-2 text-center py-2">
+                          <div className="text-[12px] text-chat-name text-center py-2">
                             {m('sinMensajesConv')}
                           </div>
                         )}
@@ -471,20 +471,20 @@ export function TicketDetailModal({
               </div>
             )}
 
-            <div className="text-[10.5px] font-bold tracking-wider text-warm-gray-2 mb-3">
+            <div className="text-chat-name mb-3 text-[13px] font-semibold">
               {t('ticket.historial')}
             </div>
             <div className="flex flex-col gap-3.5">
               {eventos.map((ev) => (
                 <div key={ev.id} className="flex gap-3">
-                  <div className="h-7 w-7 flex-none rounded-full bg-cream-2 text-ink-2 flex items-center justify-center">
+                  <div className="h-7 w-7 flex-none rounded-full bg-cream-2 text-chat-name flex items-center justify-center">
                     <span className="msr text-[15px]">
                       {EVENT_ICONS[ev.data.tipo] ?? 'circle'}
                     </span>
                   </div>
                   <div className="min-w-0 pt-0.5">
-                    <div className="text-[12.5px] text-ink-2">{ev.data.descripcion}</div>
-                    <div className="text-[10.5px] text-warm-gray-2 mt-0.5">
+                    <div className="text-[12.5px] text-chat-name">{ev.data.descripcion}</div>
+                    <div className="text-[12px] text-chat-name mt-0.5">
                       {fmtFecha(ev.data.createdAt, true)}
                       {ev.data.por?.nombre ? ` · ${ev.data.por.nombre}` : ''}
                     </div>
@@ -492,14 +492,14 @@ export function TicketDetailModal({
                 </div>
               ))}
               {eventos.length === 0 && (
-                <div className="text-[12px] text-warm-gray-2">{m('sinEventos')}</div>
+                <div className="text-[12px] text-chat-name">{m('sinEventos')}</div>
               )}
             </div>
 
             {/* Resolución final */}
             {!resuelto ? (
-              <div className="mt-5 border border-warm-border rounded-lg p-3.5 bg-cream-0">
-                <div className="flex items-center gap-1.5 text-[12px] font-bold text-ink-2 mb-2">
+              <div className="mt-5 rounded-2xl p-4 bg-cream-1">
+                <div className="flex items-center gap-1.5 text-[12px] font-bold text-chat-name mb-2">
                   <span className="msr text-[15px] text-ok-dark">task_alt</span>
                   {t('ticket.resolucionFinal')}
                 </div>
@@ -508,12 +508,12 @@ export function TicketDetailModal({
                   value={resDraft}
                   onChange={(e) => setResDraft(e.target.value)}
                   placeholder={t('ticket.resolucionHint')}
-                  className="w-full border border-warm-border rounded-lg bg-white px-3 py-2 text-[12.5px] outline-none focus:border-navy resize-none"
+                  className="w-full border px-3 py-2 text-[12.5px] outline-none focus:border-navy resize-none border-transparent bg-white rounded-xl"
                 />
                 <button
                   onClick={guardarResolucion}
                   disabled={busy || !resDraft.trim()}
-                  className="mt-2 bg-ok-dark text-white text-[12px] font-semibold px-3.5 py-2 rounded-lg hover:bg-ok disabled:opacity-40 flex items-center gap-1.5"
+                  className="mt-2 bg-ok-dark text-white text-[12px] font-semibold px-3.5 py-2 rounded-full hover:bg-ok disabled:opacity-40 flex items-center gap-1.5"
                 >
                   <span className="msr text-[15px]">check_circle</span>
                   {busy ? '…' : m('guardarResolucion')}
@@ -521,15 +521,15 @@ export function TicketDetailModal({
               </div>
             ) : (
               tk.resolucion && (
-                <div className="mt-5 border border-ok/30 bg-ok-bg rounded-lg p-3.5">
+                <div className="mt-5 bg-ok-bg rounded-xl p-3.5">
                   <div className="flex items-center gap-1.5 text-[12px] font-bold text-ok-dark mb-1.5">
                     <span className="msr text-[15px]">task_alt</span>
                     {t('ticket.resolucionFinal')}
                   </div>
-                  <div className="text-[12.5px] text-ink-2 whitespace-pre-wrap">
+                  <div className="text-[12.5px] text-chat-name whitespace-pre-wrap">
                     {tk.resolucion.texto}
                   </div>
-                  <div className="text-[10.5px] text-warm-gray mt-1.5">
+                  <div className="text-[12px] text-chat-name mt-1.5">
                     {m('resueltoPor', {
                       nombre: tk.resolucion.porNombre,
                       fecha: fmtFecha(tk.resolucion.at, true),
@@ -546,7 +546,7 @@ export function TicketDetailModal({
               <select
                 value={estadoDraft}
                 onChange={(e) => setEstadoDraft(e.target.value as TicketStatus)}
-                className="w-full border border-warm-border rounded-lg bg-white px-2.5 py-2 text-[12.5px] outline-none focus:border-navy cursor-pointer"
+                className="w-full border px-2.5 py-2 text-[12.5px] outline-none focus:border-navy cursor-pointer border-transparent bg-cream-1 rounded-xl"
               >
                 {(ESTADOS_MODAL.includes(estadoDraft)
                   ? ESTADOS_MODAL
@@ -563,7 +563,7 @@ export function TicketDetailModal({
               <select
                 value={asignadoDraft}
                 onChange={(e) => setAsignadoDraft(e.target.value)}
-                className="w-full border border-warm-border rounded-lg bg-white px-2.5 py-2 text-[12.5px] outline-none focus:border-navy cursor-pointer"
+                className="w-full border px-2.5 py-2 text-[12.5px] outline-none focus:border-navy cursor-pointer border-transparent bg-cream-1 rounded-xl"
               >
                 <option value="">{m('sinAsignar')}</option>
                 {team
@@ -580,7 +580,7 @@ export function TicketDetailModal({
               <select
                 value={prioridadDraft}
                 onChange={(e) => setPrioridadDraft(e.target.value as TicketPriority)}
-                className="w-full border border-warm-border rounded-lg bg-white px-2.5 py-2 text-[12.5px] outline-none focus:border-navy cursor-pointer"
+                className="w-full border px-2.5 py-2 text-[12.5px] outline-none focus:border-navy cursor-pointer border-transparent bg-cream-1 rounded-xl"
               >
                 {PRIORIDADES.map((p) => (
                   <option key={p} value={p}>
@@ -593,7 +593,7 @@ export function TicketDetailModal({
             <SidebarCampo label={t('ticket.visibilidad')}>
               <button
                 onClick={() => setPublicoDraft((v) => !v)}
-                className="flex items-center gap-2.5 text-[12.5px] text-ink-2"
+                className="flex items-center gap-2.5 text-[12.5px] text-chat-name"
               >
                 <span
                   className={`relative inline-block h-5 w-9 rounded-full transition-colors ${
@@ -601,12 +601,12 @@ export function TicketDetailModal({
                   }`}
                 >
                   <span
-                    className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow-card transition-all ${
+                    className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all rounded-[20px] shadow-[var(--card-shadow)] ${
                       publicoDraft ? 'left-[18px]' : 'left-0.5'
                     }`}
                   />
                 </span>
-                <span className="msr text-[15px] text-warm-gray">public</span>
+                <span className="msr text-[15px] text-chat-name">public</span>
                 {t('ticket.publico')}
               </button>
             </SidebarCampo>
@@ -616,7 +616,7 @@ export function TicketDetailModal({
                 <select
                   value={grupoDraft}
                   onChange={(e) => setGrupoDraft(e.target.value)}
-                  className="w-full border border-warm-border rounded-lg bg-white px-2.5 py-2 text-[12.5px] outline-none focus:border-navy cursor-pointer"
+                  className="w-full border px-2.5 py-2 text-[12.5px] outline-none focus:border-navy cursor-pointer border-transparent bg-cream-1 rounded-xl"
                 >
                   <option value="">{m('sinGrupo')}</option>
                   {grupoOpciones.map((g) => (
@@ -637,7 +637,7 @@ export function TicketDetailModal({
                   if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
                 }}
                 placeholder="DEV-318"
-                className="w-full border border-warm-border rounded-lg bg-white px-2.5 py-2 text-[12.5px] font-mono outline-none focus:border-navy"
+                className="w-full border px-2.5 py-2 text-[12.5px] font-mono outline-none focus:border-navy border-transparent bg-cream-1 rounded-xl"
               />
             </SidebarCampo>
           </div>
@@ -647,29 +647,29 @@ export function TicketDetailModal({
         <div className="border-t border-cream-3 px-6 py-5">
           <div className="flex items-center gap-1.5 mb-1">
             <span className="msr text-[14px] text-warn-dark">lock</span>
-            <span className="text-[10.5px] font-bold tracking-wider text-warm-gray-2">
+            <span className="text-chat-name text-[13px] font-semibold">
               {t('ticket.notasInternas')}
             </span>
           </div>
-          <div className="text-[11px] text-warm-gray-2 mb-3">{t('ticket.notasHint')}</div>
+          <div className="text-[12px] text-chat-name mb-3">{t('ticket.notasHint')}</div>
 
           <div className="flex flex-col gap-2">
             {notas.map((n) => {
               const propia = n.data.autor.id === agent.uid;
               const editando = notaEditId === n.id;
               return (
-                <div key={n.id} className="group bg-gold-bg rounded-lg px-3 py-2">
+                <div key={n.id} className="group bg-gold-bg rounded-xl px-3 py-2">
                   <div className="flex items-center gap-2 mb-0.5">
-                    <span className="h-5 w-5 rounded-full bg-gold text-white text-[8px] font-bold flex items-center justify-center">
+                    <span className="h-5 w-5 rounded-full bg-gold text-white text-[11px] font-bold flex items-center justify-center">
                       {iniciales(n.data.autor.nombre)}
                     </span>
-                    <span className="text-[11px] font-bold text-warn-dark flex-1">
+                    <span className="text-[12px] font-bold text-warn-dark flex-1">
                       {n.data.autor.nombre}
                     </span>
                     {!!n.data.editadoAt && (
-                      <span className="text-[10px] text-warm-gray-2">{m('editada')} ·</span>
+                      <span className="text-[12px] text-chat-name">{m('editada')} ·</span>
                     )}
-                    <span className="text-[10px] text-warm-gray-2">{fmtHora(n.data.createdAt)}</span>
+                    <span className="text-[12px] text-chat-name">{fmtHora(n.data.createdAt)}</span>
                     {propia && !editando && (
                       <button
                         onClick={() => {
@@ -677,7 +677,7 @@ export function TicketDetailModal({
                           setNotaEditDraft(n.data.texto);
                         }}
                         title={m('editar')}
-                        className="opacity-0 group-hover:opacity-100 transition-opacity text-warm-gray hover:text-warn-dark"
+                        className="opacity-0 group-hover:opacity-100 transition-opacity text-chat-name hover:text-warn-dark"
                       >
                         <span className="msr text-[14px]">edit</span>
                       </button>
@@ -690,36 +690,36 @@ export function TicketDetailModal({
                         value={notaEditDraft}
                         onChange={(e) => setNotaEditDraft(e.target.value)}
                         autoFocus
-                        className="w-full border border-gold/50 rounded-lg bg-white px-2.5 py-1.5 text-[12.5px] outline-none focus:border-warn-dark resize-y"
+                        className="w-full border border-gold/50 rounded-xl bg-white px-2.5 py-1.5 text-[12.5px] outline-none focus:border-warn-dark resize-y"
                       />
                       <div className="flex justify-end gap-2 mt-1.5">
                         <button
                           onClick={() => setNotaEditId(null)}
-                          className="text-[11.5px] font-semibold text-warm-gray px-2 py-1 rounded hover:bg-gold/20"
+                          className="text-[12.5px] font-semibold text-chat-name px-2 py-1 rounded hover:bg-gold/20"
                         >
                           {m('cerrar')}
                         </button>
                         <button
                           onClick={() => guardarNotaEdit(n.id)}
                           disabled={!notaEditDraft.trim()}
-                          className="bg-warn-dark text-white text-[11.5px] font-semibold px-3 py-1 rounded disabled:opacity-40"
+                          className="bg-warn-dark text-white text-[12.5px] font-semibold px-3 py-1 rounded disabled:opacity-40"
                         >
                           {m('guardarCambios')}
                         </button>
                       </div>
                     </div>
                   ) : (
-                    <div className="text-[12.5px] text-ink-2 whitespace-pre-wrap">{n.data.texto}</div>
+                    <div className="text-[12.5px] text-chat-name whitespace-pre-wrap">{n.data.texto}</div>
                   )}
                 </div>
               );
             })}
             {notas.length === 0 && (
-              <div className="text-[12px] text-warm-gray-2">{m('sinNotas')}</div>
+              <div className="text-[12px] text-chat-name">{m('sinNotas')}</div>
             )}
           </div>
 
-          <div className="flex items-end gap-2 mt-3 bg-cream-0 border border-warm-border rounded-xl p-2">
+          <div className="flex items-end gap-2 mt-3 bg-cream-1 rounded-[20px] p-2">
             <textarea
               rows={1}
               value={notaDraft}
@@ -737,7 +737,7 @@ export function TicketDetailModal({
               onClick={agregarNota}
               disabled={!notaDraft.trim()}
               title={m('agregar')}
-              className="bg-navy text-white h-8 w-8 rounded-lg flex items-center justify-center disabled:opacity-40 hover:bg-navy-light"
+              className="bg-navy text-white h-8 w-8 flex items-center justify-center disabled:opacity-40 hover:bg-navy-light rounded-full"
             >
               <span className="msr text-[16px]">send</span>
             </button>
@@ -755,25 +755,25 @@ export function TicketDetailModal({
           }}
         >
           <div
-            className="bg-white rounded-xl shadow-raised w-full max-w-sm p-5"
+            className="bg-white w-full max-w-sm p-5 rounded-[28px] shadow-modal"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-2">
               <span className="msr text-[20px] text-navy">save</span>
-              <div className="text-[14px] font-bold text-ink">{m('confTitulo')}</div>
+              <div className="text-[14px] font-bold text-chat-name">{m('confTitulo')}</div>
             </div>
-            <div className="text-[12.5px] text-warm-gray mt-2 leading-relaxed">{m('confTexto')}</div>
+            <div className="text-[12.5px] text-chat-name mt-2 leading-relaxed">{m('confTexto')}</div>
             <div className="flex justify-end gap-2 mt-5">
               <button
                 onClick={() => setConfirmarGuardar(false)}
-                className="text-[12.5px] font-semibold text-warm-gray px-3 py-2 rounded-lg hover:bg-cream-1"
+                className="text-[12.5px] font-semibold text-chat-name px-3 py-2 hover:bg-cream-1 rounded-full"
               >
                 {m('cerrar')}
               </button>
               <button
                 onClick={guardarEdicion}
                 disabled={busy}
-                className="bg-navy text-white text-[12.5px] font-semibold px-4 py-2 rounded-lg hover:bg-navy-light disabled:opacity-40"
+                className="bg-navy text-white text-[12.5px] font-semibold px-4 py-2 hover:bg-navy-light disabled:opacity-40 rounded-full"
               >
                 {m('confSi')}
               </button>
@@ -791,35 +791,30 @@ function ConvOrigenBurbuja({ m }: { m: Message }) {
   const bot = m.sender.tipo === 'bot';
   if (m.sender.tipo === 'sistema' || m.tipoContenido === 'sistema' || m.tipoContenido === 'csat') {
     return (
-      <div className="self-center my-0.5 text-center text-[11px] text-ink-2 bg-cream-2 rounded-lg px-3 py-1.5 max-w-[80%]">
+      <div className="self-center my-0.5 text-center text-[12px] text-chat-name bg-cream-2 rounded-xl px-3 py-1.5 max-w-[80%]">
         {m.texto || '—'}
       </div>
     );
   }
   return (
-    <div className={`flex gap-2 max-w-[75%] ${own ? 'self-end flex-row-reverse' : 'self-start'}`}>
+    <div className={`flex max-w-[75%] ${own ? 'self-end' : 'self-start'}`}>
       <div
-        className={`h-7 w-7 rounded-full flex-none self-end flex items-center justify-center text-[9px] font-bold text-white ${
-          bot ? 'bg-ai' : own ? 'bg-navy' : 'bg-warm-gray-3'
+        className={`relative min-w-0 rounded-[10px] px-2.5 py-1.5 shadow-[0_1px_1px_rgba(11,20,26,0.13)] ${
+          own ? 'chat-tail-out bg-[#D9FDD3]' : 'chat-tail-in bg-white'
         }`}
       >
-        {bot ? <span className="msr text-[15px]">smart_toy</span> : iniciales(m.sender.nombre)}
-      </div>
-      <div
-        className={`rounded-xl px-3 py-2 shadow-card ${own ? 'bg-[#D9FDD3]' : 'bg-white'}`}
-      >
-        {bot && <div className="text-[10.5px] font-bold text-navy mb-0.5">{m.sender.nombre}</div>}
+        {bot && <div className="text-[12px] font-bold text-navy mb-0.5">{m.sender.nombre}</div>}
         {m.texto ? (
-          <div className="text-[13px] text-[#111B21] whitespace-pre-wrap break-words">
+          <div className="text-[14.2px] leading-[19px] text-chat-name whitespace-pre-wrap break-words">
             {renderMarkdown(m.texto)}
           </div>
         ) : (
-          <div className="flex items-center gap-1 text-[12.5px] text-warm-gray italic">
+          <div className="flex items-center gap-1 text-[12.5px] text-chat-name italic">
             <span className="msr text-[15px]">attachment</span>
             {m.tipoContenido}
           </div>
         )}
-        <div className="text-[10px] text-[#667781] text-right mt-0.5">{fmtHora(m.createdAt)}</div>
+        <div className="text-[12px] text-[#667781] text-right mt-0.5">{fmtHora(m.createdAt)}</div>
       </div>
     </div>
   );
@@ -836,11 +831,11 @@ function SidebarCampo({
 }) {
   return (
     <div>
-      <div className="text-[10px] font-bold tracking-wider text-warm-gray-2 uppercase mb-1.5">
+      <div className="text-chat-name mb-1.5 text-[13px] font-semibold">
         {label}
       </div>
       {children}
-      {hint && <div className="text-[10px] text-warm-gray-2 mt-1">{hint}</div>}
+      {hint && <div className="text-[12px] text-chat-name mt-1">{hint}</div>}
     </div>
   );
 }

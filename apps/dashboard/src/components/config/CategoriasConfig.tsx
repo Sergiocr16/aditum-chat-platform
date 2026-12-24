@@ -70,19 +70,19 @@ export function CategoriasConfig({ idioma }: { idioma: Idioma }) {
         {lista.map((c) => (
           <span
             key={c}
-            className="inline-flex items-center gap-1 text-[12px] font-semibold bg-cream-2 text-ink-2 rounded-full pl-3 pr-1.5 py-1"
+            className="inline-flex items-center gap-1 text-[12px] font-semibold bg-cream-2 text-chat-name rounded-full pl-3 pr-1.5 py-1"
           >
             {label(c)}
             <button
               onClick={() => persistir(lista.filter((x) => x !== c))}
-              className="msr text-[15px] text-warm-gray-2 hover:text-danger"
+              className="msr text-[15px] text-chat-name hover:text-danger"
               aria-label={m.quitar}
             >
               close
             </button>
           </span>
         ))}
-        {lista.length === 0 && <span className="text-[12px] text-warm-gray-2">{m.vacio}</span>}
+        {lista.length === 0 && <span className="text-[12px] text-chat-name">{m.vacio}</span>}
       </div>
       <div className="flex items-center gap-2 mt-3">
         <input
@@ -93,12 +93,12 @@ export function CategoriasConfig({ idioma }: { idioma: Idioma }) {
           }}
           placeholder={m.nuevaPh}
           maxLength={30}
-          className="flex-1 border border-warm-border rounded-lg px-3 py-2 text-[13px] outline-none focus:border-navy bg-white"
+          className="flex-1 border px-3 py-2 text-[13px] outline-none focus:border-navy border-transparent bg-cream-1 rounded-xl"
         />
         <button
           onClick={agregar}
           disabled={!nueva.trim()}
-          className="flex items-center gap-1.5 bg-navy text-white text-[12.5px] font-semibold px-3.5 py-2 rounded-lg disabled:opacity-40 hover:bg-navy-light transition-colors"
+          className="flex items-center gap-1.5 bg-navy text-white text-[12.5px] font-semibold px-3.5 py-2 disabled:opacity-40 hover:bg-navy-light transition-colors rounded-full"
         >
           <span className="msr text-[16px]">add</span>
           {m.agregar}

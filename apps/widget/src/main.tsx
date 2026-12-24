@@ -28,7 +28,7 @@ function init(settings: AditumChatSettings): void {
   document.body.appendChild(host);
   const shadow = host.attachShadow({ mode: 'open' });
 
-  // Material Symbols + Instrument Sans deben cargarse en el documento host
+  // Material Symbols + Roboto deben cargarse en el documento host
   // (las @font-face no funcionan dentro de Shadow DOM).
   ensureFonts();
 
@@ -52,7 +52,7 @@ function init(settings: AditumChatSettings): void {
 
 function ensureFonts(): void {
   const links = [
-    'https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap',
+    'https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400..700;1,400..700&display=swap',
     'https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap',
   ];
   for (const href of links) {

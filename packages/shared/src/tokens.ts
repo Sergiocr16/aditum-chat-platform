@@ -51,18 +51,18 @@ export const colors = {
   chatMeta: '#667781',
   chatMeta2: '#54656F',
   chatInk: '#111B21',
-  chatCheck: '#53BDEB',
+  chatCheck: '#54565A',
 } as const;
 
 export const fonts = {
-  sans: `"Instrument Sans", system-ui, -apple-system, sans-serif`,
+  sans: `Roboto, "Helvetica Neue", Arial, sans-serif`,
   mono: `ui-monospace, Menlo, monospace`,
   /** Google Fonts: familia de iconos. */
   icons: 'Material Symbols Rounded',
 } as const;
 
 export const fontLinks = [
-  'https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap',
+  'https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400..700;1,400..700&display=swap',
   'https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap',
 ] as const;
 

@@ -7,14 +7,14 @@ import { ClaudeLogo } from './InvestigatorMascot';
 export function InvestigationsButton({ onOpen }: { onOpen?(): void }) {
   const t = useT();
   return (
-    <div className="border-b border-cream-3 px-4 py-3.5">
+    <div className="px-4 pt-5">
       <button
         onClick={onOpen}
-        className="flex w-full items-center gap-2.5 rounded-lg border border-warm-border bg-white px-3 py-2.5 text-left shadow-card hover:border-navy focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-navy"
+        className="flex w-full items-center gap-3 rounded-2xl bg-cream-1 px-3 py-3 text-left transition-colors hover:bg-cream-2 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-navy"
       >
         <ClaudeLogo className="h-[18px] flex-none" />
-        <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-ink">{t('inv.titulo')}</span>
-        <span aria-hidden className="msr flex-none text-[18px] text-warm-gray">chevron_right</span>
+        <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium text-chat-name">{t('inv.titulo')}</span>
+        <span aria-hidden className="msr flex-none text-[20px] text-chat-name">chevron_right</span>
       </button>
     </div>
   );

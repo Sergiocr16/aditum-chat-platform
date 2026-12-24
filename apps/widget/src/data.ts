@@ -631,10 +631,13 @@ export async function toggleReaction(
   actuales: Record<string, string[]> | undefined,
 ): Promise<void> {
   const ya = actuales?.[emoji]?.includes(session.contactId);
-  const { arrayRemove, arrayUnion } = await import('firebase/firestore');
-  await updateDoc(doc(fb.db, 'conversations', convId, 'messages', messageId), {
-    [`reacciones.${emoji}`]: ya ? arrayRemove(session.contactId) : arrayUnion(session.contactId),
-  });
+  const { arrayRemove, arrayUnion, FieldPath } = await import('firebase/firestore');
+  // FieldPath and not text: "*️⃣" isn't valid in a text path.
+  await updateDoc(
+    doc(fb.db, 'conversations', convId, 'messages', messageId),
+    new FieldPath('reacciones', emoji),
+    ya ? arrayRemove(session.contactId) : arrayUnion(session.contactId),
+  );
 }
 
 export async function editMessage(

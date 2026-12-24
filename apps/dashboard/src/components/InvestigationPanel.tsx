@@ -123,24 +123,24 @@ const QUESTION_TEMPLATES = ['error', 'consulta', 'funciona', 'datos'] as const;
 const keyOf = (r: InvestigationMessageRef) => `${r.conversationId}/${r.messageId}`;
 
 const STATUS_TONE: Record<InvestigationStatus, string> = {
-  queued: 'text-warm-gray',
+  queued: 'text-chat-name',
   running: 'text-claude-dark',
   done: 'text-ok-dark',
   failed: 'text-danger',
   rate_limited: 'text-warn-dark',
-  cancelled: 'text-warm-gray',
+  cancelled: 'text-chat-name',
 };
 
 const CONCLUSION_TONE: Record<InvestigationConclusion, string> = {
   confirmed: 'text-ok-dark',
   hypothesis: 'text-warn-dark',
-  undetermined: 'text-warm-gray',
+  undetermined: 'text-chat-name',
 };
 
 const CONCLUSION_STYLE: Record<InvestigationConclusion, string> = {
   confirmed: 'bg-ok-bg text-ok-dark',
   hypothesis: 'bg-warn-bg text-warn-dark',
-  undetermined: 'bg-cream-2 text-ink-2',
+  undetermined: 'bg-cream-2 text-chat-name',
 };
 
 /** The rough steps shown while it runs. Whether it reaches the database varies, so that's in the title instead. */
@@ -150,11 +150,11 @@ const PROGRESS_STEPS = ['queued', 'preparing', 'analyzing', 'done'] as const;
 const OUTCOME_BADGE: Record<InvestigationConclusion | Exclude<InvestigationStatus, 'done' | 'running'>, { icon: string; style: string }> = {
   confirmed: { icon: 'check', style: 'bg-ok-bg text-ok-dark' },
   hypothesis: { icon: 'lightbulb', style: 'bg-warn-bg text-warn-dark' },
-  undetermined: { icon: 'help', style: 'bg-cream-2 text-ink-2' },
+  undetermined: { icon: 'help', style: 'bg-cream-2 text-chat-name' },
   failed: { icon: 'error', style: 'bg-danger-bg text-danger' },
   rate_limited: { icon: 'hourglass_top', style: 'bg-warn-bg text-warn-dark' },
-  cancelled: { icon: 'block', style: 'bg-cream-2 text-warm-gray' },
-  queued: { icon: 'schedule', style: 'bg-cream-2 text-ink-2' },
+  cancelled: { icon: 'block', style: 'bg-cream-2 text-chat-name' },
+  queued: { icon: 'schedule', style: 'bg-cream-2 text-chat-name' },
 };
 
 const millis = (ts: unknown) => (ts as { toMillis?: () => number } | null)?.toMillis?.() ?? 0;
@@ -231,18 +231,22 @@ export function InvestigationPanel({
       {pane !== null && (
         <button
           onClick={() => setPane(null)}
-          className="-ml-0.5 mb-2.5 flex flex-none items-center gap-1 self-start rounded text-[12.5px] font-semibold text-warm-gray hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy touch:-mt-2 touch:mb-0 touch:min-h-10 touch:pr-2"
+          className="-ml-0.5 mb-2.5 flex flex-none items-center gap-1 self-start rounded text-[12.5px] font-semibold text-chat-name hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy touch:-mt-2 touch:mb-0 touch:min-h-10 touch:pr-2"
         >
           <span aria-hidden className="msr text-[17px]">arrow_back</span>
           {t('inv.titulo')}
         </button>
       )}
       {!runner.online && (
-        <p className="mb-2 flex-none rounded-lg bg-warn-bg px-3 py-1.5 text-[12px] text-warn-dark">{t('inv.desconectado')}</p>
+        <p className="mb-3 flex flex-none items-start gap-2.5 rounded-2xl bg-warn-bg px-3.5 py-3 text-[13px] leading-[18px] text-warn-dark">
+          <span aria-hidden className="msr text-[18px]">cloud_off</span>
+          <span>{t('inv.desconectado')}</span>
+        </p>
       )}
       {runner.online && runner.tokenDaysLeft !== null && runner.tokenDaysLeft < TOKEN_WARNING_DAYS && (
-        <p className="mb-2 flex-none rounded-lg bg-warn-bg px-3 py-1.5 text-[12px] text-warn-dark">
-          {t('inv.tokenVence', { n: runner.tokenDaysLeft })}
+        <p className="mb-3 flex flex-none items-start gap-2.5 rounded-2xl bg-warn-bg px-3.5 py-3 text-[13px] leading-[18px] text-warn-dark">
+          <span aria-hidden className="msr text-[18px]">schedule</span>
+          <span>{t('inv.tokenVence', { n: runner.tokenDaysLeft })}</span>
         </p>
       )}
 
@@ -354,34 +358,37 @@ export function InvestigationFilters({
   onSearch,
   filter,
   onFilter,
+  searchOnly = false,
 }: {
   search: string;
   onSearch(search: string): void;
   filter: InvestigationFilter;
   onFilter(filter: InvestigationFilter): void;
+  /** The outcomes are already in the menu's panel. */
+  searchOnly?: boolean;
 }) {
   const t = useT();
   return (
     <>
     <div className="relative mt-2.5">
-      <span className="msr pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[17px] text-warm-gray">search</span>
+      <span className="msr pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[17px] text-chat-name">search</span>
       <input
         type="search"
         value={search}
         onChange={(e) => onSearch(e.target.value)}
         placeholder={t('inv.buscar')}
         aria-label={t('inv.buscar')}
-        className="w-full rounded-lg border border-warm-border bg-cream-0 py-1.5 pl-8 pr-2.5 text-[12.5px] outline-none focus:border-ai"
+        className="w-full border py-1.5 pl-8 pr-2.5 text-[12.5px] outline-none focus:border-ai border-transparent bg-cream-1 rounded-xl"
       />
     </div>
-    <div className="mt-2.5 flex flex-wrap gap-1.5">
+    <div className={`mt-2.5 flex-wrap gap-1.5 ${searchOnly ? 'hidden' : 'flex'}`}>
       {INVESTIGATION_FILTERS.map((value) => (
         <button
           key={value}
           onClick={() => onFilter(value)}
           aria-pressed={filter === value}
-          className={`rounded-full border px-2.5 py-1 text-[11.5px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-navy touch:min-h-9 touch:px-3 ${
-            filter === value ? 'border-navy bg-navy text-white' : 'border-warm-border text-ink-2 hover:border-navy'
+          className={`rounded-full border px-2.5 py-1 text-[12.5px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-navy touch:min-h-9 touch:px-3 ${
+            filter === value ? 'border-navy bg-navy text-white' : 'border-transparent bg-cream-1 text-chat-name hover:bg-cream-2'
           }`}
         >
           {t(`inv.filtro.${value}`)}
@@ -394,7 +401,7 @@ export function InvestigationFilters({
 
 function Mark({ icon, label, title, style }: { icon: string; label: string; title: string; style: string }) {
   return (
-    <span title={title} className={`inline-flex h-[22px] items-center gap-1 rounded-md px-1.5 text-[11.5px] font-semibold ${style}`}>
+    <span title={title} className={`inline-flex h-[22px] items-center gap-1 rounded-full px-1.5 text-[12.5px] font-semibold ${style}`}>
       <span aria-hidden className="msr text-[14px]">{icon}</span>
       {label}
     </span>
@@ -415,10 +422,10 @@ function InvestigationMarks({ data, className = '' }: { data: Investigation; cla
           icon={write.status === 'unknown' ? 'warning' : write.reversal ? 'undo' : 'database'}
           label={t(write.status === 'unknown' ? 'inv.marca.revisar' : write.reversal ? 'inv.marca.revertido' : 'inv.marca.corregido')}
           title={byLine(write)}
-          style={write.status === 'unknown' ? 'bg-warn-bg text-warn-dark' : write.reversal ? 'bg-cream-2 text-ink-2' : 'bg-ok-bg text-ok-dark'}
+          style={write.status === 'unknown' ? 'bg-warn-bg text-warn-dark' : write.reversal ? 'bg-cream-2 text-chat-name' : 'bg-ok-bg text-ok-dark'}
         />
       )}
-      {item && <Mark icon="bug_report" label={t('inv.marca.backlog')} title={byLine(item)} style="bg-cream-2 text-ink-2" />}
+      {item && <Mark icon="bug_report" label={t('inv.marca.backlog')} title={byLine(item)} style="bg-cream-2 text-chat-name" />}
     </span>
   );
 }
@@ -444,27 +451,27 @@ export function InvestigationRow({
     <button
       onClick={onOpen}
       aria-current={selected}
-      className={`relative flex w-full gap-3 px-4 py-3.5 text-left transition-colors duration-150 after:absolute after:bottom-0 after:left-16 after:right-0 after:h-px after:bg-cream-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-navy ${
-        selected ? 'bg-info-bg' : 'hover:bg-cream-0'
+      className={`flex w-full gap-3 rounded-2xl px-3 py-3 text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-navy ${
+        selected ? 'bg-navy/10' : 'bg-cream-1 hover:bg-cream-2'
       }`}
     >
       {badge ? (
-        <span aria-hidden className={`flex h-9 w-9 flex-none items-center justify-center rounded-[10px] ${badge.style}`}>
+        <span aria-hidden className={`flex h-9 w-9 flex-none items-center justify-center rounded-full ${badge.style}`}>
           <span className="msr text-[19px]">{badge.icon}</span>
         </span>
       ) : (
-        <span aria-hidden className="flex h-9 w-9 flex-none items-center justify-center rounded-[10px] bg-claude-bg">
+        <span aria-hidden className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-claude-bg">
           <ClaudeLogo className="h-3.5 motion-safe:animate-pulse" />
         </span>
       )}
       <span className="min-w-0 flex-1">
-        <span className="line-clamp-2 text-[13.5px] font-semibold leading-snug text-ink">{question}</span>
-        {chat && <span className="mt-0.5 block truncate text-[12.5px] text-ink-2">{chat}</span>}
+        <span className="line-clamp-2 text-[13.5px] font-semibold leading-snug text-chat-name">{question}</span>
+        {chat && <span className="mt-0.5 block truncate text-[12.5px] text-chat-name">{chat}</span>}
         <span className="mt-1.5 flex items-baseline gap-2">
           <span className={`flex-none text-[12px] font-semibold ${conclusion ? CONCLUSION_TONE[conclusion] : STATUS_TONE[status]}`}>
             {conclusion ? t(`inv.conclusion.${conclusion}`) : t(`inv.estado.${status}`)}
           </span>
-          <span className="min-w-0 truncate text-[11.5px] text-warm-gray">
+          <span className="min-w-0 truncate text-[12.5px] text-chat-name">
             {fmtFecha(createdAt, true)} · {requestedBy.nombre}
             {(turn ?? 1) > 1 && <> · {t('inv.nPreguntas', { n: turn! })}</>}
           </span>
@@ -496,14 +503,14 @@ function SavedList({
   const rows = list.rows.filter(({ data }) => matchesInvestigationFilters(data, filter, search));
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex flex-none items-center justify-between gap-3 pb-3 pt-1">
-        <p className="text-[13px] text-warm-gray">
+      <div className={`${list.loading || list.rows.length === 0 ? 'hidden' : 'flex'} flex-none items-center justify-between gap-3 pb-3 pt-1`}>
+        <p className="text-[13px] text-chat-name">
           {list.rows.length > 0 && t('inv.enEsteChat', { n: `${list.rows.length}${list.hasMore ? '+' : ''}` })}
         </p>
         <button
           onClick={onNew}
           aria-label={t('inv.nueva')}
-          className="flex h-[34px] flex-none items-center gap-1.5 rounded-lg bg-navy px-3.5 text-[13.5px] font-semibold text-white hover:bg-navy-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+          className="flex h-10 flex-none items-center gap-1.5 bg-navy pl-3 pr-4 text-[13.5px] font-semibold text-white hover:bg-navy-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy rounded-full"
         >
           <span className="msr text-[17px]">add</span>
           {t('inv.nuevaCorta')}
@@ -516,18 +523,28 @@ function SavedList({
         </div>
       )}
 
-      <div className="-mx-4 min-h-0 flex-1 overflow-y-auto border-t border-cream-3">
+      <div className="-mx-4 min-h-0 flex-1 overflow-y-auto px-4">
         {list.error ? (
           <p className="p-4 text-[13px] text-warn-dark">{t('inv.errorLista')}</p>
         ) : list.loading ? null : list.rows.length === 0 ? (
-          <div className="p-4 text-[13px] text-warm-gray">
-            <p className="font-semibold text-ink-2">{t('inv.vacio')}</p>
-            <p className="mt-1 leading-relaxed">{t('inv.vacioAyuda')}</p>
+          <div className="flex min-h-full flex-col items-center justify-center px-4 py-10 text-center text-chat-name">
+            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-claude-bg">
+              <span aria-hidden className="msr text-[32px] text-claude-dark">troubleshoot</span>
+            </span>
+            <p className="mt-4 text-balance text-[16px] font-semibold">{t('inv.vacio')}</p>
+            <p className="mt-1 max-w-[34ch] text-balance text-[13.5px] leading-[19px]">{t('inv.vacioAyuda')}</p>
+            <button
+              onClick={onNew}
+              className="mt-5 flex h-11 items-center gap-1.5 rounded-full bg-navy pl-4 pr-5 text-[14px] font-semibold text-white hover:bg-navy-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+            >
+              <span aria-hidden className="msr text-[19px]">add</span>
+              {t('inv.nueva')}
+            </button>
           </div>
         ) : rows.length === 0 ? (
-          <p className="p-4 text-[12.5px] text-warm-gray">{t('inv.sinCoincidencias')}</p>
+          <p className="p-4 text-[12.5px] text-chat-name">{t('inv.sinCoincidencias')}</p>
         ) : (
-          <ul>
+          <ul className="flex flex-col gap-2 pb-2">
             {rows.map((row) => (
               <li key={row.id}>
                 <InvestigationRow row={row} onOpen={() => onOpen(row.id)} />
@@ -561,8 +578,8 @@ function UploadChip({ upload, onRemove }: { upload: Upload; onRemove(): void }) 
   return (
     <li
       title={upload.problem ? t(upload.problem) : upload.name}
-      className={`flex max-w-full items-center gap-2 rounded-lg border py-1 pl-2 pr-1 ${
-        upload.problem ? 'border-warn-bg bg-warn-bg text-warn-dark' : 'border-cream-3 bg-cream-1 text-ink'
+      className={`flex max-w-full items-center gap-2 rounded-xl py-1 pl-2 pr-1 ${
+        upload.problem ? 'bg-warn-bg text-warn-dark' : 'bg-white text-chat-name'
       }`}
     >
       {upload.problem ? (
@@ -570,10 +587,10 @@ function UploadChip({ upload, onRemove }: { upload: Upload; onRemove(): void }) 
       ) : uploading ? (
         <span className="msr flex-none text-[15px] text-ai motion-safe:animate-spin">progress_activity</span>
       ) : (
-        <span className="flex-none rounded bg-ai-bg px-1.5 py-0.5 font-mono text-[10px] font-medium text-navy">{extension}</span>
+        <span className="flex-none rounded bg-ai-bg px-1.5 py-0.5 font-mono text-[12px] font-medium text-navy">{extension}</span>
       )}
       <span className="min-w-0 max-w-[150px] truncate text-[12.5px] font-medium">{upload.name}</span>
-      <span className={`min-w-0 text-[11.5px] ${upload.problem ? 'font-semibold' : 'flex-none text-warm-gray'}`}>
+      <span className={`min-w-0 text-[12.5px] ${upload.problem ? 'font-semibold' : 'flex-none text-chat-name'}`}>
         {upload.problem ? t(upload.problem) : uploading ? t('inv.archivoSubiendo') : formatBytes(upload.size)}
       </span>
       <button
@@ -639,8 +656,8 @@ function CondominiumPicker({
   return (
     <div className="space-y-2">
       <div className="flex items-baseline gap-2">
-        <span className="text-[15px] font-semibold text-ink">{t('inv.condominios')}</span>
-        {selected.length > 0 && <span className="text-[12.5px] text-warm-gray">{t('inv.condominiosElegidos', { n: selected.length })}</span>}
+        <span className="text-[15px] font-semibold text-chat-name">{t('inv.condominios')}</span>
+        {selected.length > 0 && <span className="text-[12.5px] text-chat-name">{t('inv.condominiosElegidos', { n: selected.length })}</span>}
       </div>
 
       {scrolls && selected.length > 0 && (
@@ -651,18 +668,18 @@ function CondominiumPicker({
               type="button"
               onClick={() => toggle(item)}
               aria-label={t('inv.condominioQuitar', { nombre: item.name })}
-              className="inline-flex max-w-full items-center gap-1 rounded-full bg-info-bg px-2.5 py-1 text-[12.5px] font-medium text-ink hover:bg-cream-2 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ai"
+              className="inline-flex max-w-full items-center gap-1 rounded-full bg-info-bg px-2.5 py-1 text-[12.5px] font-medium text-chat-name hover:bg-cream-2 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ai"
             >
               <span className="min-w-0 truncate">{item.name}</span>
-              <span aria-hidden className="msr flex-none text-[14px] text-warm-gray">close</span>
+              <span aria-hidden className="msr flex-none text-[14px] text-chat-name">close</span>
             </button>
           ))}
         </div>
       )}
 
-      <div className="overflow-hidden rounded-[10px] border border-cream-3">
-        <label className="flex items-center gap-2 border-b border-cream-3 px-3 py-2">
-          <span aria-hidden className="msr flex-none text-[17px] text-warm-gray">search</span>
+      <div className="rounded-2xl bg-cream-1 p-1.5">
+        <label className="mb-1 flex items-center gap-2 rounded-xl bg-white px-3 py-2.5">
+          <span aria-hidden className="msr flex-none text-[17px] text-chat-name">search</span>
           <input
             type="search"
             value={search}
@@ -670,16 +687,16 @@ function CondominiumPicker({
             placeholder={t('inv.condominiosBuscar')}
             aria-label={t('inv.condominiosBuscar')}
             maxLength={150}
-            className="min-w-0 flex-1 bg-transparent text-[14px] text-ink outline-none placeholder:text-warm-gray"
+            className="min-w-0 flex-1 bg-transparent text-[14px] text-chat-name outline-none placeholder:text-warm-gray"
           />
         </label>
         <ul className="max-h-[190px] overflow-y-auto">
           {shown.map((item) => (
-            <li key={item.id ?? item.name} className="border-b border-cream-2 last:border-b-0">
-              <label className="flex cursor-pointer items-center gap-2.5 px-3 py-2 hover:bg-cream-1">
-                <input type="checkbox" checked={isSelected(item)} onChange={() => toggle(item)} className="h-4 w-4 flex-none accent-[var(--color-ai)]" />
-                <span className="min-w-0 truncate text-[13.5px] text-ink">{item.name}</span>
-                {item.id === null && <span className="flex-none text-[12px] text-warm-gray">{t('inv.condominioEscrito')}</span>}
+            <li key={item.id ?? item.name}>
+              <label className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 hover:bg-cream-2">
+                <input type="checkbox" checked={isSelected(item)} onChange={() => toggle(item)} className="h-[18px] w-[18px] flex-none accent-[var(--color-navy)]" />
+                <span className="min-w-0 truncate text-[13.5px] text-chat-name">{item.name}</span>
+                {item.id === null && <span className="flex-none text-[12px] text-chat-name">{t('inv.condominioEscrito')}</span>}
               </label>
             </li>
           ))}
@@ -691,14 +708,14 @@ function CondominiumPicker({
                   onChange([...selected, { id: null, name: search.trim().replace(/\s+/g, ' ') }]);
                   setSearch('');
                 }}
-                className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-[13.5px] font-medium text-navy hover:bg-cream-1 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ai"
+                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[13.5px] font-medium text-navy hover:bg-cream-1 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ai"
               >
                 <span aria-hidden className="msr flex-none text-[16px]">add</span>
                 <span className="min-w-0 truncate">{t('inv.condominioUsar', { nombre: search.trim() })}</span>
               </button>
             </li>
           )}
-          {shown.length === 0 && !canType && <li className="px-3 py-2 text-[13px] text-warm-gray">{t('inv.condominiosVacio')}</li>}
+          {shown.length === 0 && !canType && <li className="px-3 py-2 text-[13px] text-chat-name">{t('inv.condominiosVacio')}</li>}
         </ul>
       </div>
 
@@ -867,18 +884,18 @@ function NewInvestigation({
     >
       {dragging && (
         <div
-          className="absolute inset-0 z-10 flex items-center justify-center rounded-lg border-2 border-dashed border-ai bg-ai-bg/90 text-[13px] font-semibold text-ai"
+          className="absolute inset-0 z-10 flex items-center justify-center rounded-xl border-2 border-dashed border-ai bg-ai-bg/90 text-[13px] font-semibold text-ai"
           onDragLeave={() => setDragging(false)}
         >
           {t('inv.soltar')}
         </div>
       )}
-      <div className="-mx-4 min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-3">
+      <div className="-mx-4 min-h-0 flex-1 space-y-6 overflow-y-auto px-4 pb-4 pt-1">
         <div className="space-y-2">
-          <label htmlFor={`inv-question-${conv.id}`} className="block text-[15px] font-semibold text-ink">
+          <label htmlFor={`inv-question-${conv.id}`} className="block text-[15px] font-semibold text-chat-name">
             {t('inv.pregunta')}
           </label>
-          <div className="overflow-hidden rounded-[10px] border-[1.5px] border-warm-border bg-white focus-within:border-ai-light focus-within:ring-[3px] focus-within:ring-ai-bg">
+          <div className="overflow-hidden rounded-[20px] border-[1.5px] border-transparent bg-cream-1 focus-within:border-navy">
             <textarea
               id={`inv-question-${conv.id}`}
               ref={questionRef}
@@ -893,7 +910,7 @@ function NewInvestigation({
               placeholder={t('inv.preguntaAyuda')}
               rows={3}
               maxLength={1000}
-              className="block w-full resize-none bg-transparent px-3.5 pb-1.5 pt-3 text-[14.5px] leading-snug text-ink outline-none placeholder:text-warm-gray-2"
+              className="block w-full resize-none bg-transparent px-3.5 pb-1.5 pt-3 text-[14.5px] leading-snug text-chat-name outline-none placeholder:text-warm-gray-2"
             />
             {uploads.length > 0 && (
               <ul className="flex max-h-24 flex-wrap gap-1.5 overflow-y-auto px-2.5 pb-2">
@@ -906,11 +923,11 @@ function NewInvestigation({
                 ))}
               </ul>
             )}
-            <div className="flex items-center justify-between gap-3 border-t border-cream-2 px-2 py-1.5">
+            <div className="flex items-center justify-between gap-3 py-2 pl-2 pr-3.5">
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="flex h-[30px] flex-none items-center gap-1.5 rounded-md px-2 text-[13px] font-semibold text-navy hover:bg-ai-bg focus-visible:outline-2 focus-visible:outline-ai"
+                className="flex h-9 flex-none items-center gap-1.5 rounded-full bg-white pl-2.5 pr-3.5 text-[13px] font-semibold text-chat-name hover:bg-cream-2 focus-visible:outline-2 focus-visible:outline-ai"
               >
                 <span className="msr text-[17px]">add</span>
                 {t('inv.adjuntar')}
@@ -928,7 +945,7 @@ function NewInvestigation({
               />
               <span
                 title={t('inv.archivosAyuda')}
-                className={`min-w-0 text-right text-[11.5px] ${tooManyFiles ? 'font-semibold text-warn-dark' : 'text-warm-gray'}`}
+                className={`min-w-0 text-right text-[12.5px] ${tooManyFiles ? 'font-semibold text-warn-dark' : 'text-chat-name'}`}
               >
                 {fileCount > 0
                   ? t('inv.archivosCuenta', { n: fileCount, max: INVESTIGATION_MAX_FILES })
@@ -947,10 +964,10 @@ function NewInvestigation({
                 onClick={() => applyTemplate(template.text)}
                 aria-pressed={question.trim() === template.text}
                 title={template.text}
-                className={`rounded-full border px-[11px] py-1.5 text-[13px] font-medium focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ai ${
+                className={`rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors touch:min-h-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ai ${
                   question.trim() === template.text
-                    ? 'border-ai bg-ai-bg text-ai'
-                    : 'border-warm-border text-ink hover:bg-cream-1'
+                    ? 'bg-navy text-white'
+                    : 'bg-cream-1 text-chat-name hover:bg-cream-2'
                 }`}
               >
                 {template.label}
@@ -963,8 +980,8 @@ function NewInvestigation({
 
         <div className="space-y-2">
           <div className="flex items-baseline gap-2">
-            <span className="text-[15px] font-semibold text-ink">{t('inv.mensajes')}</span>
-            <span className="text-[12.5px] text-warm-gray">{t('inv.seleccionados', { n: marked.size, max: MAX_MESSAGES })}</span>
+            <span className="text-[15px] font-semibold text-chat-name">{t('inv.mensajes')}</span>
+            <span className="text-[12.5px] text-chat-name">{t('inv.seleccionados', { n: marked.size, max: MAX_MESSAGES })}</span>
             {thread.hayMas && (
               <button
                 onClick={() => void thread.loadOlder()}
@@ -976,35 +993,35 @@ function NewInvestigation({
             )}
           </div>
 
-          <ul className="overflow-hidden rounded-[10px] border border-cream-3">
+          <ul className="flex flex-col gap-1.5">
             {rows.map((row) => {
               const m = row.msg.data;
               const key = keyOf({ conversationId: row.convId, messageId: row.msg.id });
               const checked = marked.has(key);
               return (
-                <li key={key} className="border-b border-cream-2 last:border-0">
-                  <label className={`flex cursor-pointer gap-2.5 px-3 py-2.5 ${checked ? 'bg-ai-bg/50' : 'hover:bg-cream-1'}`}>
+                <li key={key}>
+                  <label className={`flex cursor-pointer gap-3 rounded-2xl px-3 py-2.5 transition-colors ${checked ? 'bg-navy/10' : 'bg-cream-1 hover:bg-cream-2'}`}>
                     <input
                       type="checkbox"
                       checked={checked}
                       disabled={!checked && full}
                       onChange={() => toggle(key)}
-                      className="mt-0.5 h-4 w-4 flex-none self-start accent-[var(--color-ai)]"
+                      className="mt-0.5 h-[18px] w-[18px] flex-none self-start accent-[var(--color-navy)]"
                     />
                     <span className="min-w-0 flex-1">
-                      <span className="flex items-baseline gap-2 text-[12.5px] text-warm-gray">
-                        <span className="truncate font-semibold text-ink">{m.sender.nombre}</span>
+                      <span className="flex items-baseline gap-2 text-[12.5px] text-chat-name">
+                        <span className="truncate font-semibold text-chat-name">{m.sender.nombre}</span>
                         <span className="flex-none">{fmtFecha(m.createdAt, true)}</span>
                         {m.interno && <span className="flex-none font-semibold text-warn-dark">{t('inv.notaInterna')}</span>}
                         {isSystem(m) && <span className="flex-none">{t('inv.sistema')}</span>}
                       </span>
                       {m.texto && (
-                        <span className="mt-0.5 line-clamp-2 whitespace-pre-wrap break-words text-[13.5px] leading-snug text-ink">{m.texto}</span>
+                        <span className="mt-0.5 line-clamp-2 whitespace-pre-wrap break-words text-[13.5px] leading-snug text-chat-name">{m.texto}</span>
                       )}
                       {(m.adjuntos ?? []).map((a) => {
                         const readable = !!investigationFileKind(a.mimeType, a.nombre);
                         return (
-                          <span key={a.storagePath} className={`mt-0.5 flex items-center gap-1 text-[12px] ${readable ? 'text-ink-2' : 'text-warm-gray'}`}>
+                          <span key={a.storagePath} className={`mt-0.5 flex items-center gap-1 text-[12px] ${readable ? 'text-chat-name' : 'text-chat-name'}`}>
                             <span className="msr flex-none text-[14px]">{readable ? 'attach_file' : 'block'}</span>
                             <span className="min-w-0 truncate">{a.nombre ?? a.tipo}</span>
                             {!readable && <span className="flex-none">· {t('inv.archivoSinLeer')}</span>}
@@ -1020,14 +1037,14 @@ function NewInvestigation({
         </div>
       </div>
 
-      <div className="flex flex-none items-center justify-between gap-3 border-t border-cream-3 pt-2.5">
-        <p className={`min-w-0 text-[13px] ${problem ? 'text-warn-dark' : 'text-warm-gray'}`}>
+      <div className="flex flex-none items-center justify-between gap-3 pt-2.5">
+        <p className={`min-w-0 text-[13px] ${problem ? 'text-warn-dark' : 'text-chat-name'}`}>
           {problem ?? t(marked.size === 0 ? 'inv.sinMensajes' : marked.size === 1 ? 'inv.unMensaje' : 'inv.variosMensajes', { n: marked.size })}
         </p>
         <button
           onClick={() => void send()}
           disabled={!canSend}
-          className="flex h-[38px] flex-none items-center rounded-lg bg-navy px-[18px] text-[14px] font-semibold text-white hover:bg-navy-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy disabled:opacity-40"
+          className="flex h-11 flex-none items-center bg-navy px-6 text-[14px] font-semibold text-white hover:bg-navy-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy disabled:opacity-40 rounded-full"
         >
           {sending ? t('inv.enviando') : t('inv.enviar')}
         </button>
@@ -1039,8 +1056,8 @@ function NewInvestigation({
 function Section({ title, warning, children }: { title: string; warning?: boolean; children: ReactNode }) {
   return (
     <section>
-      <h4 className={`text-[11.5px] font-semibold uppercase tracking-[0.06em] ${warning ? 'text-warn-dark' : 'text-warm-gray'}`}>{title}</h4>
-      <div className="mt-1.5 max-w-[70ch] break-words text-[14px] leading-[1.55] text-ink">{children}</div>
+      <h4 className={`text-[13px] font-semibold ${warning ? 'text-warn-dark' : 'text-chat-name'}`}>{title}</h4>
+      <div className="mt-1.5 max-w-[70ch] break-words text-[14px] leading-[1.55] text-chat-name">{children}</div>
     </section>
   );
 }
@@ -1057,8 +1074,8 @@ function Collapsible({
   children: ReactNode;
 }) {
   return (
-    <details open={defaultOpen} className="group border-b border-cream-3">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 py-3 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-warm-gray hover:text-ink focus-visible:outline-2 focus-visible:outline-ai [&::-webkit-details-marker]:hidden">
+    <details open={defaultOpen} className="group mb-2 rounded-2xl bg-cream-1 px-3.5">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 py-3 text-[13px] text-chat-name hover:text-navy focus-visible:outline-2 focus-visible:outline-ai [&::-webkit-details-marker]:hidden font-semibold">
         <span>
           {title}
           {count !== undefined && <span className="ml-1 font-normal">({count})</span>}
@@ -1067,7 +1084,7 @@ function Collapsible({
         <span aria-hidden className="flex group-open:hidden"><span className="msr text-[16px]">add</span></span>
         <span aria-hidden className="hidden group-open:flex"><span className="msr text-[16px]">remove</span></span>
       </summary>
-      <div className="max-w-[70ch] break-words pb-3.5 text-[14px] leading-[1.55] text-ink">{children}</div>
+      <div className="max-w-[70ch] break-words pb-3.5 text-[14px] leading-[1.55] text-chat-name">{children}</div>
     </details>
   );
 }
@@ -1090,13 +1107,13 @@ function SentMessages({ id, count, running = false, defaultOpen = false }: { id:
         {sent.data.messages.map((message, i) => (
           <li key={i} className="text-[13px] leading-snug">
             <p className="flex flex-wrap items-baseline gap-x-2 text-[12px]">
-              <span className="font-semibold text-ink">{message.senderName}</span>
-              {message.at && <span className="text-warm-gray">{fmtFecha({ toDate: () => new Date(message.at!) }, true)}</span>}
+              <span className="font-semibold text-chat-name">{message.senderName}</span>
+              {message.at && <span className="text-chat-name">{fmtFecha({ toDate: () => new Date(message.at!) }, true)}</span>}
               {message.internalNote && <span className="font-semibold text-warn-dark">{t('inv.notaInterna')}</span>}
             </p>
-            {message.text && <p className="mt-0.5 whitespace-pre-wrap break-words text-ink-2">{message.text}</p>}
+            {message.text && <p className="mt-0.5 whitespace-pre-wrap break-words text-chat-name">{message.text}</p>}
             {message.attachments.map((attachment, j) => (
-              <p key={j} className="mt-0.5 flex items-center gap-1 text-[12px] text-warm-gray">
+              <p key={j} className="mt-0.5 flex items-center gap-1 text-[12px] text-chat-name">
                 <span aria-hidden className="msr text-[14px]">attach_file</span>
                 <span className="min-w-0 break-words">{attachment.name ?? attachment.type}</span>
               </p>
@@ -1124,15 +1141,15 @@ function FileRow({ file }: { file: InvestigationFile }) {
   }, [file.storagePath]);
   return (
     <li className="flex items-center gap-1.5 text-[12px]">
-      <span className="msr flex-none text-[15px] text-warm-gray">description</span>
+      <span className="msr flex-none text-[15px] text-chat-name">description</span>
       {url ? (
         <a href={url} target="_blank" rel="noreferrer" className="min-w-0 truncate font-semibold text-navy hover:underline">
           {file.name}
         </a>
       ) : (
-        <span className="min-w-0 truncate font-semibold text-ink-2">{file.name}</span>
+        <span className="min-w-0 truncate font-semibold text-chat-name">{file.name}</span>
       )}
-      <span className="flex-none text-[11px] text-warm-gray">{t(file.source === 'chat' ? 'inv.archivoChat' : 'inv.archivoAgente')}</span>
+      <span className="flex-none text-[12px] text-chat-name">{t(file.source === 'chat' ? 'inv.archivoChat' : 'inv.archivoAgente')}</span>
     </li>
   );
 }
@@ -1168,32 +1185,32 @@ function Working({ row, actions }: { row: Row<Investigation>; actions?: Investig
           <InvestigatorMascot pose={running ? stage : 'queued'} label={title} className="h-[88px] @lg:h-28" />
           <div className="min-w-0 flex-1">
             <div className="flex items-baseline justify-between gap-2">
-              <h3 role="status" className="text-[16px] font-bold leading-snug text-ink">{title}</h3>
+              <h3 role="status" className="text-[16px] font-bold leading-snug text-chat-name">{title}</h3>
               {since > 0 && (
-                <span aria-label={t('inv.transcurrido', { t: formatElapsed(now - since) })} className="flex-none font-mono text-[12.5px] tabular-nums text-warm-gray">
+                <span aria-label={t('inv.transcurrido', { t: formatElapsed(now - since) })} className="flex-none font-mono text-[12.5px] tabular-nums text-chat-name">
                   {formatElapsed(now - since)}
                 </span>
               )}
             </div>
-            <p className="mt-0.5 text-[13.5px] leading-snug text-ink-2">{detail}</p>
+            <p className="mt-0.5 text-[13.5px] leading-snug text-chat-name">{detail}</p>
           </div>
         </div>
         <ol aria-label={t('inv.avance')} className="mt-4 grid grid-cols-4 gap-1.5">
           {PROGRESS_STEPS.map((step, i) => (
             <li key={step} aria-current={i === currentStep ? 'step' : undefined}>
               <div className={`h-1 rounded-full ${i < currentStep ? 'bg-claude' : i === currentStep ? 'bg-claude/50' : 'bg-warm-border'}`} />
-              <div className={`mt-1.5 text-[11.5px] font-semibold ${i <= currentStep ? 'text-ink' : 'text-warm-gray'}`}>
+              <div className={`mt-1.5 text-[12.5px] font-semibold ${i <= currentStep ? 'text-chat-name' : 'text-chat-name'}`}>
                 {t(`inv.paso.${step}`)}
               </div>
             </li>
           ))}
         </ol>
-        <p className="mt-4 text-[12.5px] leading-snug text-warm-gray">{t('inv.seguirAtendiendo')}</p>
+        <p className="mt-4 text-[12.5px] leading-snug text-chat-name">{t('inv.seguirAtendiendo')}</p>
       </div>
       {actions && <NotifyClient notified={actions.notified} onNotifyClient={actions.onNotifyClient} />}
       <button
         onClick={() => void cancelInvestigation(row.id)}
-        className="mt-auto self-center rounded-lg px-3 py-1.5 text-[13px] font-semibold text-warm-gray hover:text-danger focus-visible:outline-2 focus-visible:outline-danger touch:min-h-10"
+        className="mt-auto self-center rounded-xl px-3 py-1.5 text-[13px] font-semibold text-chat-name hover:text-danger focus-visible:outline-2 focus-visible:outline-danger touch:min-h-10"
       >
         {t('inv.cancelar')}
       </button>
@@ -1221,9 +1238,9 @@ function NotifyClient({ notified, onNotifyClient }: { notified: boolean; onNotif
   }
 
   return (
-    <div className="rounded-xl border border-cream-3 p-4">
-      <p className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-warm-gray">{t('inv.avisoTitulo')}</p>
-      <p className="mt-2 text-[14px] leading-snug text-ink">{texto}</p>
+    <div className="rounded-2xl bg-cream-1 p-4">
+      <p className="text-[13px] text-chat-name font-semibold">{t('inv.avisoTitulo')}</p>
+      <p className="mt-2 text-[14px] leading-snug text-chat-name">{texto}</p>
       <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1">
         {notified ? (
           <span className="flex items-center gap-1.5 text-[13.5px] font-semibold text-ok-dark">
@@ -1234,7 +1251,7 @@ function NotifyClient({ notified, onNotifyClient }: { notified: boolean; onNotif
           <button
             onClick={() => void send()}
             disabled={sending}
-            className="flex h-[34px] items-center rounded-lg bg-navy px-3.5 text-[13.5px] font-semibold text-white hover:bg-navy-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy disabled:opacity-50"
+            className="flex h-[34px] items-center bg-navy px-3.5 text-[13.5px] font-semibold text-white hover:bg-navy-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy disabled:opacity-50 rounded-full"
           >
             {sending ? t('inv.enviando') : t('inv.avisoEnviar')}
           </button>
@@ -1277,7 +1294,7 @@ function ReportAnswer({ report, onUseReply, followUp }: { report: InvestigationR
   return (
     <div className="space-y-[18px]">
       <ReportWarnings report={report} />
-      <div className="rounded-[10px] bg-cream-1 px-4 py-3.5">
+      <div className="rounded-2xl bg-cream-1 px-4 py-3.5">
         <Section title={t('inv.respuesta')}>
           {report.suggestedReply ? (
             <>
@@ -1286,16 +1303,16 @@ function ReportAnswer({ report, onUseReply, followUp }: { report: InvestigationR
                 <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1">
                   <button
                     onClick={() => onUseReply(report.suggestedReply!)}
-                    className="h-[34px] rounded-lg bg-navy px-3.5 text-[13.5px] font-semibold text-white hover:bg-navy-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+                    className="h-[34px] bg-navy px-3.5 text-[13.5px] font-semibold text-white hover:bg-navy-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy rounded-full"
                   >
                     {t('inv.usarRespuesta')}
                   </button>
-                  <p className="text-[12px] text-warm-gray">{t('inv.respuestaAviso')}</p>
+                  <p className="text-[12px] text-chat-name">{t('inv.respuestaAviso')}</p>
                 </div>
               )}
             </>
           ) : (
-            <p className="text-[13.5px] leading-snug text-warm-gray">{t('inv.sinRespuesta')}</p>
+            <p className="text-[13.5px] leading-snug text-chat-name">{t('inv.sinRespuesta')}</p>
           )}
         </Section>
       </div>
@@ -1332,10 +1349,10 @@ function ReportEvidence({ report }: { report: InvestigationReport }) {
           <ul className="space-y-2">
             {report.codeEvidence.map((e) => (
               <li key={`${e.path}:${e.startLine}:${e.quote}`}>
-                <div className="break-all font-mono text-[11px] text-warm-gray">
+                <div className="break-all font-mono text-[12px] text-chat-name">
                   {e.path}:{e.startLine}-{e.endLine}
                 </div>
-                <pre className="mt-0.5 overflow-x-auto rounded bg-cream-1 p-2 font-mono text-[11px]">{e.quote}</pre>
+                <pre className="mt-0.5 overflow-x-auto rounded-xl bg-white p-2 font-mono text-[12px]">{e.quote}</pre>
               </li>
             ))}
           </ul>
@@ -1345,8 +1362,8 @@ function ReportEvidence({ report }: { report: InvestigationReport }) {
         <Collapsible title={t('inv.evidenciaDatos')} count={report.dataEvidence.length}>
           <ul className="space-y-1">
             {report.dataEvidence.map((e) => (
-              <li key={e.queryId} className="font-mono text-[11px]">
-                <span className="text-warm-gray">{e.queryId}:</span> {e.values.join(', ')}
+              <li key={e.queryId} className="font-mono text-[12px]">
+                <span className="text-chat-name">{e.queryId}:</span> {e.values.join(', ')}
               </li>
             ))}
           </ul>
@@ -1362,19 +1379,19 @@ function BacklogDefinition({ draft }: { draft: InvestigationBacklogDraft }) {
   const line = (title: string, value: string) =>
     value && (
       <div>
-        <dt className="text-[12px] font-semibold text-warm-gray">{title}</dt>
+        <dt className="text-[12px] font-semibold text-chat-name">{title}</dt>
         <dd className="mt-0.5 whitespace-pre-wrap break-words">{value}</dd>
       </div>
     );
   const items = (title: string, values: string[], marker: string) =>
     values.length > 0 && (
       <div>
-        <dt className="text-[12px] font-semibold text-warm-gray">{title}</dt>
+        <dt className="text-[12px] font-semibold text-chat-name">{title}</dt>
         <dd className="mt-0.5">
           <ul className="space-y-0.5">
             {values.map((value, i) => (
               <li key={i} className="grid grid-cols-[18px_minmax(0,1fr)] gap-x-1">
-                <span aria-hidden className="text-warm-gray">{marker === '#' ? `${i + 1}.` : marker}</span>
+                <span aria-hidden className="text-chat-name">{marker === '#' ? `${i + 1}.` : marker}</span>
                 <span className="break-words">{value}</span>
               </li>
             ))}
@@ -1388,7 +1405,7 @@ function BacklogDefinition({ draft }: { draft: InvestigationBacklogDraft }) {
         <span aria-hidden className="flex transition-transform duration-150 group-open:rotate-90"><span className="msr text-[16px]">chevron_right</span></span>
         {t('inv.backlogDefinicion')}
       </summary>
-      <dl className="mt-2 space-y-2.5 text-[13px] leading-snug text-ink">
+      <dl className="mt-2 space-y-2.5 text-[13px] leading-snug text-chat-name">
         {line(t('inv.backlogNombre'), draft.name)}
         {line(t('inv.backlogDetalle'), [draft.priority, ...draft.modules, ...draft.roles].join(' · '))}
         {line(t(improvement ? 'inv.backlogQueSeNecesita' : 'inv.backlogQuePasa'), draft.problem)}
@@ -1433,14 +1450,14 @@ function BacklogOffer({ row }: { row: Row<Investigation> }) {
     const ticket = item.ticket;
     const creatingTicket = busy || ticket?.status === 'creating';
     return (
-      <div className="rounded-[10px] bg-ok-bg px-3.5 py-2.5 text-[13.5px] text-ok-dark">
+      <div className="rounded-2xl bg-ok-bg px-3.5 py-2.5 text-[13.5px] text-ok-dark">
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold">
           <span aria-hidden className="msr text-[18px]">check_circle</span>
           {t('inv.backlogListo')}
           <a href={item.url} target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-2">
             {t('inv.backlogVer')}
           </a>
-          <span className="font-normal text-ink-2">· {item.by.nombre}</span>
+          <span className="font-normal text-chat-name">· {item.by.nombre}</span>
         </p>
         {ticket?.status === 'created' && ticket.ticketId && ticket.numero !== null ? (
           <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold">
@@ -1458,7 +1475,7 @@ function BacklogOffer({ row }: { row: Row<Investigation> }) {
             <button
               onClick={() => void add(false, true)}
               disabled={creatingTicket}
-              className="mt-2 h-[34px] rounded-lg border border-warm-border bg-white px-3.5 text-[13.5px] font-semibold text-ink hover:bg-cream-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy disabled:opacity-50 touch:h-10"
+              className="mt-2 h-[34px] px-3.5 text-[13.5px] font-semibold text-chat-name focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy disabled:opacity-50 touch:h-10 rounded-full bg-cream-1 hover:bg-cream-2"
             >
               {creatingTicket ? t('inv.backlogTicketCreando') : t('inv.backlogCrearTicket')}
             </button>
@@ -1475,16 +1492,16 @@ function BacklogOffer({ row }: { row: Row<Investigation> }) {
   const creating = busy || item?.status === 'creating';
   const connected = board?.data.test.status === 'ok';
   return (
-    <div className="rounded-[10px] border border-warm-border px-3.5 py-3">
+    <div className="rounded-2xl bg-cream-1 px-4 py-3.5">
       {draft.duplicateOf ? (
-        <p className="text-[14px] leading-snug text-ink">
+        <p className="text-[14px] leading-snug text-chat-name">
           {t(improvement ? 'inv.backlogDuplicadoMejora' : 'inv.backlogDuplicado')}{' '}
           <a href={draft.duplicateOf.url} target="_blank" rel="noreferrer" className="font-semibold text-navy underline underline-offset-2">
             {draft.duplicateOf.title || t('inv.backlogVer')}
           </a>
         </p>
       ) : (
-        <p className="text-[14px] font-semibold leading-snug text-ink">{t(improvement ? 'inv.backlogPreguntaMejora' : 'inv.backlogPregunta')}</p>
+        <p className="text-[14px] font-semibold leading-snug text-chat-name">{t(improvement ? 'inv.backlogPreguntaMejora' : 'inv.backlogPregunta')}</p>
       )}
       {connected ? (
         <>
@@ -1494,30 +1511,30 @@ function BacklogOffer({ row }: { row: Row<Investigation> }) {
               checked={withTicket}
               disabled={creating}
               onChange={(e) => setWithTicket(e.target.checked)}
-              className="mt-0.5 h-4 w-4 flex-none self-start accent-[var(--color-ai)]"
+              className="mt-0.5 h-[18px] w-[18px] flex-none self-start accent-[var(--color-navy)]"
             />
-            <span className="min-w-0 text-[13.5px] leading-snug text-ink">
+            <span className="min-w-0 text-[13.5px] leading-snug text-chat-name">
               {t('inv.backlogConTicket')}
-              <span className="block text-[12px] text-warm-gray">{t('inv.backlogConTicketAyuda')}</span>
+              <span className="block text-[12px] text-chat-name">{t('inv.backlogConTicketAyuda')}</span>
             </span>
           </label>
           <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1">
             <button
               onClick={() => void add(!!draft.duplicateOf, withTicket)}
               disabled={creating}
-              className={`h-[34px] rounded-lg px-3.5 text-[13.5px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy disabled:opacity-50 touch:h-10 ${
-                draft.duplicateOf ? 'border border-warm-border text-ink hover:bg-cream-1' : 'bg-navy text-white hover:bg-navy-light'
+              className={`h-[34px] rounded-xl px-3.5 text-[13.5px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy disabled:opacity-50 touch:h-10 ${
+                draft.duplicateOf ? 'bg-white text-chat-name hover:bg-cream-2' : 'bg-navy text-white hover:bg-navy-light'
               }`}
             >
               {creating
                 ? t('inv.backlogAgregando')
                 : t(draft.duplicateOf ? 'inv.backlogCrearIgual' : withTicket ? 'inv.backlogAgregarConTicket' : 'inv.backlogAgregar')}
             </button>
-            {!draft.duplicateChecked && <p className="text-[12px] text-warm-gray">{t('inv.backlogSinRevisar')}</p>}
+            {!draft.duplicateChecked && <p className="text-[12px] text-chat-name">{t('inv.backlogSinRevisar')}</p>}
           </div>
         </>
       ) : (
-        <p className="mt-1.5 text-[12.5px] text-warm-gray">{t('inv.backlogSinConectar')}</p>
+        <p className="mt-1.5 text-[12.5px] text-chat-name">{t('inv.backlogSinConectar')}</p>
       )}
       {failed && <p className="mt-2 break-words text-[12.5px] text-warn-dark">{failed}</p>}
       <BacklogDefinition draft={draft} />
@@ -1549,12 +1566,12 @@ function ImprovementOffer({ id }: { id: string }) {
   }
 
   return (
-    <div className="rounded-[10px] border border-warm-border px-3.5 py-3">
-      <p className="text-[13.5px] leading-snug text-ink-2">{t('inv.mejoraOferta')}</p>
+    <div className="rounded-2xl bg-cream-1 px-4 py-3.5">
+      <p className="text-[13.5px] leading-snug text-chat-name">{t('inv.mejoraOferta')}</p>
       <button
         onClick={() => void ask()}
         disabled={asking}
-        className="mt-2.5 h-[34px] rounded-lg border border-warm-border px-3.5 text-[13.5px] font-semibold text-ink hover:bg-cream-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy disabled:opacity-50 touch:h-10"
+        className="mt-2.5 h-[34px] px-3.5 text-[13.5px] font-semibold text-chat-name focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy disabled:opacity-50 touch:h-10 rounded-full bg-white hover:bg-cream-2"
       >
         {asking ? t('inv.mejoraPidiendo') : t('inv.mejoraBoton')}
       </button>
@@ -1569,15 +1586,15 @@ const filesOfTurn = (files: InvestigationFile[] | undefined, turn: number) => (f
 
 function AskedBubble({ question, by, at, files = [] }: { question: string; by: string; at?: unknown; files?: InvestigationFile[] }) {
   return (
-    <div className="ml-auto w-fit max-w-[90%] rounded-[10px] bg-claude-bg px-3 py-2">
-      <p className="whitespace-pre-wrap break-words text-[14px] leading-snug text-ink">{question}</p>
+    <div className="ml-auto w-fit max-w-[90%] rounded-2xl bg-claude-bg px-3 py-2">
+      <p className="whitespace-pre-wrap break-words text-[14px] leading-snug text-chat-name">{question}</p>
       {files.map((file) => (
-        <p key={file.id} className="mt-1 flex items-center gap-1 text-[12px] text-ink-2">
+        <p key={file.id} className="mt-1 flex items-center gap-1 text-[12px] text-chat-name">
           <span aria-hidden className="msr flex-none text-[14px]">attach_file</span>
           <span className="min-w-0 break-words">{file.name}</span>
         </p>
       ))}
-      <p className="mt-1 text-[11.5px] text-warm-gray">
+      <p className="mt-1 text-[12.5px] text-chat-name">
         {by}
         {!!at && <> · {fmtFecha(at, true)}</>}
       </p>
@@ -1604,15 +1621,15 @@ function PastTurn({ turn, defaultOpen, files }: { turn: InvestigationTurn; defau
   const tone = report ? CONCLUSION_TONE[report.conclusion] : STATUS_TONE[status];
   const took = answerTime(turn.durationMs, turn.askedAt, turn.finishedAt);
   return (
-    <details open={defaultOpen} className="group border-b border-cream-3">
-      <summary className="flex cursor-pointer list-none items-center gap-2 py-3 hover:text-ink focus-visible:outline-2 focus-visible:outline-ai [&::-webkit-details-marker]:hidden">
-        <span aria-hidden className="flex flex-none text-warm-gray transition-transform duration-150 group-open:rotate-90">
+    <details open={defaultOpen} className="group mb-2 rounded-2xl bg-cream-1 px-3.5">
+      <summary className="flex cursor-pointer list-none items-center gap-2 py-3 hover:text-navy focus-visible:outline-2 focus-visible:outline-ai [&::-webkit-details-marker]:hidden">
+        <span aria-hidden className="flex flex-none text-chat-name transition-transform duration-150 group-open:rotate-90">
           <span className="msr text-[17px]">chevron_right</span>
         </span>
-        <span className="min-w-0 flex-1 truncate text-[13.5px] font-semibold text-ink">
+        <span className="min-w-0 flex-1 truncate text-[13.5px] font-semibold text-chat-name">
           {turn.n === 1 ? t('inv.primeraRespuesta') : turn.question}
         </span>
-        {took && <span className="flex-none text-[12px] text-warm-gray">{took}</span>}
+        {took && <span className="flex-none text-[12px] text-chat-name">{took}</span>}
         <span className={`flex-none text-[12px] font-semibold ${tone}`}>{outcomeLabel(t, turn)}</span>
       </summary>
       <div className="space-y-3 pb-4">
@@ -1620,10 +1637,10 @@ function PastTurn({ turn, defaultOpen, files }: { turn: InvestigationTurn; defau
         {report ? (
           <>
             <ReportAnswer report={report} />
-            <div className="border-t border-cream-3"><ReportEvidence report={report} /></div>
+            <div><ReportEvidence report={report} /></div>
           </>
         ) : (
-          <p className="text-[13.5px] text-warm-gray">{turn.error ?? t('inv.turnoSinRespuesta')}</p>
+          <p className="text-[13.5px] text-chat-name">{turn.error ?? t('inv.turnoSinRespuesta')}</p>
         )}
       </div>
     </details>
@@ -1673,7 +1690,7 @@ function FollowUpComposer({ id, caseFiles }: { id: string; /** How many files th
           e.preventDefault();
           addFiles(e.dataTransfer.files);
         }}
-        className="rounded-[10px] border-[1.5px] border-warm-border bg-white focus-within:border-ai-light focus-within:ring-[3px] focus-within:ring-ai-bg"
+        className="rounded-[20px] border-[1.5px] border-transparent bg-cream-1 focus-within:border-navy"
       >
         {uploads.length > 0 && (
           <ul className="flex max-h-24 flex-wrap gap-1.5 overflow-y-auto px-2.5 pt-2">
@@ -1688,7 +1705,7 @@ function FollowUpComposer({ id, caseFiles }: { id: string; /** How many files th
             onClick={() => fileInputRef.current?.click()}
             aria-label={t('inv.adjuntar')}
             title={`${t('inv.adjuntar')} · ${t('inv.archivosPista')}`}
-            className="flex h-[30px] w-[30px] flex-none items-center justify-center rounded-md text-warm-gray touch:h-10 touch:w-10 hover:bg-ai-bg hover:text-navy focus-visible:outline-2 focus-visible:outline-ai"
+            className="flex h-[30px] w-[30px] flex-none items-center justify-center rounded-full text-chat-name touch:h-10 touch:w-10 hover:bg-ai-bg hover:text-navy focus-visible:outline-2 focus-visible:outline-ai"
           >
             <span aria-hidden className="msr text-[19px]">attach_file</span>
           </button>
@@ -1723,14 +1740,14 @@ function FollowUpComposer({ id, caseFiles }: { id: string; /** How many files th
             placeholder={t('inv.seguirPreguntando')}
             rows={1}
             maxLength={1000}
-            className="max-h-32 min-h-[30px] min-w-0 flex-1 resize-none bg-transparent py-1 text-[14px] leading-snug text-ink outline-none [field-sizing:content] placeholder:text-warm-gray-2"
+            className="max-h-32 min-h-[30px] min-w-0 flex-1 resize-none bg-transparent py-1 text-[14px] leading-snug text-chat-name outline-none [field-sizing:content] placeholder:text-warm-gray-2"
           />
           <button
             onClick={() => void send()}
             disabled={!canSend}
             aria-label={t('inv.enviar')}
             title={t('inv.enviar')}
-            className="flex h-[30px] w-[30px] flex-none items-center justify-center rounded-md bg-navy text-white touch:h-10 touch:w-10 hover:bg-navy-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy disabled:opacity-40"
+            className="flex h-[30px] w-[30px] flex-none items-center justify-center bg-navy text-white touch:h-10 touch:w-10 hover:bg-navy-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy disabled:opacity-40 rounded-full"
           >
             <span aria-hidden className="msr text-[18px]">arrow_upward</span>
           </button>
@@ -1774,22 +1791,22 @@ export function InvestigationDetail({
           <header className="flex-none">
             <div className="mb-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1">
               {report ? (
-                <span className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[12.5px] font-bold ${CONCLUSION_STYLE[report.conclusion]}`}>
+                <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12.5px] font-bold ${CONCLUSION_STYLE[report.conclusion]}`}>
                   <span aria-hidden className="h-[7px] w-[7px] rounded-full bg-current" />
                   {t(`inv.conclusion.${report.conclusion}`)} · {t(`inv.conclusionDetalle.${report.conclusion}`)}
                 </span>
               ) : (
                 !isActive(status) && <InvestigationStatusChip row={row} />
               )}
-              <span className="text-[12px] text-warm-gray">
+              <span className="text-[12px] text-chat-name">
                 {fmtFecha(createdAt, true)} · {requestedBy.nombre}
               </span>
               <InvestigationMarks data={row.data} />
             </div>
-            <h3 className="max-w-[70ch] whitespace-pre-wrap text-[17px] font-semibold leading-[1.35] text-ink">{question}</h3>
+            <h3 className="max-w-[70ch] whitespace-pre-wrap text-[17px] font-semibold leading-[1.35] text-chat-name">{question}</h3>
             {sourceLabel(row.data) && (
-              <p className="mt-1.5 flex items-center gap-1 text-[12.5px] text-ink-2">
-                <span aria-hidden className="msr text-[15px] text-warm-gray">person</span>
+              <p className="mt-1.5 flex items-center gap-1 text-[12.5px] text-chat-name">
+                <span aria-hidden className="msr text-[15px] text-chat-name">person</span>
                 <span className="min-w-0 truncate">{sourceLabel(row.data)}</span>
               </p>
             )}
@@ -1798,13 +1815,13 @@ export function InvestigationDetail({
 
           {/* While it runs they're what there is to read. Then they go with the rest of the details, under the answer. */}
           {isActive(status) && (
-            <div className="mt-4 border-t border-cream-3">
+            <div className="mt-4">
               <SentMessages id={row.id} count={messageCount} running defaultOpen={turn === 1} />
             </div>
           )}
 
           {pastTurns.length > 0 && (
-            <div className={isActive(status) ? '' : 'mt-4 border-t border-cream-3'}>
+            <div className={isActive(status) ? '' : 'mt-4'}>
               {/* Folded while a new round runs. Only a round that failed leaves the last answer as the one to read. */}
               {pastTurns.map((past, i) => (
                 <PastTurn key={past.id} turn={past.data} defaultOpen={i === pastTurns.length - 1 && unfinished} files={files} />
@@ -1821,7 +1838,7 @@ export function InvestigationDetail({
           {isActive(status) && <Working row={row} actions={actions} />}
 
           {unfinished && (
-            <div className="mt-4 rounded-[10px] bg-warn-bg p-3.5 text-[13.5px] leading-snug text-warn-dark">
+            <div className="mt-4 rounded-2xl bg-warn-bg p-3.5 text-[13.5px] leading-snug text-warn-dark">
               <p className="font-semibold">
                 {status === 'rate_limited'
                   ? t('inv.limite')
@@ -1836,7 +1853,7 @@ export function InvestigationDetail({
               {actions && turn === 1 && (
                 <button
                   onClick={actions.onRetry}
-                  className="mt-2.5 h-[34px] rounded-lg bg-navy px-3.5 text-[13.5px] font-semibold text-white hover:bg-navy-light"
+                  className="mt-2.5 h-[34px] bg-navy px-3.5 text-[13.5px] font-semibold text-white hover:bg-navy-light rounded-full"
                 >
                   {t('inv.reintentar')}
                 </button>
@@ -1853,7 +1870,7 @@ export function InvestigationDetail({
 
           {report && (
             <div className="mt-4">
-              {tookNow && <p className="mb-2 text-[12px] text-warm-gray">{t('inv.duro', { tiempo: tookNow })}</p>}
+              {tookNow && <p className="mb-2 text-[12px] text-chat-name">{t('inv.duro', { tiempo: tookNow })}</p>}
               <ReportAnswer report={report} onUseReply={actions?.onUseReply} followUp={!isActive(status) && <FollowUpComposer id={row.id} caseFiles={files?.length ?? 0} />} />
             </div>
           )}
@@ -1877,7 +1894,7 @@ export function InvestigationDetail({
           )}
 
           {!isActive(status) && (
-            <div className="mt-[18px] border-t border-cream-3">
+            <div className="mt-[18px]">
               {report && <ReportEvidence report={report} />}
 
               <SentMessages id={row.id} count={messageCount} />
@@ -1896,11 +1913,11 @@ export function InvestigationDetail({
                     {queries.map((q) => (
                       <li key={q.id}>
                         <div className="text-[12.5px]">
-                          {turn > 1 && <span className="font-semibold text-warm-gray">{t('inv.preguntaNumero', { n: q.data.turn ?? 1 })} · </span>}
+                          {turn > 1 && <span className="font-semibold text-chat-name">{t('inv.preguntaNumero', { n: q.data.turn ?? 1 })} · </span>}
                           {q.data.purpose}
                         </div>
-                        <pre className="mt-0.5 overflow-x-auto rounded bg-cream-1 p-2 font-mono text-[11px]">{q.data.sql}</pre>
-                        <div className="mt-0.5 text-[11px] text-warm-gray">
+                        <pre className="mt-0.5 overflow-x-auto rounded-xl bg-white p-2 font-mono text-[12px]">{q.data.sql}</pre>
+                        <div className="mt-0.5 text-[12px] text-chat-name">
                           {q.data.error ?? t(q.data.truncated ? 'inv.filasMas' : 'inv.filas', { n: q.data.rowCount })} · {q.data.ms} ms
                         </div>
                       </li>
@@ -1909,7 +1926,7 @@ export function InvestigationDetail({
                 </Collapsible>
               )}
 
-              <p className="py-3 text-[12px] text-warm-gray">
+              <p className="py-3 text-[12px] text-chat-name">
                 {status === 'done' && !usedDatabase && queries.length === 0 && <>{t('inv.sinBase')} </>}
                 {t(messageCount === 1 ? 'inv.baseUno' : 'inv.base', { n: messageCount, sha: sha ? sha.slice(0, 8) : '-' })}
               </p>

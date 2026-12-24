@@ -5,7 +5,7 @@ import type { Client, Group, Ticket } from '@aditum-chat/shared';
 import { categoryLabel, ticketStatusLabels } from '@aditum-chat/shared';
 import { useAuth } from '@/lib/auth';
 import { useT } from '@/lib/i18n';
-import { ConvHistorialRow, PanelLista, TicketCard } from './PanelLista';
+import { capitalizar, ConvHistorialRow, PanelLista, PanelProfile, PanelSection, TicketCard } from './PanelLista';
 import {
   fmtFecha,
   fmtRelativo,
@@ -89,73 +89,60 @@ export function ContextPanel({
 
   return (
     <aside
-      className={`${abierto ? 'flex' : 'hidden'} ${colapsado ? 'lg:hidden' : 'lg:flex'} fixed inset-y-0 right-0 z-40 w-full max-w-sm shadow-2xl lg:static lg:z-auto lg:w-[280px] lg:max-w-none lg:shadow-none flex-col flex-none bg-white overflow-y-auto`}
+      className={`${abierto ? 'flex' : 'hidden'} ${colapsado ? 'lg:hidden' : 'lg:flex'} fixed inset-y-0 right-0 z-40 w-full max-w-sm shadow-2xl lg:static lg:z-auto lg:w-[400px] lg:max-w-none chat-card-side flex-col flex-none lg:shrink bg-white overflow-y-auto pb-6`}
       style={width ? { width } : undefined}
     >
       {/* Franja plum tras el status bar del teléfono (texto iOS en blanco). */}
       <div className="lg:hidden flex-none bg-navy-deep h-[env(safe-area-inset-top)]" />
       {/* Identidad del residente */}
-      <div className="p-4 flex items-start gap-3 border-b border-cream-3">
-        <div className="h-10 w-10 rounded-full flex-none flex items-center justify-center text-[13px] font-bold bg-navy text-white">
-          {iniciales(c.nombre)}
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="text-[14px] font-bold leading-tight truncate">{c.nombre}</div>
-          {c.email && <div className="text-[11.5px] text-warm-gray truncate mt-0.5">{c.email}</div>}
-          <div className="flex gap-1.5 mt-2 flex-wrap">
-            {c.rol && (
-              <span className="text-[9px] font-bold tracking-wide bg-cream-2 text-ink-2 px-1.5 py-0.5 rounded">
-                {c.rol.toUpperCase()}
-              </span>
-            )}
-            <span className="text-[9px] font-bold tracking-wide bg-tag-blue-bg text-navy px-1.5 py-0.5 rounded">
-              {c.siteId.replace(/-/g, ' ').toUpperCase()}
-            </span>
-          </div>
-        </div>
-        {onClose && (
-          <button
-            onClick={onClose}
-            title="Cerrar"
-            className="lg:hidden text-warm-gray-2 hover:text-ink flex-none"
-          >
-            <span className="msr text-[18px]">close</span>
-          </button>
-        )}
-      </div>
+      <PanelProfile
+        avatar={iniciales(c.nombre)}
+        nombre={c.nombre}
+        detalle={c.email}
+        chips={[...(c.rol ? [capitalizar(c.rol)] : []), capitalizar(c.siteId)]}
+        onClose={onClose}
+      />
 
       {/* CLIENTE = el grupo (la organización que tiene todo). Muestra solo la
           cantidad de condominios que administra; la lista se despliega. */}
       {(c.groupId || group) && (
-        <Section title={t('ctx.cliente')}>
-          <div className="flex items-center gap-2">
-            <span className="msr text-[17px] text-warm-gray-2 flex-none">groups</span>
-            <span className="text-[12.5px] font-semibold truncate">
-              {group?.data.name ?? c.groupName ?? c.groupId}
-            </span>
+        <PanelSection title={t('ctx.cliente')}>
+          <div className="rounded-2xl bg-cream-1 p-3">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-navy/10 text-navy">
+                <span className="msr text-[19px]">groups</span>
+              </span>
+              <span className="min-w-0 text-[13.5px] font-medium leading-[18px] text-chat-name">
+                {group?.data.name ?? c.groupName ?? c.groupId}
+              </span>
+            </div>
+            <GroupClientsList
+              clients={group?.data.clients ?? []}
+              label={t('ctx.groupClientsCount', { n: group?.data.clients?.length ?? 0 })}
+            />
           </div>
-          <GroupClientsList
-            clients={group?.data.clients ?? []}
-            label={t('ctx.groupClientsCount', { n: group?.data.clients?.length ?? 0 })}
-          />
-        </Section>
+        </PanelSection>
       )}
 
       {/* Condominio del contacto (solo cuando no pertenece a un grupo). */}
       {client && !c.groupId && (
-        <Section title={t('ctx.cliente')}>
-          <div className="flex items-center gap-2">
-            <span className="msr text-[17px] text-warm-gray-2 flex-none">apartment</span>
-            <span className="text-[12.5px] font-semibold truncate">{client.data.nombre}</span>
+        <PanelSection title={t('ctx.cliente')}>
+          <div className="rounded-2xl bg-cream-1 p-3">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-navy/10 text-navy">
+                <span className="msr text-[19px]">apartment</span>
+              </span>
+              <span className="min-w-0 text-[13.5px] font-medium leading-[18px] text-chat-name">
+                {client.data.nombre}
+              </span>
+            </div>
+            {clienteMeta && <div className="mt-2 text-[12.5px] leading-relaxed text-chat-name">{clienteMeta}</div>}
           </div>
-          {clienteMeta && (
-            <div className="text-[11px] text-warm-gray mt-1.5 leading-relaxed">{clienteMeta}</div>
-          )}
-        </Section>
+        </PanelSection>
       )}
 
       {/* Etiquetas del residente (catálogo por sitio) */}
-      <Section title={t('ctx.etiquetas')} count={tagsAsignados.length || undefined}>
+      <PanelSection title={t('ctx.etiquetas')} count={tagsAsignados.length || undefined}>
         <EtiquetasBlock
           siteTags={siteTags}
           asignados={asignadas}
@@ -163,28 +150,27 @@ export function ContextPanel({
           addLabel={t('ctx.agregarEtiqueta')}
           emptyLabel={t('ctx.sinEtiquetasSitio')}
         />
-      </Section>
+      </PanelSection>
 
       <InvestigationsButton onOpen={onOpenInvestigations} />
 
       {/* Tickets previos — clic abre el detalle del ticket */}
       {tickets.length > 0 && (
-        <Section title={t('ctx.ticketsPrevios')} count={tickets.length}>
+        <PanelSection title={t('ctx.ticketsPrevios')} count={tickets.length}>
           <PanelLista
             items={tickets}
             idioma={idioma}
-            gap="gap-1.5"
             keyDe={(tk) => tk.id}
             filtroDe={(tk) => tk.data.estado}
             etiquetaFiltro={(k) => ticketStatusLabels[idioma][k as Ticket['estado']]}
             render={(tk) => <TicketCard tk={tk} idioma={idioma} onClick={() => setTicketSel(tk)} />}
           />
-        </Section>
+        </PanelSection>
       )}
 
       {/* Conversaciones anteriores — clic abre la conversación completa */}
       {anteriores.length > 0 && (
-        <Section title={t('inbox.convAnteriores')} count={anteriores.length}>
+        <PanelSection title={t('inbox.convAnteriores')} count={anteriores.length}>
           <PanelLista
             items={anteriores}
             idioma={idioma}
@@ -212,18 +198,18 @@ export function ContextPanel({
               />
             )}
           />
-        </Section>
+        </PanelSection>
       )}
 
       {/* Atributos rápidos */}
-      <Section title={t('ctx.atributos')} last>
-        <dl className="text-[11.5px] flex flex-col gap-2">
+      <PanelSection title={t('ctx.atributos')}>
+        <dl className="flex flex-col rounded-2xl bg-cream-1 px-3 text-[13px] text-chat-name">
           <Atributo label={t('ctx.ultimaSesion')} value={fmtRelativo(c.lastActivity)} />
           {c.csatPromedio && (
             <Atributo label={t('ctx.csatPromedio')} value={`${c.csatPromedio} ★`} />
           )}
         </dl>
-      </Section>
+      </PanelSection>
 
       {ticketSel && <TicketDetailModal ticket={ticketSel} onClose={() => setTicketSel(null)} />}
       {convConvertir && (
@@ -237,38 +223,11 @@ export function ContextPanel({
   );
 }
 
-/** Encabezado de sección consistente: micro-label + contador opcional. */
-function Section({
-  title,
-  count,
-  last,
-  children,
-}: {
-  title: string;
-  count?: number;
-  last?: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className={`px-4 py-3.5 ${last ? '' : 'border-b border-cream-3'}`}>
-      <div className="flex items-center gap-1.5 mb-2.5">
-        <span className="text-[9.5px] font-bold tracking-wider text-warm-gray-2">{title}</span>
-        {count != null && (
-          <span className="text-[9px] font-bold text-warm-gray-2 bg-cream-2 rounded-full min-w-[16px] h-4 px-1 inline-flex items-center justify-center">
-            {count}
-          </span>
-        )}
-      </div>
-      {children}
-    </div>
-  );
-}
-
 function Atributo({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex justify-between gap-3">
-      <dt className="text-warm-gray flex-none">{label}</dt>
-      <dd className="font-medium text-right text-ink-2 min-w-0 truncate">{value}</dd>
+    <div className="flex justify-between gap-3 border-b border-black/[0.06] py-2.5 last:border-0">
+      <dt className="flex-none">{label}</dt>
+      <dd className="min-w-0 truncate text-right font-medium">{value}</dd>
     </div>
   );
 }

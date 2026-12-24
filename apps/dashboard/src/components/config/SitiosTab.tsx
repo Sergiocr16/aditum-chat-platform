@@ -36,7 +36,7 @@ const M = {
       'El widget lo intercambia por una sesión llamando a widgetSession. El payload nunca se descifra en el navegador.',
     ],
     payloadEjemplo: 'Ejemplo de payload (antes de cifrar)',
-    payloadCamposTitulo: 'CAMPOS',
+    payloadCamposTitulo: 'Campos',
     snippetComment: 'recomendado: tu endpoint que devuelve { payload } fresco',
     snippetViewport:
       'En el <head>: <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"> — necesario para el modo pantalla completa del widget en teléfonos',
@@ -116,7 +116,7 @@ const M = {
       'The widget exchanges it for a session by calling widgetSession. The payload is never decrypted in the browser.',
     ],
     payloadEjemplo: 'Sample payload (before encryption)',
-    payloadCamposTitulo: 'FIELDS',
+    payloadCamposTitulo: 'Fields',
     snippetComment: 'recommended: your endpoint returning a fresh { payload }',
     snippetViewport:
       'In the <head>: <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"> — required for the widget’s fullscreen mode on phones',
@@ -318,27 +318,27 @@ export function SitiosTab() {
             <button
               key={s.id}
               onClick={() => setSelId(s.id)}
-              className={`text-left bg-white border shadow-card rounded-lg p-4 transition-colors ${
-                sel ? 'border-navy ring-1 ring-navy' : 'border-warm-border hover:border-navy'
+              className={`text-left bg-white p-4 transition-colors rounded-[20px] shadow-[var(--card-shadow)] ${
+                sel ? 'border-navy ring-1 ring-navy' : 'border-transparent bg-cream-1 hover:bg-cream-2'
               }`}
             >
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-lg bg-tag-blue-bg text-navy flex items-center justify-center">
+                <div className="h-10 w-10 rounded-xl bg-tag-blue-bg text-navy flex items-center justify-center">
                   <span className="msr text-[22px]">{s.data.icono}</span>
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="text-[13.5px] font-bold text-ink truncate">{s.data.nombre}</div>
-                  <div className="text-[11.5px] text-warm-gray truncate">{s.data.dominio}</div>
+                  <div className="text-[13.5px] font-bold text-chat-name truncate">{s.data.nombre}</div>
+                  <div className="text-[12.5px] text-chat-name truncate">{s.data.dominio}</div>
                 </div>
                 <span
-                  className={`text-[10px] font-bold tracking-wider px-2 py-0.5 rounded-full ${
-                    s.data.activo ? 'bg-ok-bg text-ok-dark' : 'bg-cream-2 text-warm-gray'
+                  className={`px-2 py-0.5 rounded-full text-[12.5px] font-medium ${
+                    s.data.activo ? 'bg-ok-bg text-ok-dark' : 'bg-cream-2 text-chat-name'
                   }`}
                 >
-                  {(s.data.activo ? m.activo : m.inactivo).toUpperCase()}
+                  {(s.data.activo ? m.activo : m.inactivo)}
                 </span>
               </div>
-              <div className="text-[11px] text-warm-gray-2 mt-3">
+              <div className="text-[12px] text-chat-name mt-3">
                 {m.stats(st?.conversaciones ?? 0, st?.tickets ?? 0, st?.usuarios ?? 0)}
               </div>
             </button>
@@ -346,7 +346,7 @@ export function SitiosTab() {
         })}
 
         {/* + Conectar otro servicio */}
-        <div className="border-2 border-dashed border-warm-border rounded-lg p-4 flex flex-col justify-center">
+        <div className="rounded-[20px] bg-white shadow-[var(--card-shadow)] p-4 flex flex-col justify-center">
           {formAbierto ? (
             <div className="flex flex-col gap-3">
               <Campo label={m.nuevoNombre}>
@@ -369,14 +369,14 @@ export function SitiosTab() {
               <div className="flex gap-2 justify-end">
                 <button
                   onClick={() => setFormAbierto(false)}
-                  className="text-[12px] font-semibold text-warm-gray px-3 py-1.5 rounded-lg hover:bg-cream-1"
+                  className="text-[12px] font-semibold text-chat-name px-3 py-1.5 hover:bg-cream-1 rounded-full"
                 >
                   {m.cancelar}
                 </button>
                 <button
                   onClick={conectarServicio}
                   disabled={creando || !slugify(nombre) || !dominio.trim()}
-                  className="bg-navy text-white text-[12px] font-semibold px-3 py-1.5 rounded-lg hover:bg-navy-light disabled:opacity-50"
+                  className="bg-navy text-white text-[12px] font-semibold px-3 py-1.5 hover:bg-navy-light disabled:opacity-50 rounded-full"
                 >
                   {creando ? m.conectando : m.conectar}
                 </button>
@@ -385,7 +385,7 @@ export function SitiosTab() {
           ) : (
             <button onClick={() => setFormAbierto(true)} className="text-center py-4">
               <div className="text-[13px] font-bold text-navy">{m.conectarOtro}</div>
-              <div className="text-[11px] text-warm-gray mt-1">{m.conectarOtroSub}</div>
+              <div className="text-[12px] text-chat-name mt-1">{m.conectarOtroSub}</div>
             </button>
           )}
         </div>
@@ -394,12 +394,12 @@ export function SitiosTab() {
       {/* Código de instalación */}
       <Card icon="code" title={m.codigo} subtitle={m.codigoSub}>
         <div className="relative">
-          <pre className="bg-navy-deep text-white rounded-lg p-4 text-[11.5px] font-mono leading-relaxed overflow-x-auto whitespace-pre">
+          <pre className="bg-navy-deep text-white rounded-xl p-4 text-[12.5px] font-mono leading-relaxed overflow-x-auto whitespace-pre">
             {snippet}
           </pre>
           <button
             onClick={() => copiar(snippet, 'snippet')}
-            className="absolute top-2.5 right-2.5 flex items-center gap-1 bg-white/10 hover:bg-white/20 text-white text-[11px] font-semibold px-2.5 py-1.5 rounded-lg"
+            className="absolute top-2.5 right-2.5 flex items-center gap-1 bg-white/10 hover:bg-white/20 text-white text-[12px] font-semibold px-2.5 py-1.5 rounded-xl"
           >
             <span className="msr text-[14px]">{copiado === 'snippet' ? 'check' : 'content_copy'}</span>
             {copiado === 'snippet' ? m.copiado : m.copiar}
@@ -411,8 +411,8 @@ export function SitiosTab() {
       <Card icon="lock" title={m.payload} subtitle={m.payloadSub}>
         <ol className="flex flex-col gap-2.5">
           {m.payloadPasos.map((paso, i) => (
-            <li key={i} className="flex gap-2.5 text-[12px] text-ink-2 leading-relaxed">
-              <span className="flex-none h-5 w-5 rounded-full bg-tag-blue-bg text-navy text-[11px] font-bold flex items-center justify-center mt-0.5">
+            <li key={i} className="flex gap-2.5 text-[12px] text-chat-name leading-relaxed">
+              <span className="flex-none h-5 w-5 rounded-full bg-tag-blue-bg text-navy text-[12px] font-bold flex items-center justify-center mt-0.5">
                 {i + 1}
               </span>
               <span>{paso}</span>
@@ -421,16 +421,16 @@ export function SitiosTab() {
         </ol>
 
         <div className="mt-4">
-          <div className="text-[10px] font-bold tracking-wider text-warm-gray-2 mb-1.5">
-            {m.payloadEjemplo.toUpperCase()}
+          <div className="text-chat-name mb-1.5 text-[13px] font-semibold">
+            {m.payloadEjemplo}
           </div>
           <div className="relative">
-            <pre className="bg-navy-deep text-white rounded-lg p-4 text-[11.5px] font-mono leading-relaxed overflow-x-auto whitespace-pre max-h-[320px] overflow-y-auto">
+            <pre className="bg-navy-deep text-white rounded-xl p-4 text-[12.5px] font-mono leading-relaxed overflow-x-auto whitespace-pre max-h-[320px] overflow-y-auto">
               {payloadEjemplo}
             </pre>
             <button
               onClick={() => copiar(payloadEjemplo, 'payload-ejemplo')}
-              className="absolute top-2.5 right-2.5 flex items-center gap-1 bg-white/10 hover:bg-white/20 text-white text-[11px] font-semibold px-2.5 py-1.5 rounded-lg"
+              className="absolute top-2.5 right-2.5 flex items-center gap-1 bg-white/10 hover:bg-white/20 text-white text-[12px] font-semibold px-2.5 py-1.5 rounded-xl"
             >
               <span className="msr text-[14px]">
                 {copiado === 'payload-ejemplo' ? 'check' : 'content_copy'}
@@ -441,20 +441,20 @@ export function SitiosTab() {
         </div>
 
         <div className="mt-4">
-          <div className="text-[10px] font-bold tracking-wider text-warm-gray-2 mb-1.5">
+          <div className="text-chat-name mb-1.5 text-[13px] font-semibold">
             {m.payloadCamposTitulo}
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-2">
             {m.payloadCampos.map(([campo, desc]) => (
               <div key={campo} className="flex items-baseline gap-1.5 text-[12px]">
-                <span className="font-mono font-semibold text-ink">{campo}</span>
-                <span className="text-[10.5px] text-warm-gray-2">· {desc}</span>
+                <span className="font-mono font-semibold text-chat-name">{campo}</span>
+                <span className="text-[12px] text-chat-name">· {desc}</span>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="mt-4 flex items-start gap-2 bg-info-bg rounded-lg px-3 py-2.5 text-[11.5px] text-ink-2">
+        <div className="mt-4 flex items-start gap-2 bg-info-bg rounded-xl px-3 py-2.5 text-[12.5px] text-chat-name">
           <span className="msr text-[15px] text-navy mt-0.5">shield</span>
           {m.payloadNota}
         </div>
@@ -463,13 +463,13 @@ export function SitiosTab() {
       {/* Clave de cifrado */}
       <Card icon="key" title={m.clave} subtitle={m.claveSub}>
         <div className="flex items-center gap-3">
-          <code className="flex-1 bg-cream-1 border border-warm-border rounded-lg px-3 py-2.5 text-[12.5px] font-mono text-ink">
+          <code className="flex-1 bg-cream-1 rounded-xl px-3 py-2.5 text-[12.5px] font-mono text-chat-name">
             pk_{siteId}_••••••••••••
           </code>
           <button
             onClick={rotarClave}
             disabled={rotando}
-            className="flex items-center gap-1.5 border border-warm-border text-ink text-[12.5px] font-semibold px-4 py-2.5 rounded-lg hover:border-navy disabled:opacity-50"
+            className="flex items-center gap-1.5 text-chat-name text-[12.5px] font-semibold px-4 py-2.5 disabled:opacity-50 rounded-full bg-cream-1 hover:bg-cream-2"
           >
             <span className="msr text-[16px]">autorenew</span>
             {rotando ? m.rotando : m.rotar}
@@ -482,16 +482,16 @@ export function SitiosTab() {
 
       {/* Tabla de herencia */}
       <Card icon="account_tree" title={m.herencia} subtitle={m.herenciaSub}>
-        <div className="divide-y divide-cream-3">
+        <div className="flex flex-col">
           {m.herenciaFilas.map(([label, porSitio]) => (
             <div key={label as string} className="flex items-center justify-between py-2.5">
-              <span className="text-[12.5px] text-ink-2">{label}</span>
+              <span className="text-[12.5px] text-chat-name">{label}</span>
               <span
-                className={`text-[10px] font-bold tracking-wider px-2 py-0.5 rounded-full ${
-                  porSitio ? 'bg-tag-blue-bg text-navy' : 'bg-cream-2 text-warm-gray'
+                className={`px-2 py-0.5 rounded-full text-[12.5px] font-medium ${
+                  porSitio ? 'bg-tag-blue-bg text-navy' : 'bg-cream-2 text-chat-name'
                 }`}
               >
-                {((porSitio ? m.porSitio : m.global) as string).toUpperCase()}
+                {((porSitio ? m.porSitio : m.global) as string)}
               </span>
             </div>
           ))}
@@ -505,34 +505,34 @@ export function SitiosTab() {
           onClick={() => setClaveNueva(null)}
         >
           <div
-            className="bg-white rounded-panel shadow-modal w-full max-w-md p-6"
+            className="bg-white shadow-modal w-full max-w-md p-6 rounded-[28px]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-2.5 mb-3">
               <span className="msr text-[22px] text-navy">key</span>
               <h3 className="text-[15px] font-bold">{m.claveNueva}</h3>
             </div>
-            <div className="flex items-center gap-2 bg-warn-bg text-warn-dark text-[12px] font-semibold rounded-lg px-3 py-2.5 mb-4">
+            <div className="flex items-center gap-2 bg-warn-bg text-warn-dark text-[12px] font-semibold rounded-xl px-3 py-2.5 mb-4">
               <span className="msr text-[16px]">warning</span>
               {m.claveWarning}
             </div>
             <div className="flex items-center gap-2">
-              <code className="flex-1 bg-cream-1 border border-warm-border rounded-lg px-3 py-2.5 text-[11.5px] font-mono break-all">
+              <code className="flex-1 bg-cream-1 rounded-xl px-3 py-2.5 text-[12.5px] font-mono break-all">
                 {claveNueva.clave}
               </code>
               <button
                 onClick={() => copiar(claveNueva.clave, 'clave')}
-                className="flex-none border border-warm-border rounded-lg p-2.5 hover:border-navy"
+                className="flex-none rounded-full bg-cream-1 p-2.5 hover:bg-cream-2"
                 title={m.copiar}
               >
                 <span className="msr text-[16px]">{copiado === 'clave' ? 'check' : 'content_copy'}</span>
               </button>
             </div>
-            <p className="text-[11.5px] text-warm-gray mt-3">{m.claveGracia(claveNueva.graciaHoras)}</p>
+            <p className="text-[12.5px] text-chat-name mt-3">{m.claveGracia(claveNueva.graciaHoras)}</p>
             <div className="flex justify-end mt-5">
               <button
                 onClick={() => setClaveNueva(null)}
-                className="bg-navy text-white text-[12.5px] font-semibold px-4 py-2 rounded-lg hover:bg-navy-light"
+                className="bg-navy text-white text-[12.5px] font-semibold px-4 py-2 hover:bg-navy-light rounded-full"
               >
                 {m.cerrar}
               </button>
@@ -584,7 +584,7 @@ function PushCard({
 
   return (
     <Card icon="notifications_active" title={m.push} subtitle={m.pushSub}>
-      <div className="flex items-center justify-between gap-4 pb-3 border-b border-cream-3">
+      <div className="flex items-center justify-between gap-4 pb-3">
         <div
           className={`flex items-center gap-2 text-[12px] font-medium ${
             pushInfo ? 'text-ok-dark' : 'text-warn-dark'
@@ -599,18 +599,18 @@ function PushCard({
         />
       </div>
 
-      <p className="text-[11.5px] text-warm-gray leading-relaxed mt-3">{m.pushHint}</p>
+      <p className="text-[12.5px] text-chat-name leading-relaxed mt-3">{m.pushHint}</p>
 
       <textarea
         rows={4}
         value={json}
         onChange={(e) => setJson(e.target.value)}
         placeholder={m.pushPegar}
-        className={`${inputCls} mt-3 w-full font-mono text-[11px] resize-none`}
+        className={`${inputCls} mt-3 w-full font-mono text-[12px] resize-none`}
         spellCheck={false}
       />
       <div className="flex items-center gap-2 mt-2">
-        <label className="flex items-center gap-1.5 border border-warm-border text-ink text-[12px] font-semibold px-3 py-2 rounded-lg hover:border-navy cursor-pointer">
+        <label className="flex items-center gap-1.5 text-chat-name text-[12px] font-semibold px-3 py-2 cursor-pointer rounded-full bg-cream-1 hover:bg-cream-2">
           <span className="msr text-[15px]">upload_file</span>
           {m.pushSubirArchivo}
           <input type="file" accept=".json,application/json" hidden onChange={subirArchivo} />
@@ -618,7 +618,7 @@ function PushCard({
         <button
           onClick={() => guardar(false)}
           disabled={busy || !json.trim()}
-          className="bg-navy text-white text-[12px] font-semibold px-4 py-2 rounded-lg hover:bg-navy-light disabled:opacity-50"
+          className="bg-navy text-white text-[12px] font-semibold px-4 py-2 hover:bg-navy-light disabled:opacity-50 rounded-full"
         >
           {busy ? m.pushGuardando : m.pushGuardar}
         </button>
@@ -626,12 +626,12 @@ function PushCard({
           <button
             onClick={() => guardar(true)}
             disabled={busy}
-            className="text-danger text-[12px] font-semibold px-3 py-2 rounded-lg hover:bg-danger-bg disabled:opacity-50"
+            className="text-danger text-[12px] font-semibold px-3 py-2 rounded-xl hover:bg-danger-bg disabled:opacity-50"
           >
             {m.pushEliminar}
           </button>
         )}
-        <span className="flex items-center gap-1 text-[10.5px] text-warm-gray-2 ml-auto">
+        <span className="flex items-center gap-1 text-[12px] text-chat-name ml-auto">
           <span className="msr text-[13px]">lock</span>
           {m.pushGuardadoCifrado}
         </span>

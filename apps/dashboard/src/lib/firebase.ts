@@ -9,6 +9,13 @@ import { connectFunctionsEmulator, getFunctions } from 'firebase/functions';
 
 export const useEmulators = process.env.NEXT_PUBLIC_USE_EMULATORS !== 'false';
 
+// Los emuladores corren en la misma máquina que `next dev`: si la consola se abre desde otro
+// dispositivo (LAN, Tailscale), se usa ese mismo host en vez de 127.0.0.1.
+const emulatorHost =
+  typeof window === 'undefined' || window.location.hostname === 'localhost'
+    ? '127.0.0.1'
+    : window.location.hostname;
+
 const config = useEmulators
   ? {
       projectId: 'demo-aditum-chat',
@@ -16,7 +23,7 @@ const config = useEmulators
       appId: 'demo',
       authDomain: 'localhost',
       storageBucket: 'demo-aditum-chat.appspot.com',
-      databaseURL: 'http://127.0.0.1:9102/?ns=demo-aditum-chat-default-rtdb',
+      databaseURL: `http://${emulatorHost}:9102/?ns=demo-aditum-chat-default-rtdb`,
     }
   : {
       // Proyecto de producción: aditum-chat-1a5cd (overrideable por env).
@@ -43,15 +50,15 @@ export const rtdb = getDatabase(app);
 export const fns = getFunctions(app, 'us-central1');
 
 export const functionsBaseUrl = useEmulators
-  ? 'http://127.0.0.1:5201/demo-aditum-chat/us-central1'
+  ? `http://${emulatorHost}:5201/demo-aditum-chat/us-central1`
   : `https://us-central1-${config.projectId}.cloudfunctions.net`;
 
 let connected = false;
 if (useEmulators && typeof window !== 'undefined' && !connected) {
   connected = true;
-  connectAuthEmulator(auth, 'http://127.0.0.1:9101', { disableWarnings: true });
-  connectFirestoreEmulator(db, '127.0.0.1', 8181);
-  connectStorageEmulator(storage, '127.0.0.1', 9103);
-  connectDatabaseEmulator(rtdb, '127.0.0.1', 9102);
-  connectFunctionsEmulator(fns, '127.0.0.1', 5201);
+  connectAuthEmulator(auth, `http://${emulatorHost}:9101`, { disableWarnings: true });
+  connectFirestoreEmulator(db, emulatorHost, 8181);
+  connectStorageEmulator(storage, emulatorHost, 9103);
+  connectDatabaseEmulator(rtdb, emulatorHost, 9102);
+  connectFunctionsEmulator(fns, emulatorHost, 5201);
 }

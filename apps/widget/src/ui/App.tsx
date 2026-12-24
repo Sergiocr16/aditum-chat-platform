@@ -14,6 +14,7 @@ import { playNotificationSound } from '../sound.js';
 import { Home, HomeSkeleton } from './Home.js';
 import { Chat } from './Chat.js';
 import { LauncherIcon } from './LauncherIcon.js';
+import { SizeHandle, usePanelSize } from './PanelSize.js';
 import { Tickets } from './Tickets.js';
 
 export type WidgetView = 'inicio' | 'chat' | 'grupo' | 'tickets';
@@ -47,6 +48,7 @@ export function App({ settings, onReady, emit }: Props) {
   // Firebase sign-in finishes), so the FAB can paint in its real color early.
   const [earlyCfg, setEarlyCfg] = useState<WidgetSessionResponse['widgetConfig'] | null>(null);
   const [directas, setDirectas] = useState<Doc<Conversation>[]>([]);
+  const [directasListas, setDirectasListas] = useState(false);
   const [grupo, setGrupo] = useState<Doc<Conversation> | null>(null);
 
   // Escritorio (≥900px): layout de dos paneles tipo WhatsApp Web.
@@ -87,11 +89,14 @@ export function App({ settings, onReady, emit }: Props) {
     };
   }, [openPanel, esEscritorio]);
 
+  const abrirRef = useRef<() => void>(() => {});
   useEffect(() => {
     onReady({
       open: (v) => {
-        if (v) setView(v as WidgetView);
-        setOpenPanel(true);
+        if (v) {
+          setView(v as WidgetView);
+          setOpenPanel(true);
+        } else abrirRef.current();
       },
       close: () => setOpenPanel(false),
     });
@@ -122,7 +127,10 @@ export function App({ settings, onReady, emit }: Props) {
   useEffect(() => {
     if (state.status !== 'ready') return;
     const { fb, session } = state;
-    const u1 = subscribeMyConversations(fb, session, setDirectas);
+    const u1 = subscribeMyConversations(fb, session, (list) => {
+      setDirectas(list);
+      setDirectasListas(true);
+    });
     // Chat grupal segmentado: el badge usa el segmento más reciente.
     const u2 = session.grupoConversationId
       ? subscribeMyGroupConversations(fb, session, (list) => setGrupo(list[0] ?? null))
@@ -221,6 +229,7 @@ export function App({ settings, onReady, emit }: Props) {
   const accent = settings.config?.accent ?? sessionCfg?.accent ?? '#E8EEF5';
   const colorBurbuja = settings.config?.colorBurbuja ?? sessionCfg?.colorBurbuja ?? color;
   const posicion = settings.config?.posicion ?? sessionCfg?.posicion ?? 'bottom-left';
+  const tamano = usePanelSize(posicion === 'bottom-right');
   const ocultarBurbuja = settings.config?.ocultarBurbuja ?? sessionCfg?.ocultarBurbuja ?? false;
 
   function go(v: WidgetView, opts?: { modo?: 'bot' | 'open'; ticketId?: string }) {
@@ -260,6 +269,62 @@ export function App({ settings, onReady, emit }: Props) {
     setTicketSel(null);
   }
 
+  /** Dónde abre el widget: el chat con no leídos, si no la conversación abierta con un agente, si no el inicio. */
+  function irAVistaInicial() {
+    const unreadBot = directaBot?.data.unread?.[contactId] ?? 0;
+    const unreadAgente = directaAgente?.data.unread?.[contactId] ?? 0;
+    const unreadGrupo = grupoSilenciado ? 0 : (grupo?.data.unread?.[contactId] ?? 0);
+    const agenteAbierta = !!directaAgente && directaAgente.data.estado !== 'resolved';
+    if (unreadAgente > 0 || (agenteAbierta && !unreadBot && !unreadGrupo)) {
+      setUnreadAlAbrir(unreadAgente);
+      setChatModo('open');
+      setView('chat');
+    } else if (unreadBot > 0) {
+      setUnreadAlAbrir(unreadBot);
+      setChatModo('bot');
+      setView('chat');
+    } else if (unreadGrupo > 0) {
+      setUnreadAlAbrir(unreadGrupo);
+      setView('grupo');
+    } else {
+      setUnreadAlAbrir(0);
+      setView('inicio');
+    }
+  }
+
+  // Si se abre antes de que lleguen las conversaciones, la vista se decide al llegar.
+  const vistaPendiente = useRef(false);
+  function abrirPanel() {
+    vistaPendiente.current = !directasListas;
+    irAVistaInicial();
+    setOpenPanel(true);
+  }
+  useEffect(() => {
+    if (!directasListas || !vistaPendiente.current) return;
+    vistaPendiente.current = false;
+    if (openPanel && view === 'inicio') irAVistaInicial();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [directasListas]);
+  // El host abre con open(): si el panel ya está abierto, o se cerró en otra vista, se respeta.
+  abrirRef.current = () => {
+    if (openPanel) return;
+    if (view === 'inicio') abrirPanel();
+    else setOpenPanel(true);
+  };
+
+  // Escritorio: con algo abierto al lado, la columna izquierda se puede ocultar.
+  const columnaOculta = tamano.columnHidden && view !== 'inicio';
+  const mostrarColumna = columnaOculta && (
+    <button
+      class="ac-icon-btn"
+      aria-label={t('panel.mostrar')}
+      title={t('panel.mostrar')}
+      onClick={tamano.toggleColumn}
+    >
+      <span class="ac-icon">left_panel_open</span>
+    </button>
+  );
+
   const enChat = view === 'chat' || view === 'grupo';
   // El detalle de un ticket usa su propio header (estilo chat), así que ocultamos
   // el header/tabbar genéricos, igual que en el chat.
@@ -271,13 +336,24 @@ export function App({ settings, onReady, emit }: Props) {
   return (
     <div class={`ac-root ac-${posicion} ${openPanel ? 'ac-abierto' : ''}`} style={`--ac-primary:${color};--ac-accent:${accent};--ac-bubble:${colorBurbuja};--ac-kb:${keyboardInset}px`}>
       {openPanel && esEscritorio && (
-        <div class={`ac-panel ${amplio ? 'ac-panel-amplio' : ''}`}>
+        <div
+          ref={tamano.panelRef}
+          class={`ac-panel ${amplio ? 'ac-panel-amplio' : ''} ${tamano.dragging ? 'ac-panel-arrastre' : ''}`}
+          style={tamano.style}
+        >
+          {amplio && state.status === 'ready' && (
+            <>
+              <SizeHandle what="y" title={t('panel.tamano')} size={tamano} />
+              <SizeHandle what="x" title={t('panel.tamano')} size={tamano} />
+              <SizeHandle what="xy" title={t('panel.tamano')} size={tamano} />
+            </>
+          )}
           {state.status === 'loading' && <HomeSkeleton />}
           {state.status === 'error' && <div class="ac-error">{state.message}</div>}
           {state.status === 'ready' && (
             <div class={view === 'inicio' ? 'ac-escritorio ac-escritorio-solo' : 'ac-escritorio'}>
               {/* El widget original completo, como columna izquierda */}
-              <div class="ac-side-widget">
+              <div class={`ac-side-widget ${columnaOculta ? 'ac-side-oculta' : ''}`}>
                 <div class="ac-header">
                   <span class="ac-header-brand">
                     {state.session.widgetConfig.logoUrl ? (
@@ -288,9 +364,21 @@ export function App({ settings, onReady, emit }: Props) {
                       </span>
                     )}
                   </span>
-                  <button class="ac-icon-btn" aria-label="Cerrar" onClick={cerrarPanel}>
-                    <span class="ac-icon">close</span>
-                  </button>
+                  <span class="ac-header-btns">
+                    {view !== 'inicio' && (
+                      <button
+                        class="ac-icon-btn"
+                        aria-label={t('panel.ocultar')}
+                        title={t('panel.ocultar')}
+                        onClick={tamano.toggleColumn}
+                      >
+                        <span class="ac-icon">left_panel_close</span>
+                      </button>
+                    )}
+                    <button class="ac-icon-btn" aria-label="Cerrar" onClick={cerrarPanel}>
+                      <span class="ac-icon">close</span>
+                    </button>
+                  </span>
                 </div>
                 <div class="ac-body">
                   {tabIzq === 'inicio' ? (
@@ -332,6 +420,7 @@ export function App({ settings, onReady, emit }: Props) {
                 </nav>
               </div>
 
+              {view !== 'inicio' && !columnaOculta && <SizeHandle what="col" title={t('panel.columna')} size={tamano} />}
               {view !== 'inicio' && (
                 <div class="ac-escritorio-main">
                   {view === 'chat' && (
@@ -343,6 +432,7 @@ export function App({ settings, onReady, emit }: Props) {
                       modo={chatModo}
                       unreadAlAbrir={unreadAlAbrir}
                       mostrarVolver={false}
+                      inicioHeader={mostrarColumna}
                       onBack={() => {}}
                       onClose={() => setView('inicio')}
                       onIrAgente={() => {
@@ -359,6 +449,7 @@ export function App({ settings, onReady, emit }: Props) {
                       tipo="grupo"
                       unreadAlAbrir={unreadAlAbrir}
                       mostrarVolver={false}
+                      inicioHeader={mostrarColumna}
                       onBack={() => {}}
                       onClose={() => setView('inicio')}
                       onIrTicket={(id) => go('tickets', { ticketId: id })}
@@ -369,6 +460,7 @@ export function App({ settings, onReady, emit }: Props) {
                       fb={state.fb}
                       session={state.session}
                       mostrarVolver={false}
+                      inicioHeader={mostrarColumna}
                       ticketId={ticketSel}
                       onSelect={(id) => {
                         if (id) setTicketSel(id);
@@ -542,27 +634,7 @@ export function App({ settings, onReady, emit }: Props) {
           aria-label="Abrir chat"
           onClick={() => {
             if (!openPanel) {
-              // Por defecto abre en pequeño (solo el widget). Excepción tipo
-              // WhatsApp: si hay no-leídos, abre directo en ese chat.
-              const unreadBot = directaBot?.data.unread?.[contactId] ?? 0;
-              const unreadAgente = directaAgente?.data.unread?.[contactId] ?? 0;
-              const unreadGrupo = grupoSilenciado ? 0 : (grupo?.data.unread?.[contactId] ?? 0);
-              if (unreadAgente > 0) {
-                setUnreadAlAbrir(unreadAgente);
-                setChatModo('open');
-                setView('chat');
-              } else if (unreadBot > 0) {
-                setUnreadAlAbrir(unreadBot);
-                setChatModo('bot');
-                setView('chat');
-              } else if (unreadGrupo > 0) {
-                setUnreadAlAbrir(unreadGrupo);
-                setView('grupo');
-              } else {
-                setUnreadAlAbrir(0);
-                setView('inicio');
-              }
-              setOpenPanel(true);
+              abrirPanel();
             } else {
               cerrarPanel();
             }

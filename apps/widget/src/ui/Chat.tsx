@@ -1,9 +1,9 @@
+import type { ComponentChildren } from 'preact';
 import type { VNode } from 'preact';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Attachment, Conversation, Message, WidgetSessionResponse } from '@aditum-chat/shared';
 import {
   categoryLabel,
-  EMOJI_CATEGORIES,
   formatTicketNumber,
   makeT,
   widgetMessages,
@@ -38,8 +38,9 @@ import {
 } from '../data.js';
 import type { WidgetFirebase } from '../firebase.js';
 import { Visor, type VisorItem } from './Visor.js';
+import { EmojiPicker } from './EmojiPicker';
+import { MessageMenu } from './MessageMenu';
 
-const EMOJIS = ['👍', '❤️', '😂', '😮', '🙏'];
 const PAGE = 30;
 // Storage rules cap attachments at 25 MB; reject earlier for better UX.
 const MAX_ATTACHMENT_BYTES = 25 * 1024 * 1024;
@@ -147,6 +148,8 @@ interface Props {
   unreadAlAbrir?: number;
   /** false en el layout de escritorio (el menú lateral ya navega). */
   mostrarVolver?: boolean;
+  /** Va primero en el encabezado (el botón de mostrar la columna izquierda). */
+  inicioHeader?: ComponentChildren;
   onBack(): void;
   /** Cierra el chat dejando solo el widget (X arriba a la derecha). */
   onClose?(): void;
@@ -163,6 +166,7 @@ export function Chat({
   modo = 'bot',
   unreadAlAbrir = 0,
   mostrarVolver = true,
+  inicioHeader,
   onBack,
   onClose,
   onIrAgente,
@@ -498,6 +502,7 @@ export function Chat({
   const bodyRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const cajaRef = useRef<HTMLDivElement>(null);
   // Swipe-to-reply (WhatsApp): dragging a bubble to the right quotes it.
   // Also the only reply path for media messages on touch, whose tap opens
   // the viewer instead of the actions menu.
@@ -652,8 +657,33 @@ export function Chat({
     });
   }, [noLeidoDesde]);
 
+  // The thread shrinks when the message box grows (lines, emojis, a file, the phone's
+  // keyboard): stay at the bottom if it was there.
+  const alFondo = useRef(true);
+  // A scroll event in the middle of a resize isn't the user moving.
+  const alto = useRef(0);
+  useEffect(() => {
+    const el = bodyRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const bajar = () => {
+      alto.current = el.clientHeight;
+      if (alFondo.current) el.scrollTop = el.scrollHeight;
+    };
+    const ro = new ResizeObserver(bajar);
+    ro.observe(el);
+    // Images take their height when they load ('load' doesn't bubble, hence the capture).
+    el.addEventListener('load', bajar, true);
+    return () => {
+      ro.disconnect();
+      el.removeEventListener('load', bajar, true);
+    };
+  }, []);
+
   function onScrollBody() {
     const el = bodyRef.current;
+    if (el && el.clientHeight === alto.current) {
+      alFondo.current = el.scrollHeight - el.scrollTop - el.clientHeight < 120;
+    }
     if (el && el.scrollTop < 60 && hayMas && !cargandoMas) {
       ajusteScroll.current = el.scrollHeight;
       void loadOlder();
@@ -755,10 +785,7 @@ export function Chat({
       (!tieneBienvenidaReal && soloMensajesDelUsuario));
   const burbujaBienvenida = (
     <div class="ac-msg ac-msg-other ac-bienvenida">
-      <div class="ac-msg-avatar" data-tipo={esBotCanal ? 'bot' : 'agent'}>
-        <span class="ac-icon">{esBotCanal ? 'smart_toy' : 'support_agent'}</span>
-      </div>
-      <div class="ac-burbuja">
+      <div class="ac-burbuja ac-pico">
         <div class="ac-msg-texto">{renderMarkdown(bienvenida)}</div>
       </div>
     </div>
@@ -937,6 +964,7 @@ export function Chat({
         </div>
       )}
       <div class="ac-chat-header">
+        {inicioHeader}
         {mostrarVolver && (
           <button class="ac-icon-btn" aria-label="Volver" onClick={onBack}>
             <span class="ac-icon">arrow_back</span>
@@ -997,6 +1025,8 @@ export function Chat({
         </button>
       </div>
 
+      {/* The background runs behind the message box too, which floats over it. */}
+      <div class="ac-chat-fondo">
       <div class="ac-chat-body" ref={bodyRef} onClick={() => setMenuMsg(null)} onScroll={onScrollBody}>
         {cargandoChat && (
           <div class="ac-skel" aria-hidden>
@@ -1047,6 +1077,24 @@ export function Chat({
           // An escalated segment closed by handoff reads differently from a
           // resolved one: the user was passed to an agent, nothing got "solved".
           const escalada = Boolean(conv?.data.escaladoA);
+          // Follows a bubble from the same person with nothing drawn in between (the
+          // bot's replies carry their feedback row): closer to it, without a tail.
+          const continua =
+            !!prev &&
+            !cambioConv &&
+            !sep &&
+            noLeidoDesde !== m.id &&
+            prev.msg.data.sender.id === m.data.sender.id &&
+            prev.msg.data.sender.tipo === m.data.sender.tipo &&
+            prev.msg.data.tipoContenido !== 'csat' &&
+            !csat &&
+            !sistema &&
+            !(esBotCanal && m.data.sender.tipo === 'bot');
+          // The time goes on the text's last line when nothing comes after it.
+          const metaEnLinea =
+            !!m.data.texto &&
+            !m.data.ticketRef;
+          const conReacciones = Object.values(m.data.reacciones ?? {}).some((ids) => ids.length > 0);
           const separadorResuelta = (
             <div class="ac-sep ac-sep-conv">
               <span class="ac-icon">{escalada ? 'support_agent' : 'check_circle'}</span>
@@ -1061,7 +1109,7 @@ export function Chat({
           );
 
           return (
-            <div key={`${fila.convId}_${m.id}`}>
+            <div key={`${fila.convId}_${m.id}`} class={continua ? 'ac-fila-sigue' : undefined}>
               {noLeidoDesde === m.id && (
                 <div class="ac-sep ac-sep-noleidos" data-noleidos>
                   {unreadAlAbrir === 1
@@ -1110,22 +1158,9 @@ export function Chat({
                     ))}
                 </div>
               ) : (
-                <div class={`ac-msg ${own ? 'ac-msg-own' : 'ac-msg-other'}`}>
-                  {!own && (
-                    <div class="ac-msg-avatar" data-tipo={m.data.sender.tipo}>
-                      {m.data.sender.tipo === 'bot' ? (
-                        session.botConfig.avatarUrl ? (
-                          <img class="ac-avatar-img" src={session.botConfig.avatarUrl} alt="" />
-                        ) : (
-                          <span class="ac-icon">smart_toy</span>
-                        )
-                      ) : (
-                        iniciales(m.data.sender.nombre)
-                      )}
-                    </div>
-                  )}
+                <div class={`ac-msg ${own ? 'ac-msg-own' : 'ac-msg-other'} ${conReacciones ? 'ac-msg-reaccion' : ''}`}>
                   <div
-                    class={`ac-burbuja ${own ? 'ac-burbuja-own' : ''}`}
+                    class={`ac-burbuja ${own ? 'ac-burbuja-own' : ''} ${continua ? '' : 'ac-pico'}`}
                     data-msgid={m.id}
                     onDblClick={() => setMenuMsg(menuMsg === m.id ? null : m.id)}
                     onClick={(e) => {
@@ -1158,8 +1193,8 @@ export function Chat({
                     >
                       <span class="ac-icon">expand_more</span>
                     </button>
-                    {grupo && !own && (
-                      <div class="ac-msg-nombre">
+                    {!own && !continua && (grupo || (m.data.sender.tipo === 'bot' && !esBotCanal)) && (
+                      <div class="ac-msg-nombre" data-tipo={m.data.sender.tipo}>
                         {m.data.sender.nombre}
                         {m.data.sender.tipo === 'agent' && (
                           <span class="ac-badge-soporte">SOPORTE ADITUM</span>
@@ -1180,7 +1215,17 @@ export function Chat({
                       </button>
                     )}
                     <Adjuntos m={m.data} onAbrir={abrirVisor} />
-                    {m.data.texto && <div class="ac-msg-texto">{renderMarkdown(m.data.texto)}</div>}
+                    {m.data.texto && (
+                      <div class="ac-msg-texto">
+                        {renderMarkdown(m.data.texto)}
+                        {metaEnLinea && (
+                          <span
+                            aria-hidden="true"
+                            class={`ac-meta-hueco ${m.data.editadoAt ? 'ac-meta-hueco-editado' : ''}`}
+                          />
+                        )}
+                      </div>
+                    )}
                     {m.data.ticketRef &&
                       (onIrTicket ? (
                         <button
@@ -1200,7 +1245,7 @@ export function Chat({
                           {formatTicketNumber(m.data.ticketRef.numero)}
                         </div>
                       ))}
-                    <div class="ac-msg-meta">
+                    <div class={`ac-msg-meta ${metaEnLinea ? 'ac-meta-linea' : ''}`}>
                       {m.data.editadoAt && (
                         <span class="ac-editado">
                           {t('chat.editado')}
@@ -1218,67 +1263,62 @@ export function Chat({
                     </div>
                     <Reacciones
                       fila={fila}
-                      selfId={session.contactId}
+                      propio={own}
                       onToggle={(emoji) =>
                         toggleReaction(fb, session, fila.convId, m.id, emoji, m.data.reacciones)
                       }
                     />
                     {menuMsg === m.id && (
-                      <div class="ac-msg-menu" onClick={(e) => e.stopPropagation()}>
-                        <div class="ac-msg-menu-emojis">
-                          {EMOJIS.map((e2) => (
-                            <button
-                              key={e2}
-                              onClick={() => {
-                                setMenuMsg(null);
-                                void toggleReaction(fb, session, fila.convId, m.id, e2, m.data.reacciones);
-                              }}
-                            >
-                              {e2}
-                            </button>
-                          ))}
-                        </div>
-                        <button
-                          class="ac-msg-menu-item"
-                          onClick={() => {
-                            setReplyTo(fila);
-                            setEditando(null);
-                            setMenuMsg(null);
-                            // Foco inmediato en el input para responder de una vez.
-                            requestAnimationFrame(() => inputRef.current?.focus());
-                          }}
-                        >
-                          <span class="ac-icon">reply</span>
-                          {session.idioma === 'es' ? 'Responder' : 'Reply'}
-                        </button>
-                        {m.data.texto && (
-                          <button
-                            class="ac-msg-menu-item"
-                            onClick={() => {
+                      <MessageMenu
+                        idioma={session.idioma}
+                        t={t}
+                        propio={own}
+                        alMostrar={mostrarMenu}
+                        onReaccion={(emoji) =>
+                          void toggleReaction(fb, session, fila.convId, m.id, emoji, m.data.reacciones)
+                        }
+                        onClose={() => setMenuMsg(null)}
+                        acciones={[
+                          {
+                            icono: 'reply',
+                            texto: t('msg.responder'),
+                            onClick: () => {
+                              setReplyTo(fila);
+                              setEditando(null);
                               setMenuMsg(null);
-                              void navigator.clipboard?.writeText(m.data.texto);
-                            }}
-                          >
-                            <span class="ac-icon">content_copy</span>
-                            {session.idioma === 'es' ? 'Copiar' : 'Copy'}
-                          </button>
-                        )}
-                        {own && m.data.tipoContenido === 'texto' && esActiva && (
-                          <button
-                            class="ac-msg-menu-item"
-                            onClick={() => {
-                              setEditando(fila);
-                              setReplyTo(null);
-                              setDraft(m.data.texto);
-                              setMenuMsg(null);
+                              // Foco inmediato en el input para responder de una vez.
                               requestAnimationFrame(() => inputRef.current?.focus());
-                            }}
-                          >
-                            <span class="ac-icon">edit</span>
-                            {session.idioma === 'es' ? 'Editar' : 'Edit'}
-                          </button>
-                        )}
-                      </div>
+                            },
+                          },
+                          ...(m.data.texto
+                            ? [
+                                {
+                                  icono: 'content_copy',
+                                  texto: t('msg.copiar'),
+                                  onClick: () => {
+                                    setMenuMsg(null);
+                                    void navigator.clipboard?.writeText(m.data.texto);
+                                  },
+                                },
+                              ]
+                            : []),
+                          ...(own && m.data.tipoContenido === 'texto' && esActiva
+                            ? [
+                                {
+                                  icono: 'edit',
+                                  texto: t('msg.editar'),
+                                  onClick: () => {
+                                    setEditando(fila);
+                                    setReplyTo(null);
+                                    setDraft(m.data.texto);
+                                    setMenuMsg(null);
+                                    requestAnimationFrame(() => inputRef.current?.focus());
+                                  },
+                                },
+                              ]
+                            : []),
+                        ]}
+                      />
                     )}
                   </div>
                 </div>
@@ -1342,16 +1382,7 @@ export function Chat({
 
         {!cargandoChat && (typingNames.length > 0 || esperandoBot) && (
           <div class="ac-msg ac-msg-other">
-            {esperandoBot && (
-              <div class="ac-msg-avatar" data-tipo="bot">
-                {session.botConfig.avatarUrl ? (
-                  <img class="ac-avatar-img" src={session.botConfig.avatarUrl} alt="" />
-                ) : (
-                  <span class="ac-icon">smart_toy</span>
-                )}
-              </div>
-            )}
-            <div class="ac-burbuja ac-typing">
+            <div class="ac-burbuja ac-pico ac-typing">
               <span />
               <span />
               <span />
@@ -1390,6 +1421,17 @@ export function Chat({
         )}
       </div>
 
+      <div class="ac-composer" ref={cajaRef}>
+        {showEmoji && (
+          <EmojiPicker
+            idioma={session.idioma}
+            textos={{ buscar: t('emoji.buscar'), recientes: t('emoji.recientes'), vacio: t('emoji.vacio') }}
+            ancla={cajaRef}
+            onPick={insertEmoji}
+            onClose={() => setShowEmoji(false)}
+          />
+        )}
+      <div class="ac-comp-caja">
       {(replyTo || editando) && (
         <div class="ac-composer-ctx">
           <span class="ac-icon">{editando ? 'edit' : 'reply'}</span>
@@ -1441,45 +1483,6 @@ export function Chat({
       )}
       {attachError && <div class="ac-attach-error">{attachError}</div>}
 
-      {showEmoji && (
-        <div class="ac-emoji-panel">
-          {EMOJI_CATEGORIES.map((cat) => (
-            <div key={cat.label.es}>
-              <div class="ac-emoji-cat">{cat.label[session.idioma]}</div>
-              <div class="ac-emoji-grid">
-                {cat.emojis.map((emoji) => (
-                  <button
-                    key={emoji}
-                    type="button"
-                    class="ac-emoji-btn"
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => insertEmoji(emoji)}
-                  >
-                    {emoji}
-                  </button>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-
-      <div class="ac-composer">
-        <input type="file" ref={fileRef} hidden onChange={onFile} accept="image/*,video/*,.pdf,.doc,.docx,.txt,.xlsx,.xls,.csv" />
-        <button
-          class={`ac-comp-btn${showEmoji ? ' ac-comp-btn-activo' : ''}`}
-          aria-label="Emoji"
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={() => setShowEmoji((v) => !v)}
-        >
-          <span class="ac-icon">{showEmoji ? 'keyboard' : 'mood'}</span>
-        </button>
-        {/* En el canal bot el clip es configurable por sitio (botConfig.adjuntos). */}
-        {adjuntosHabilitados && (
-          <button class="ac-comp-btn" aria-label="Adjuntar" onClick={() => fileRef.current?.click()}>
-            <span class="ac-icon">attach_file</span>
-          </button>
-        )}
         <textarea
           ref={inputRef}
           class="ac-input"
@@ -1508,16 +1511,36 @@ export function Chat({
             }
           }}
         />
-        <button
-          class="ac-send"
-          aria-label="Enviar"
-          onClick={submit}
-          disabled={(!draft.trim() && !(pendingFile && !editando)) || uploading}
-        >
-          <span class={`ac-icon${uploading ? ' ac-spin' : ''}`}>
-            {uploading ? 'progress_activity' : editando ? 'check' : 'send'}
-          </span>
-        </button>
+        <div class="ac-comp-fila">
+          <input type="file" ref={fileRef} hidden onChange={onFile} accept="image/*,video/*,.pdf,.doc,.docx,.txt,.xlsx,.xls,.csv" />
+          {/* En el canal bot el clip es configurable por sitio (botConfig.adjuntos). */}
+          {adjuntosHabilitados && (
+            <button class="ac-comp-btn" aria-label="Adjuntar" onClick={() => fileRef.current?.click()}>
+              <span class="ac-icon">add</span>
+            </button>
+          )}
+          <button
+            class={`ac-comp-btn${showEmoji ? ' ac-comp-btn-activo' : ''}`}
+            aria-label="Emoji"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => setShowEmoji((v) => !v)}
+          >
+            <span class="ac-icon">mood</span>
+          </button>
+          <span class="ac-comp-hueco" />
+          <button
+            class="ac-send"
+            aria-label="Enviar"
+            onClick={submit}
+            disabled={(!draft.trim() && !(pendingFile && !editando)) || uploading}
+          >
+            <span class={`ac-icon${uploading ? ' ac-spin' : ''}`}>
+              {uploading ? 'progress_activity' : editando ? 'check' : 'send'}
+            </span>
+          </button>
+        </div>
+      </div>
+      </div>
       </div>
 
       {visorIdx !== null && galeria[visorIdx] && (
@@ -1575,26 +1598,24 @@ function Adjuntos({ m, onAbrir }: { m: Message; onAbrir?: (url: string) => void 
 
 function Reacciones({
   fila,
-  selfId,
+  propio,
   onToggle,
 }: {
   fila: Fila;
-  selfId: string;
+  propio: boolean;
   onToggle(emoji: string): void;
 }) {
   const entries = Object.entries(fila.msg.data.reacciones ?? {}).filter(([, ids]) => ids.length > 0);
   if (entries.length === 0) return null;
+  const total = entries.reduce((n, [, ids]) => n + ids.length, 0);
   return (
-    <div class="ac-reacciones">
-      {entries.map(([emoji, ids]) => (
-        <button
-          key={emoji}
-          class={`ac-reaccion ${ids.includes(selfId) ? 'ac-reaccion-mia' : ''}`}
-          onClick={() => onToggle(emoji)}
-        >
-          {emoji} {ids.length > 1 ? ids.length : ''}
+    <div class={`ac-mm-reacciones ${propio ? 'ac-mm-reacciones-propio' : ''}`}>
+      {entries.map(([emoji]) => (
+        <button key={emoji} type="button" aria-label={emoji} onClick={() => onToggle(emoji)}>
+          {emoji}
         </button>
       ))}
+      {total > 1 && <span>{total}</span>}
     </div>
   );
 }
@@ -1726,6 +1747,15 @@ function CsatCard({
       )}
     </div>
   );
+}
+
+/** On the last messages the menu opens below the visible part of the chat: scroll the chat
+ *  (and never the host page, as scrollIntoView could). Stable, so it runs once per opening. */
+function mostrarMenu(el: HTMLDivElement | null) {
+  const body = el?.closest('.ac-chat-body');
+  if (!el || !body) return;
+  const falta = el.getBoundingClientRect().bottom - body.getBoundingClientRect().bottom + 48;
+  if (falta > 0) body.scrollTop += falta;
 }
 
 function iniciales(nombre: string): string {

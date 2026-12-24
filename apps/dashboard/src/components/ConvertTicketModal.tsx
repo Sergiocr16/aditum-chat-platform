@@ -36,7 +36,7 @@ export function ConvertTicketModal({
   }, [msgs]);
 
   const [asunto, setAsunto] = useState(c.lastMessage?.texto?.slice(0, 90) ?? '');
-  const [descripcion, setDescripcion] = useState('');
+  const [descripcion, setDescripcion] = useState<string | null>(null);
   const [prioridad, setPrioridad] = useState<TicketPriority>('media');
   const [asignadoA, setAsignadoA] = useState(agent?.uid ?? '');
   // Tickets de conversaciones grupales nacen públicos: los demás admins del
@@ -67,7 +67,7 @@ export function ConvertTicketModal({
   }
 
   // Pre-carga la descripción desde los mensajes del usuario apenas llegan.
-  const desc = descripcion || descripcionInicial;
+  const desc = descripcion ?? descripcionInicial;
 
   async function crear() {
     if (!agent) return;
@@ -103,20 +103,20 @@ export function ConvertTicketModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-navy-deep/50 flex items-center justify-center p-6" onClick={onClose}>
+    <div className="fixed inset-0 z-50 bg-navy-deep/50 flex items-center justify-center p-3 sm:p-6" onClick={onClose}>
       <div
-        className="bg-white rounded-panel shadow-modal w-full max-w-lg max-h-[90vh] overflow-y-auto"
+        className="bg-white shadow-modal w-full max-w-3xl max-h-[92dvh] flex flex-col overflow-hidden rounded-[28px]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-5 py-4 border-b border-cream-3">
-          <div className="text-[15px] font-bold">{t('convertir.titulo')}</div>
-          <div className="text-[11.5px] text-warm-gray mt-0.5">
+        <div className="flex-none px-5 pt-5 pb-1 sm:px-7 sm:pt-6">
+          <div className="text-[18px] font-bold">{t('convertir.titulo')}</div>
+          <div className="text-[12.5px] text-chat-name mt-0.5">
             {[c.contactNombre, c.groupName ?? c.clientNombre].filter(Boolean).join(' · ')}
           </div>
         </div>
 
-        <div className="p-5 flex flex-col gap-4">
-          <label className="flex items-center gap-2 text-[12px] text-ink-2">
+        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4 sm:px-7 flex flex-col gap-4">
+          <label className="flex items-center gap-2 text-[12px] text-chat-name">
             <input type="checkbox" checked={adjuntar} onChange={(e) => setAdjuntar(e.target.checked)} />
             {t('convertir.adjuntarExistente')}
           </label>
@@ -125,7 +125,7 @@ export function ConvertTicketModal({
             <select
               value={ticketExistente}
               onChange={(e) => setTicketExistente(e.target.value)}
-              className="border border-warm-border rounded-lg px-3 py-2.5 text-sm outline-none focus:border-navy"
+              className="border px-3 py-2.5 text-sm outline-none focus:border-navy border-transparent bg-cream-1 rounded-xl"
             >
               <option value="">—</option>
               {abiertos.map((tk) => (
@@ -140,7 +140,7 @@ export function ConvertTicketModal({
                 <input
                   value={asunto}
                   onChange={(e) => setAsunto(e.target.value)}
-                  className="w-full border border-warm-border rounded-lg px-3 py-2.5 text-sm outline-none focus:border-navy"
+                  className="w-full border px-3 py-2.5 text-sm outline-none focus:border-navy border-transparent bg-cream-1 rounded-xl"
                 />
               </Campo>
               <Campo
@@ -150,7 +150,7 @@ export function ConvertTicketModal({
                     type="button"
                     onClick={generarConIA}
                     disabled={generando}
-                    className="flex items-center gap-1 text-[11px] font-semibold text-ai hover:underline disabled:opacity-50"
+                    className="flex items-center gap-1 text-[12px] font-semibold text-ai hover:underline disabled:opacity-50"
                   >
                     <span className="msr text-[14px]">auto_awesome</span>
                     {generando ? '…' : t('convertir.generarIA')}
@@ -158,10 +158,10 @@ export function ConvertTicketModal({
                 }
               >
                 <textarea
-                  rows={4}
+                  rows={12}
                   value={desc}
                   onChange={(e) => setDescripcion(e.target.value)}
-                  className="w-full border border-warm-border rounded-lg px-3 py-2.5 text-sm outline-none focus:border-navy resize-none"
+                  className="w-full border px-3 py-2.5 text-sm outline-none focus:border-navy resize-y min-h-[140px] leading-relaxed border-transparent bg-cream-1 rounded-xl"
                 />
               </Campo>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -169,7 +169,7 @@ export function ConvertTicketModal({
                   <select
                     value={prioridad}
                     onChange={(e) => setPrioridad(e.target.value as TicketPriority)}
-                    className="w-full border border-warm-border rounded-lg px-3 py-2.5 text-sm outline-none focus:border-navy"
+                    className="w-full border px-3 py-2.5 text-sm outline-none focus:border-navy border-transparent bg-cream-1 rounded-xl"
                   >
                     {(['alta', 'media', 'baja'] as TicketPriority[]).map((p) => (
                       <option key={p} value={p}>
@@ -182,7 +182,7 @@ export function ConvertTicketModal({
                   <select
                     value={asignadoA}
                     onChange={(e) => setAsignadoA(e.target.value)}
-                    className="w-full border border-warm-border rounded-lg px-3 py-2.5 text-sm outline-none focus:border-navy"
+                    className="w-full border px-3 py-2.5 text-sm outline-none focus:border-navy border-transparent bg-cream-1 rounded-xl"
                   >
                     {team
                       .filter((m) => m.data.activo)
@@ -194,9 +194,9 @@ export function ConvertTicketModal({
                   </select>
                 </Campo>
               </div>
-              <label className="flex items-center gap-2 text-[12px] text-ink-2">
+              <label className="flex items-center gap-2 text-[12px] text-chat-name">
                 <input type="checkbox" checked={publico} onChange={(e) => setPublico(e.target.checked)} />
-                <span className="msr text-[14px] text-warm-gray">public</span>
+                <span className="msr text-[14px] text-chat-name">public</span>
                 {t('convertir.ticketPublico')}
               </label>
             </>
@@ -205,17 +205,17 @@ export function ConvertTicketModal({
           {error && <div className="text-danger text-xs">{error}</div>}
         </div>
 
-        <div className="px-5 py-4 border-t border-cream-3 flex justify-end gap-2">
+        <div className="flex-none px-5 pt-3 pb-5 sm:px-7 flex justify-end gap-2">
           <button
             onClick={onClose}
-            className="text-[12.5px] font-semibold text-warm-gray px-4 py-2 rounded-lg hover:bg-cream-1"
+            className="text-[12.5px] font-semibold text-chat-name px-4 py-2 hover:bg-cream-1 rounded-full"
           >
             {t('convertir.cancelar')}
           </button>
           <button
             onClick={crear}
             disabled={busy || (adjuntar ? !ticketExistente : !asunto.trim())}
-            className="bg-navy text-white text-[12.5px] font-semibold px-4 py-2 rounded-lg hover:bg-navy-light disabled:opacity-50"
+            className="bg-navy text-white text-[12.5px] font-semibold px-4 py-2 hover:bg-navy-light disabled:opacity-50 rounded-full"
           >
             {busy ? '…' : t('convertir.crear', { numero: '' }).trim()}
           </button>
@@ -237,7 +237,7 @@ function Campo({
   return (
     <label className="flex flex-col gap-1.5">
       <span className="flex items-center justify-between">
-        <span className="text-[10.5px] font-bold tracking-wide text-warm-gray uppercase">{label}</span>
+        <span className="text-chat-name text-[13px] font-semibold">{label}</span>
         {accion}
       </span>
       {children}

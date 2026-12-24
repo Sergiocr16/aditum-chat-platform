@@ -24,12 +24,12 @@ const millis = (value: unknown) => (value as { toMillis?: () => number } | null 
 const shown = (value: WriteValue | undefined) => (value === null || value === undefined ? 'NULL' : String(value));
 
 const STATUS_TONE: Record<WriteProposal['status'], string> = {
-  proposed: 'text-ink-2',
-  superseded: 'text-warm-gray',
-  rehearsing: 'text-ink-2',
+  proposed: 'text-chat-name',
+  superseded: 'text-chat-name',
+  rehearsing: 'text-chat-name',
   rehearsed: 'text-ok-dark',
   rehearsal_failed: 'text-warn-dark',
-  executing: 'text-ink-2',
+  executing: 'text-chat-name',
   executed: 'text-ok-dark',
   aborted: 'text-warn-dark',
   unknown: 'text-danger',
@@ -55,21 +55,21 @@ function useFailure() {
   return { failed, busy, run };
 }
 
-const primary = 'h-[34px] rounded-lg bg-navy px-3.5 text-[13.5px] font-semibold text-white hover:bg-navy-light disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy';
-const secondary = 'h-[34px] rounded-lg border border-warm-border px-3.5 text-[13.5px] font-semibold text-ink hover:bg-cream-1 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy';
+const primary = 'h-[34px] bg-navy px-3.5 text-[13.5px] font-semibold text-white hover:bg-navy-light disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy rounded-full';
+const secondary = 'h-[34px] px-3.5 text-[13.5px] font-semibold text-chat-name disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy rounded-full bg-white hover:bg-cream-2';
 
 function Labeled({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <p className="text-[12px] font-semibold text-warm-gray">{label}</p>
-      <div className="mt-0.5 max-w-[70ch] whitespace-pre-wrap break-words text-[13.5px] leading-snug text-ink">{children}</div>
+      <p className="text-[12px] font-semibold text-chat-name">{label}</p>
+      <div className="mt-0.5 max-w-[70ch] whitespace-pre-wrap break-words text-[13.5px] leading-snug text-chat-name">{children}</div>
     </div>
   );
 }
 
 function SqlBlock({ proposal }: { proposal: WriteProposal }) {
   return (
-    <pre className="max-h-[260px] overflow-auto rounded-lg bg-cream-1 p-2.5 font-mono text-[11.5px] leading-relaxed text-ink">
+    <pre className="max-h-[260px] overflow-auto rounded-xl bg-white p-2.5 font-mono text-[12.5px] leading-relaxed text-chat-name">
       {proposal.operations.map(writeOperationSql).join('\n\n')}
     </pre>
   );
@@ -86,12 +86,12 @@ function RowChanges({ rows, requested }: { rows: WriteRowResult[]; requested: Wr
         const columns = row.op === 'insert' ? Object.keys(row.after) : row.changed;
         return (
           <li key={`${row.table}-${JSON.stringify(row.key)}`} className="min-w-0">
-            <p className="break-words font-mono text-[11.5px] font-semibold text-ink-2">
+            <p className="break-words font-mono text-[12.5px] font-semibold text-chat-name">
               {row.table} {JSON.stringify(row.key)}
             </p>
             <table className="mt-1 w-full table-fixed border-collapse text-left text-[12px]">
               <thead>
-                <tr className="text-warm-gray">
+                <tr className="text-chat-name">
                   <th className="w-[34%] py-0.5 pr-2 font-semibold">{t('wp.columna')}</th>
                   <th className="py-0.5 pr-2 font-semibold">{t('wp.antes')}</th>
                   <th className="py-0.5 font-semibold">{t('wp.despues')}</th>
@@ -102,10 +102,10 @@ function RowChanges({ rows, requested }: { rows: WriteRowResult[]; requested: Wr
                   <tr key={column} className="border-t border-cream-3 align-top">
                     <td className="break-words py-1 pr-2 font-mono">
                       {column}
-                      {!asked.has(column) && row.op === 'update' && <span className="block font-sans text-[11px] text-warm-gray">{t('wp.loCambioLaBase')}</span>}
+                      {!asked.has(column) && row.op === 'update' && <span className="block font-sans text-[12px] text-chat-name">{t('wp.loCambioLaBase')}</span>}
                     </td>
-                    <td className="break-words py-1 pr-2 font-mono text-ink-2">{row.op === 'insert' ? '' : shown(row.before?.[column])}</td>
-                    <td className="break-words py-1 font-mono font-semibold text-ink">{shown(row.after[column])}</td>
+                    <td className="break-words py-1 pr-2 font-mono text-chat-name">{row.op === 'insert' ? '' : shown(row.before?.[column])}</td>
+                    <td className="break-words py-1 font-mono font-semibold text-chat-name">{shown(row.after[column])}</td>
                   </tr>
                 ))}
               </tbody>
@@ -139,13 +139,13 @@ function Step({ n, state, title, children }: { n: number; state: 'done' | 'curre
       <span
         aria-hidden
         className={`mt-px flex h-[22px] w-[22px] flex-none items-center justify-center rounded-full text-[12px] font-bold ${
-          state === 'done' ? 'bg-ok-bg text-ok-dark' : state === 'current' ? 'bg-navy text-white' : 'bg-cream-2 text-warm-gray'
+          state === 'done' ? 'bg-ok-bg text-ok-dark' : state === 'current' ? 'bg-navy text-white' : 'bg-cream-2 text-chat-name'
         }`}
       >
         {state === 'done' ? <span className="msr text-[15px]">check</span> : n}
       </span>
       <div className="min-w-0 flex-1 pb-3">
-        <p className={`text-[13.5px] font-semibold leading-[22px] ${state === 'next' ? 'text-warm-gray' : 'text-ink'}`}>{title}</p>
+        <p className={`text-[13.5px] font-semibold leading-[22px] ${state === 'next' ? 'text-chat-name' : 'text-chat-name'}`}>{title}</p>
         {state === 'current' && <div className="mt-1.5 space-y-2.5">{children}</div>}
       </div>
     </li>
@@ -154,7 +154,7 @@ function Step({ n, state, title, children }: { n: number; state: 'done' | 'curre
 
 function ConfirmCheck({ label, busy, onConfirm }: { label: string; busy: boolean; onConfirm(): void }) {
   return (
-    <label className="flex cursor-pointer items-start gap-2 text-[13.5px] font-semibold text-ink">
+    <label className="flex cursor-pointer items-start gap-2 text-[13.5px] font-semibold text-chat-name">
       <input type="checkbox" checked={false} disabled={busy} onChange={onConfirm} className="mt-[3px] h-4 w-4 flex-none accent-[var(--color-navy)]" />
       <span>{label}</span>
     </label>
@@ -173,7 +173,7 @@ function Approval({ ids, proposal, email }: { ids: { investigationId: string; pr
   const live = approval && Date.now() - millis(approval.startedAt) < APPROVAL_WINDOW_MS && approval.hash === hash;
   const mine = live && approval.by.uid === agent?.uid;
   const phrase = writeConfirmationPhrase(proposal.operations);
-  if (live && !mine) return <p className="text-[13.5px] text-ink-2">{t('wp.otroAprobando', { name: approval.by.nombre })}</p>;
+  if (live && !mine) return <p className="text-[13.5px] text-chat-name">{t('wp.otroAprobando', { name: approval.by.nombre })}</p>;
 
   const current = mine ? approval.step + 1 : 1;
   const state = (n: number) => (n < current ? 'done' : n === current ? 'current' : 'next');
@@ -187,7 +187,7 @@ function Approval({ ids, proposal, email }: { ids: { investigationId: string; pr
           <Labeled label={t('wp.consecuencia')}>{proposal.consequence}</Labeled>
           <ul className="space-y-0.5">
             {proposal.consequenceEvidence.map((e) => (
-              <li key={`${e.path}:${e.startLine}`} className="break-all font-mono text-[11.5px] text-ink-2">
+              <li key={`${e.path}:${e.startLine}`} className="break-all font-mono text-[12.5px] text-chat-name">
                 {e.path}:{e.startLine}
               </li>
             ))}
@@ -206,30 +206,30 @@ function Approval({ ids, proposal, email }: { ids: { investigationId: string; pr
             className="space-y-2"
             autoComplete="off"
           >
-            <label className="block text-[12.5px] text-ink-2">
-              {t('wp.escribi')} <span className="select-all font-mono font-semibold text-ink">{phrase}</span>
+            <label className="block text-[12.5px] text-chat-name">
+              {t('wp.escribi')} <span className="select-all font-mono font-semibold text-chat-name">{phrase}</span>
               <input
                 value={typed}
                 onChange={(e) => setTyped(e.target.value)}
                 spellCheck={false}
                 autoComplete="off"
-                className="mt-1 block w-full rounded-lg border border-warm-border px-2.5 py-2 font-mono text-[13px] text-ink outline-none focus:border-navy"
+                className="mt-1 block w-full border px-2.5 py-2 font-mono text-[13px] text-chat-name outline-none focus:border-navy border-transparent bg-white rounded-xl"
               />
             </label>
-            <label className="block text-[12.5px] text-ink-2">
+            <label className="block text-[12.5px] text-chat-name">
               {t('wp.tuContrasena', { email: email ?? '' })}
               <input
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 autoComplete="current-password"
-                className="mt-1 block w-full rounded-lg border border-warm-border px-2.5 py-2 text-[13px] text-ink outline-none focus:border-navy"
+                className="mt-1 block w-full border px-2.5 py-2 text-[13px] text-chat-name outline-none focus:border-navy border-transparent bg-white rounded-xl"
               />
             </label>
             <button
               type="submit"
               disabled={busy || typed.trim() !== phrase || !password}
-              className="h-[36px] rounded-lg bg-danger px-3.5 text-[13.5px] font-semibold text-white hover:brightness-110 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger"
+              className="h-[36px] bg-danger px-3.5 text-[13.5px] font-semibold text-white hover:brightness-110 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger rounded-full"
             >
               {busy ? t('wp.aplicando') : t('wp.correr')}
             </button>
@@ -238,7 +238,7 @@ function Approval({ ids, proposal, email }: { ids: { investigationId: string; pr
       </ol>
       {failed && <p className="mb-2 text-[12.5px] leading-snug text-warn-dark">{failed}</p>}
       {mine && (
-        <button onClick={() => void run(() => cancelWriteApproval(ids))} disabled={busy} className="text-[12.5px] font-semibold text-warm-gray underline underline-offset-2 hover:text-ink touch:min-h-10">
+        <button onClick={() => void run(() => cancelWriteApproval(ids))} disabled={busy} className="text-[12.5px] font-semibold text-chat-name underline underline-offset-2 hover:text-navy touch:min-h-10">
           {t('wp.cancelarAprobacion')}
         </button>
       )}
@@ -270,16 +270,16 @@ function ProposalCard({ investigationId, row, canFollowUp }: { investigationId: 
     );
 
   return (
-    <section aria-label={t('wp.titulo')} className="rounded-[10px] border border-warm-border px-3.5 py-3">
+    <section aria-label={t('wp.titulo')} className="rounded-2xl bg-cream-1 px-4 py-3.5">
       <header className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-        <h4 className="text-[14px] font-semibold text-ink">{proposal.reverseOf ? t('wp.tituloReversa') : t('wp.titulo')}</h4>
+        <h4 className="text-[14px] font-semibold text-chat-name">{proposal.reverseOf ? t('wp.tituloReversa') : t('wp.titulo')}</h4>
         <span className={`text-[12.5px] font-semibold ${STATUS_TONE[status]}`}>{t(`wp.estado.${status}`)}</span>
       </header>
       <div className="space-y-3">
         {proposal.conclusion === 'hypothesis' && (
-          <p role="note" className="rounded-[10px] bg-warn-bg px-3 py-2 text-[13px] font-semibold leading-snug text-warn-dark">{t('wp.hipotesis')}</p>
+          <p role="note" className="rounded-2xl bg-warn-bg px-3 py-2 text-[13px] font-semibold leading-snug text-warn-dark">{t('wp.hipotesis')}</p>
         )}
-        <p className="max-w-[70ch] whitespace-pre-wrap break-words text-[13.5px] leading-snug text-ink">{proposal.reason}</p>
+        <p className="max-w-[70ch] whitespace-pre-wrap break-words text-[13.5px] leading-snug text-chat-name">{proposal.reason}</p>
         <SqlBlock proposal={proposal} />
 
         {status === 'proposed' && (
@@ -289,22 +289,22 @@ function ProposalCard({ investigationId, row, canFollowUp }: { investigationId: 
               writes ? (
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   {rehearseButton(t('wp.ensayar'))}
-                  <p className="text-[12.5px] text-warm-gray">{t('wp.ensayarAyuda')}</p>
+                  <p className="text-[12.5px] text-chat-name">{t('wp.ensayarAyuda')}</p>
                 </div>
               ) : (
-                <p className="text-[13px] text-warm-gray">{t('wp.apagadas')}</p>
+                <p className="text-[13px] text-chat-name">{t('wp.apagadas')}</p>
               )
             ) : (
-              <p className="text-[13px] text-warm-gray">{t('wp.soloAdmins')}</p>
+              <p className="text-[13px] text-chat-name">{t('wp.soloAdmins')}</p>
             )}
           </>
         )}
 
-        {status === 'rehearsing' && <p className="text-[13.5px] text-ink-2">{t('wp.ensayando')}</p>}
+        {status === 'rehearsing' && <p className="text-[13.5px] text-chat-name">{t('wp.ensayando')}</p>}
 
         {status === 'rehearsal_failed' && (
           <>
-            <p className="break-words rounded-lg bg-warn-bg px-3 py-2 text-[13px] leading-snug text-warn-dark">{proposal.error}</p>
+            <p className="break-words rounded-xl bg-warn-bg px-3 py-2 text-[13px] leading-snug text-warn-dark">{proposal.error}</p>
             <div className="flex flex-wrap gap-2">
               {canFollowUp && (
                 <button
@@ -328,20 +328,20 @@ function ProposalCard({ investigationId, row, canFollowUp }: { investigationId: 
             {isAdmin ? (
               <Approval ids={ids} proposal={proposal} email={agent?.user.email ?? undefined} />
             ) : (
-              <p className="text-[13px] text-warm-gray">{t('wp.soloAdmins')}</p>
+              <p className="text-[13px] text-chat-name">{t('wp.soloAdmins')}</p>
             )}
           </>
         )}
 
-        {status === 'executing' && <p className={`text-[13.5px] ${executingSilent ? 'text-warn-dark' : 'text-ink-2'}`}>{executingSilent ? t('wp.sinNoticias') : t('wp.aplicando')}</p>}
+        {status === 'executing' && <p className={`text-[13.5px] ${executingSilent ? 'text-warn-dark' : 'text-chat-name'}`}>{executingSilent ? t('wp.sinNoticias') : t('wp.aplicando')}</p>}
 
         {status === 'executed' && execution && (
           <>
-            <p className="flex flex-wrap items-center gap-x-1.5 rounded-lg bg-ok-bg px-3 py-2 text-[13.5px] font-semibold text-ok-dark">
+            <p className="flex flex-wrap items-center gap-x-1.5 rounded-xl bg-ok-bg px-3 py-2 text-[13.5px] font-semibold text-ok-dark">
               <span aria-hidden className="msr text-[17px]">check_circle</span>
               {t('wp.aplicado', { name: execution.by.nombre, when: fmtFecha(execution.finishedAt, true) })}
             </p>
-            {execution.detail && <p className="text-[12.5px] text-ink-2">{execution.detail}</p>}
+            {execution.detail && <p className="text-[12.5px] text-chat-name">{execution.detail}</p>}
             {execution.rows && <RowChanges rows={execution.rows} requested={proposal.operations} />}
             <Labeled label={t('wp.cache')}>{proposal.cache}</Labeled>
             {execution.reversal && <ReversalNote reversal={execution.reversal} />}
@@ -355,7 +355,7 @@ function ProposalCard({ investigationId, row, canFollowUp }: { investigationId: 
 
         {status === 'aborted' && (
           <>
-            <p className="break-words rounded-lg bg-warn-bg px-3 py-2 text-[13px] leading-snug text-warn-dark">
+            <p className="break-words rounded-xl bg-warn-bg px-3 py-2 text-[13px] leading-snug text-warn-dark">
               {t('wp.noSeAplico')} {execution?.detail}
             </p>
             {rehearseButton(t('wp.ensayarDeNuevo'))}
@@ -364,7 +364,7 @@ function ProposalCard({ investigationId, row, canFollowUp }: { investigationId: 
 
         {status === 'unknown' && (
           <>
-            <p className="break-words rounded-lg bg-danger-bg px-3 py-2 text-[13px] font-semibold leading-snug text-danger">{execution?.detail ?? t('wp.desconocido')}</p>
+            <p className="break-words rounded-xl bg-danger-bg px-3 py-2 text-[13px] font-semibold leading-snug text-danger">{execution?.detail ?? t('wp.desconocido')}</p>
             {execution?.rows && <RowChanges rows={execution.rows} requested={proposal.operations} />}
           </>
         )}
@@ -391,7 +391,7 @@ export function WriteProposals({ id, report, canFollowUp }: { id: string; report
   return (
     <div className="mt-4 space-y-3">
       {problems.length > 0 && (
-        <div className="rounded-[10px] bg-warn-bg px-3.5 py-2.5 text-[13px] leading-snug text-warn-dark">
+        <div className="rounded-2xl bg-warn-bg px-3.5 py-2.5 text-[13px] leading-snug text-warn-dark">
           <p className="font-semibold">{t('wp.noLlego')}</p>
           <ul className="mt-1 list-disc pl-4">
             {problems.map((problem) => <li key={problem} className="break-words">{problem}</li>)}
@@ -403,14 +403,14 @@ export function WriteProposals({ id, report, canFollowUp }: { id: string; report
       ))}
       {replaced.length > 0 && (
         <details className="group">
-          <summary className="flex cursor-pointer list-none items-center gap-1.5 text-[12.5px] font-semibold text-warm-gray hover:text-ink touch:min-h-10 [&::-webkit-details-marker]:hidden">
+          <summary className="flex cursor-pointer list-none items-center gap-1.5 text-[12.5px] font-semibold text-chat-name hover:text-navy touch:min-h-10 [&::-webkit-details-marker]:hidden">
             <span aria-hidden className="msr text-[16px] transition-transform duration-150 group-open:rotate-90">chevron_right</span>
             {t(replaced.length === 1 ? 'wp.reemplazadaUna' : 'wp.reemplazadas', { n: replaced.length })}
           </summary>
           <div className="mt-2 space-y-2.5 pl-1">
             {replaced.map((row) => (
               <div key={row.id}>
-                <p className="mb-1 text-[12.5px] text-ink-2">{row.data.reason}</p>
+                <p className="mb-1 text-[12.5px] text-chat-name">{row.data.reason}</p>
                 <SqlBlock proposal={row.data} />
               </div>
             ))}

@@ -8,7 +8,9 @@ Next.js 15 **App Router** + React 19 + **Tailwind CSS 4**. Deployed as a **stati
 ```
 src/app/            Routes. Route group (console)/ is wrapped by <Shell>; login/ sits outside it.
                     Console pages: inbox, tickets, investigaciones, contactos, bot, reportes, configuracion.
-src/components/     Shell, ConversationView, VisorAdjuntos (fullscreen image/PDF lightbox),
+src/components/     Shell, MainNav (Aditum App's menu in plum: floating rail on desktop, bottom bar + "More"
+                    sheet on phones; styles are `.nav-*` in globals.css), NavPanel (its white second panel:
+                    site, menu search and the section's options), ConversationView, VisorAdjuntos (fullscreen image/PDF lightbox),
                     ContextPanel/GroupContextPanel, ResolveModal, ConvertTicketModal,
                     TicketDetailModal, TagAssign, chips, ResizeHandle,
                     config/* (SitiosTab, WidgetConfigTab, SlaConfigTab, EquipoTab, EtiquetasTab,
@@ -31,12 +33,26 @@ src/lib/            firebase.ts (SDK + emulator wiring), auth.tsx, i18n.ts, soun
   for the agent profile. Agents carry custom claims `{ kind:'agent', rol:'admin'|'agente' }` set
   server-side by the `manageTeam` function. Language is `team/{uid}.idioma`.
 - **i18n** via `lib/i18n.ts` — `useT()`; every user-facing string goes through it (es/en, voseo).
+- **Menu options** (`lib/nav.tsx`): what the white panel lists for each section is a view of its page (inbox
+  filter, ticket status, settings tab…). Add them in `navOptions`; the page reads its own with `useSectionView`,
+  and hides its duplicate control when `usePanelFixed()`. The panel sits beside the page from 1440px, and floats
+  over it below that. The inbox is different: its panel holds the filters and the chats themselves, which the page
+  renders there through `slots`, so it's fixed on every desktop width. Collapsing it hides the chats too (the
+  rail's » brings them back); only phones have the list in the page. Rows follow WhatsApp's list (name, last
+  message, tags): ✓✓ on an agent's message means the contact opened the chat since, from its `unread` counter.
 - **Styling:** Tailwind 4 with the `@theme` tokens in `src/app/globals.css`. **The console brand
   is plum `#2C1C2C`** (Jul 2026 rebrand): the `navy*` token NAMES are historic, their VALUES are
   plum — don't rename them and don't reintroduce blue. The widget keeps corporate navy. **No
   teal.** Prefer the existing token classes (navy/cream/warm-gray/ok/warn/ai). Material Symbols
   via `.msr`. Chart colors in reportes: series `#7D4A82` (CVD-validated), meta gold `#E3A93C`,
   bot `#7A4FB3`.
+- **Lists** (`.tb-*` in `globals.css`): Aditum App's standard list screen in plum (heading, card with count, filters,
+  table, "Load more"). Below 960px each row becomes a card by CSS alone, so every data cell needs its `data-label`.
+  Used by Tickets and Contactos.
+- **Look of every page:** content sits in white cards (20px corners, `--card-shadow`) under a `PageHero` heading. Fields and
+  secondary buttons are filled (`bg-cream-1`, or white inside a cream block) instead of outlined, buttons are pills, body text
+  is `text-chat-name` and labels are never in capitals. Only Tickets' table keeps its capitals, as in Aditum App; other lists add
+  `.tb-plain`.
 - **Continuous thread (segmented):** the inbox stitches all of a contact's `directa` segments
   (`useContactThread`) or a client's `grupo` segments (`useGroupThread`) into one scroll — a live
   listener on the most-recent conversation + static paginated history, deduped by `convId+msgId`.
@@ -45,7 +61,14 @@ src/lib/            firebase.ts (SDK + emulator wiring), auth.tsx, i18n.ts, soun
   contact; "Resueltas" shows the latest resolved segment only, excluding bot cycles — those live
   under the Bot filter). `refrescarConversacion(convId)` re-reads a non-active segment's
   block (used after creating a ticket from an old conversation, via `ConversationView.refrescarYVer`).
-- **Message actions** (`ConversationView` `Burbuja`): the menu has react / reply (quote +
+- **Chat bubbles** (`Burbuja`) follow WhatsApp: no avatars, a tail (`.chat-tail-*`) on the first of a run from the same
+  person, and the time on the text's last line. ✓✓ comes from the contact's `unread` counter (`mensajesVistos`). On
+  desktop the conversation and the context panel are cards (`.chat-card*`) that share the menu panel's `--card-shadow`; so is
+  the Investigar panel when it sits beside the chat (`.chat-split`). `ResizeHandle` is the 10px gap between two cards.
+- **Message box:** a card floating over the chat background (`.chat-doodle-bg` wraps thread and box): text on top,
+  attach / emoji / `ModoRespuesta` (reply or internal note) and Investigar / send below. `EmojiPicker` (`.emo`) floats over it; the widget has its
+  twin, so change both. Chats (rows, conversation, picker) use `font-chat` (Roboto); the rest keeps Instrument Sans.
+- **Message actions** (`ConversationView` `Burbuja`): the menu (`MessageMenu`, `.mm`, twin of the widget's `.ac-mm`: change both) has reactions with any emoji / reply (quote +
   `irAMensaje` jump) / copy / **edit** (own messages; `agentEditMessage` stores `textoAnterior`,
   shown on hover). Desktop opens it via the hover chevron; **touch devices (`hover: none`) open it
   by tapping the bubble** (inner links/buttons keep their own tap) and it anchors left/right by
@@ -57,7 +80,8 @@ src/lib/            firebase.ts (SDK + emulator wiring), auth.tsx, i18n.ts, soun
   `position: fixed` — `absolute` gets clipped by the panel's `overflow-y-auto`. Ticket detail (`TicketDetailModal`) stages ALL edits (title, description, estado,
   assignee, priority, visibility) and applies them only on **Save** behind a confirm modal, logging
   each as a `historial` event; internal notes are editable (`updateTicketNote`). The context panels
-  (`ContextPanel` / `GroupContextPanel`) use `PanelLista` + `ConvHistorialRow` + `TicketCard`.
+  (`ContextPanel` / `GroupContextPanel`) use `PanelLista.tsx`: `PanelProfile`, `PanelSection`, `PanelLista` + `ConvHistorialRow` + `TicketCard` (soft
+  rounded blocks without lines, black text, titles never in capitals).
 
 - **Production writes** (`WriteProposal.tsx`, `lib/data-writes.ts`): under a report, the change Claude proposed. Admins rehearse it and go through three steps in the page (no modals), the last one with a typed phrase and their password via `reauthenticateWithCredential`. All checks are server-side (`stepProblem` in functions); this only shows the state. Connection, permissions, switch and log are in `AnalizadorTab`, where installing on the Pi asks for the password the same way (`confirmPassword` in `lib/auth.tsx`).
 - **Investigations** (`InvestigationPanel`, mounted by `ConversationView`) open from the "Investigar" button next

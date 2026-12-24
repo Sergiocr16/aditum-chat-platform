@@ -1,14 +1,17 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { Conversation } from '@aditum-chat/shared';
 import { categoryLabel, conversationStatusLabels } from '@aditum-chat/shared';
 import { useAuth } from '@/lib/auth';
 import { useT } from '@/lib/i18n';
+import { useNavViews, useSectionView } from '@/lib/nav';
 import { useMobileTopbar, useSiteFilter } from '@/components/Shell';
 import {
   collapseByContact,
-  fmtRelativo,
+  destinosNoLeidos,
+  fmtFechaChat,
   iniciales,
   useConversations,
   useDoc,
@@ -16,7 +19,7 @@ import {
   type InboxFiltro,
   type InboxRow,
 } from '@/lib/data';
-import { ConversationView, type ConversationViewHandle } from '@/components/ConversationView';
+import { CHAT_MIN_WIDTH, ConversationView, type ConversationViewHandle } from '@/components/ConversationView';
 import { ContextPanel } from '@/components/ContextPanel';
 import { GroupContextPanel } from '@/components/GroupContextPanel';
 import { ResizeHandle, useColumnWidth, useMediaQuery } from '@/components/ResizeHandle';
@@ -35,7 +38,9 @@ export default function InboxPage() {
   const { agent } = useAuth();
   const t = useT();
   const { siteId } = useSiteFilter();
-  const [filtro, setFiltro] = useState<InboxFiltro>('todas');
+  const [filtro, setFiltro] = useSectionView<InboxFiltro>('/inbox');
+  // Con el panel del menú fijo, la lista de chats va adentro de él y no en una columna propia.
+  const { panelFixed: panelFijo, slots } = useNavViews();
   const [selId, setSelId] = useState<string | null>(null);
   const [scrollAOrigen, setScrollAOrigen] = useState<string | null>(null);
   // Viene de la página de Investigaciones (/inbox?c=<convId>&inv=<id>).
@@ -107,7 +112,8 @@ export default function InboxPage() {
     setCtxColapsado(localStorage.getItem('aditum-chat-ctx-colapsado') === 'on');
   }, []);
   function toggleCtxColapsado() {
-    const next = !ctxColapsado;
+    // With Investigar open, the button hides the side panel altogether.
+    const next = investigando || !ctxColapsado;
     setCtxColapsado(next);
     localStorage.setItem('aditum-chat-ctx-colapsado', next ? 'on' : 'off');
   }
@@ -116,10 +122,9 @@ export default function InboxPage() {
   // montar para evitar mismatch de hidratación con el export estático.
   const [montado, setMontado] = useState(false);
   useEffect(() => setMontado(true), []);
-  const esMd = useMediaQuery('(min-width: 768px)');
   const esLg = useMediaQuery('(min-width: 1024px)');
-  const lista = useColumnWidth('aditum-inbox-lista', 340, 260, 560);
-  const contexto = useColumnWidth('aditum-inbox-contexto', 280, 220, 460);
+  // One width for the context panel and Investigar, which take each other's place.
+  const contexto = useColumnWidth('aditum-inbox-panel', 400, 340, 760);
   const esDirectaCtx = !!(sel && sel.data.tipo === 'directa' && sel.data.contactId);
   const esGrupoCtx = !!(sel && sel.data.tipo === 'grupo');
   const mostrarCtx = esDirectaCtx || esGrupoCtx;
@@ -158,78 +163,97 @@ export default function InboxPage() {
     return () => clearTimeout(id);
   }, [scrollAOrigen, sel]);
 
+  const contador = <>· {t('inbox.abiertas', { n: abiertas })}</>;
+  const botonSonido = (
+    <button
+      onClick={toggleSonido}
+      title={sonido ? 'Silenciar notificaciones' : 'Activar sonido'}
+      className={`msr text-[18px] ${sonido ? 'text-navy' : 'text-warm-gray-3'}`}
+    >
+      {sonido ? 'notifications_active' : 'notifications_off'}
+    </button>
+  );
+  const filtros = (
+    <div className="flex flex-wrap gap-1.5">
+      {FILTROS.map((f) => (
+        <button
+          key={f.key}
+          onClick={() => setFiltro(f.key)}
+          className={`flex items-center gap-1 text-[12.5px] font-semibold px-2.5 py-1 rounded-full border transition-colors ${
+            filtro === f.key
+              ? 'bg-navy border-navy text-white'
+              : 'bg-cream-1 border-transparent text-chat-name hover:bg-cream-2'
+          }`}
+        >
+          {f.icon && <span className="msr text-[14px]">{f.icon}</span>}
+          {t(f.msg)}
+        </button>
+      ))}
+    </div>
+  );
+  const chats = (
+    <div className="flex-1 overflow-y-auto px-2 pb-2">
+      {filas.map((r) => (
+        <ConversationRow
+          key={r.conv.id}
+          row={r}
+          activa={r.conv.id === selId}
+          siteNombre={siteNombre[r.conv.data.siteId] ?? r.conv.data.siteId}
+          idioma={idioma}
+          uid={agent?.uid}
+          onClick={() => setSelId(r.conv.id)}
+          t={t}
+        />
+      ))}
+      {filas.length === 0 && (
+        <div className="p-6 text-sm text-chat-name text-center">—</div>
+      )}
+    </div>
+  );
+
   return (
     <div className="flex h-full">
-      {/* Lista de conversaciones — en móvil se oculta al abrir una conversación */}
-      <section
-        className={`${sel ? 'hidden md:flex' : 'flex'} flex-col w-full ${
-          montado ? 'md:w-auto' : 'md:w-[340px]'
-        } flex-none bg-white`}
-        style={montado && esMd ? { width: lista.width } : undefined}
-      >
-        <header className="px-4 pt-4 pb-2">
-          <h1 className="text-[15px] font-bold flex items-center">
-            <span className="flex-1">
-              Inbox{' '}
-              <span className="text-warm-gray font-medium">
-                · {t('inbox.abiertas', { n: abiertas })}
-              </span>
-            </span>
-            <button
-              onClick={toggleSonido}
-              title={sonido ? 'Silenciar notificaciones' : 'Activar sonido'}
-              className={`msr text-[18px] ${sonido ? 'text-navy' : 'text-warm-gray-3'}`}
-            >
-              {sonido ? 'notifications_active' : 'notifications_off'}
-            </button>
-          </h1>
-          <div className="flex gap-1.5 mt-3 flex-wrap">
-            {FILTROS.map((f) => (
-              <button
-                key={f.key}
-                onClick={() => setFiltro(f.key)}
-                className={`flex items-center gap-1 text-[11.5px] font-semibold px-2.5 py-1 rounded-full border transition-colors ${
-                  filtro === f.key
-                    ? 'bg-navy border-navy text-white'
-                    : 'bg-white border-warm-border text-warm-gray hover:border-navy'
-                }`}
-              >
-                {f.icon && <span className="msr text-[14px]">{f.icon}</span>}
-                {t(f.msg)}
-              </button>
-            ))}
-          </div>
-        </header>
-        <div className="flex-1 overflow-y-auto">
-          {filas.map((r) => (
-            <ConversationRow
-              key={r.conv.id}
-              row={r}
-              activa={r.conv.id === selId}
-              siteNombre={siteNombre[r.conv.data.siteId] ?? r.conv.data.siteId}
-              idioma={idioma}
-              onClick={() => setSelId(r.conv.id)}
-              t={t}
-            />
-          ))}
-          {filas.length === 0 && (
-            <div className="p-6 text-sm text-warm-gray-2 text-center">—</div>
-          )}
-        </div>
-      </section>
+      {panelFijo &&
+        slots.title &&
+        createPortal(
+          <>
+            <span className="min-w-0 flex-1 truncate pt-1 text-[13px] font-medium text-chat-name">{contador}</span>
+            {botonSonido}
+          </>,
+          slots.title,
+        )}
+      {panelFijo &&
+        slots.body &&
+        createPortal(
+          <>
+            <div className="flex-none px-4 pb-3">{filtros}</div>
+            {chats}
+          </>,
+          slots.body,
+        )}
 
-      {/* Divisor arrastrable lista ↔ conversación (escritorio) */}
-      {montado && esMd && (
-        <ResizeHandle
-          className="hidden md:block"
-          onStart={(e) => lista.startDrag(e, 1)}
-          onReset={lista.reset}
-        />
+      {/* Móvil: la lista ocupa la pantalla hasta abrir una conversación. En escritorio vive solo en el
+          panel del menú: si lo contraen, se va con él. */}
+      {!panelFijo && (
+        <section
+          className={`${sel ? 'hidden' : 'flex'} w-full flex-none flex-col bg-white md:hidden`}
+        >
+          <header className="px-4 pt-4 pb-2">
+            <h1 className="mb-3 flex items-center text-[15px] font-bold">
+              <span className="flex-1">
+                Inbox <span className="font-medium text-chat-name">{contador}</span>
+              </span>
+              {botonSonido}
+            </h1>
+            {filtros}
+          </header>
+          {chats}
+        </section>
       )}
 
       {/* Conversación activa — en móvil ocupa toda la pantalla */}
       <section
-        className={`${sel ? 'flex' : 'hidden md:flex'} flex-1 min-w-0 flex-col bg-cream-1`}
+        className={`${sel ? 'chat-card flex' : 'hidden md:flex'} ${panelFijo ? '' : 'chat-card-first'} flex-1 min-w-0 lg:min-w-[320px] flex-col bg-cream-1`}
       >
         {sel ? (
           <ConversationView
@@ -239,8 +263,9 @@ export default function InboxPage() {
             onBack={() => setSelId(null)}
             onOpenConversation={setSelId}
             onOpenContext={mostrarCtx ? () => setCtxAbierto(true) : undefined}
-            ctxColapsado={ctxColapsado}
-            onToggleCtx={mostrarCtx && !investigando ? toggleCtxColapsado : undefined}
+            ctxColapsado={ctxColapsado && !investigando}
+            onToggleCtx={mostrarCtx ? toggleCtxColapsado : undefined}
+            anchoPanel={contexto}
             onInvestigarChange={setInvestigando}
             investigacionId={investigacionLink?.convId === sel.id ? investigacionLink.id : null}
           />
@@ -252,8 +277,12 @@ export default function InboxPage() {
       {/* Divisor arrastrable conversación ↔ contexto (pantallas anchas) */}
       {montado && esLg && mostrarCtx && !ctxOculto && (
         <ResizeHandle
-          className="hidden lg:block"
-          onStart={(e) => contexto.startDrag(e, -1)}
+          className="-ml-2.5 hidden lg:flex"
+          onStart={(e) => {
+            const chat = e.currentTarget.previousElementSibling?.clientWidth ?? 0;
+            const panel = e.currentTarget.nextElementSibling?.clientWidth ?? 0;
+            contexto.startDrag(e, -1, chat + panel - CHAT_MIN_WIDTH);
+          }}
           onReset={contexto.reset}
         />
       )}
@@ -305,26 +334,26 @@ function InboxVacio({ filas, t }: { filas: InboxRow[]; t: ReturnType<typeof useT
     <div className="flex-1 flex items-center justify-center">
       <div className="flex flex-col items-center text-center px-6">
         <div className="relative">
-          <div className="h-16 w-16 rounded-full bg-white border border-cream-3 shadow-card flex items-center justify-center">
-            <span className="msr text-[28px] text-warm-gray-2">forum</span>
+          <div className="h-16 w-16 rounded-full bg-white flex items-center justify-center rounded-[20px] shadow-[var(--card-shadow)]">
+            <span className="msr text-[28px] text-chat-name">forum</span>
           </div>
           {sinLeer > 0 && (
-            <span className="absolute -top-0.5 -right-0.5 h-[18px] min-w-[18px] px-1 rounded-full bg-navy text-white text-[10px] font-bold flex items-center justify-center">
+            <span className="absolute -top-0.5 -right-0.5 h-[18px] min-w-[18px] px-1 rounded-full bg-navy text-white text-[12px] font-bold flex items-center justify-center">
               {sinLeer}
             </span>
           )}
         </div>
-        <div className="mt-4 text-[14px] font-bold text-ink">{t('inbox.vacioTitulo')}</div>
-        <div className="mt-1 text-[12px] text-warm-gray max-w-[250px] leading-relaxed">
+        <div className="mt-4 text-[14px] font-bold text-chat-name">{t('inbox.vacioTitulo')}</div>
+        <div className="mt-1 text-[12px] text-chat-name max-w-[250px] leading-relaxed">
           {t('inbox.vacioSub')}
         </div>
         {abiertas > 0 && (
           <div className="mt-4 flex gap-1.5">
-            <span className="text-[11px] font-semibold text-ink-2 bg-white border border-cream-3 rounded-full px-2.5 py-1">
+            <span className="text-[12px] font-semibold text-chat-name bg-white rounded-full shadow-card px-2.5 py-1">
               {t('inbox.vacioAbiertas', { n: abiertas })}
             </span>
             {sinLeer > 0 && (
-              <span className="text-[11px] font-semibold text-navy bg-tag-blue-bg rounded-full px-2.5 py-1">
+              <span className="text-[12px] font-semibold text-navy bg-tag-blue-bg rounded-full px-2.5 py-1">
                 {t('inbox.vacioSinLeer', { n: sinLeer })}
               </span>
             )}
@@ -335,11 +364,13 @@ function InboxVacio({ filas, t }: { filas: InboxRow[]; t: ReturnType<typeof useT
   );
 }
 
+/** One chat, laid out like WhatsApp's list: name and date, last message, and its tags underneath. */
 function ConversationRow({
   row,
   activa,
   siteNombre,
   idioma,
+  uid,
   onClick,
   t,
 }: {
@@ -347,78 +378,85 @@ function ConversationRow({
   activa: boolean;
   siteNombre: string;
   idioma: 'es' | 'en';
+  uid?: string;
   onClick(): void;
   t: ReturnType<typeof useT>;
 }) {
   const c = row.conv.data;
   const grupo = c.tipo === 'grupo';
   const nombre = grupo ? (c.groupName ?? c.clientNombre ?? 'Equipo') : (c.contactNombre ?? '—');
-  const unreadAgentes = row.unreadTotal;
+  const sinLeer = row.unreadTotal;
+  const ultimo = c.lastMessage;
+  const deAgente = ultimo?.senderTipo === 'agent';
+  // The widget sets the contact's counter back to 0 when they open the chat.
+  const visto = deAgente && destinosNoLeidos(row.conv).every((d) => !c.unread?.[d]);
+  // The contact's own name is already the row's title, so only the others are named.
+  const autor =
+    deAgente && ultimo.senderId === uid
+      ? t('inbox.tu')
+      : grupo || deAgente
+        ? ultimo?.senderNombre?.split(' ')[0]
+        : undefined;
+  const origen = !grupo && c.groupName ? c.groupName : siteNombre;
+  const lugar = grupo ? siteNombre : c.clientNombre || origen;
+  const detalle = grupo
+    ? t('inbox.participantes', { n: (c.participantes?.length ?? 1) - 1 })
+    : [c.clientNombre, origen].filter(Boolean).join(' · ');
 
   return (
     <button
       onClick={onClick}
-      className={`w-full text-left px-4 py-3 border-b border-cream-3 flex gap-2.5 transition-colors ${
-        activa ? 'bg-info-bg' : 'hover:bg-cream-0'
+      title={detalle}
+      className={`flex w-full items-center gap-[15px] rounded-xl px-2.5 py-3 text-left font-chat transition-colors ${
+        activa ? 'bg-navy/10' : 'hover:bg-black/[0.04]'
       }`}
     >
       <div
-        className={`h-9 w-9 rounded-full flex-none flex items-center justify-center text-[11px] font-bold ${
-          grupo ? 'bg-navy text-white' : 'bg-cream-3 text-ink-2'
+        className={`flex h-12 w-12 flex-none items-center justify-center rounded-full text-[15px] font-medium ${
+          grupo ? 'bg-ai-bg text-ai' : 'bg-cream-3 text-chat-name'
         }`}
       >
-        {grupo ? <span className="msr text-[18px]">groups</span> : iniciales(nombre)}
+        {grupo ? <span className="msr msr-fill text-[24px]">group</span> : iniciales(nombre)}
       </div>
-      <div className="flex-1 min-w-0">
+      <div className="min-w-0 flex-1">
         <div className="flex items-baseline gap-2">
-          <span className="text-[13px] font-semibold truncate flex-1">{nombre}</span>
-          <span className="text-[10.5px] text-warm-gray-2 flex-none">
-            {fmtRelativo(c.lastMessage?.at ?? c.updatedAt)}
+          <span className="flex-1 truncate text-[16px] leading-[21px] text-chat-name">{nombre}</span>
+          <span className={`flex-none text-[12px] ${sinLeer > 0 ? 'font-medium text-navy' : 'text-chat-text'}`}>
+            {fmtFechaChat(ultimo?.at ?? c.updatedAt, idioma, t('inbox.ayer'))}
           </span>
         </div>
-        <div className="text-[11px] text-warm-gray truncate">
-          {grupo
-            ? `${(c.participantes?.length ?? 1) - 1} administradores + soporte`
-            : (c.clientNombre ?? '')}
-        </div>
-        <div className="flex items-center gap-1.5 mt-1">
-          {c.estado === 'bot' && <span className="msr text-[13px] text-ai">smart_toy</span>}
-          <span className="text-[11.5px] text-warm-gray-2 truncate flex-1">
-            {c.lastMessage
-              ? `${c.lastMessage.senderNombre ? c.lastMessage.senderNombre.split(' ')[0] + ': ' : ''}${c.lastMessage.texto}`
-              : ''}
-          </span>
-          {unreadAgentes > 0 && (
-            <span className="flex-none min-w-[18px] h-[18px] px-1 rounded-full bg-danger-bright text-white text-[10px] font-bold flex items-center justify-center">
-              {unreadAgentes}
-            </span>
-          )}
-        </div>
-        <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
-          {grupo && (
-            <span className="text-[8.5px] font-bold tracking-wider bg-navy text-white px-1.5 py-0.5 rounded">
-              {t('inbox.chatGlobal')}
-            </span>
-          )}
-          {/* Grupo del contacto; sitio como fallback (en filas de chat grupal el
-              título ya es el grupo, ahí el sitio aporta más). */}
-          <span className="text-[8.5px] font-bold tracking-wider bg-tag-blue-bg text-navy px-1.5 py-0.5 rounded">
-            {(!grupo && c.groupName ? c.groupName : siteNombre).toUpperCase()}
-          </span>
-          <EstadoChip estado={c.estado} idioma={idioma} />
-          {row.botVivo && c.estado !== 'bot' && (
+        <div className="mt-[3px] flex items-center gap-1 text-[14px] leading-5 text-chat-text">
+          {deAgente && (
             <span
-              title={t('inbox.botActivo')}
-              className="text-[8.5px] font-bold tracking-wider bg-ai-bg text-ai px-1.5 py-0.5 rounded-full flex items-center gap-0.5"
+              role="img"
+              aria-label={t(visto ? 'inbox.visto' : 'inbox.enviado')}
+              title={t(visto ? 'inbox.visto' : 'inbox.enviado')}
+              className="msr flex-none text-[18px]"
             >
-              <span className="msr text-[11px]">smart_toy</span>
-              {t('inbox.botActivo').toUpperCase()}
+              {visto ? 'done_all' : 'check'}
             </span>
+          )}
+          {ultimo?.senderTipo === 'bot' && (
+            <span aria-hidden className="msr flex-none text-[17px] text-ai">
+              smart_toy
+            </span>
+          )}
+          <span className="flex-1 truncate">{ultimo ? `${autor ? `${autor}: ` : ''}${ultimo.texto}` : ''}</span>
+          {sinLeer > 0 && (
+            <span className="flex h-5 min-w-5 flex-none items-center justify-center rounded-full bg-navy px-1.5 text-[12px] font-medium text-white">
+              {sinLeer}
+            </span>
+          )}
+        </div>
+        <div className="mt-1.5 flex flex-wrap items-center gap-1">
+          {grupo && <Etiqueta className="bg-navy text-white">{t('inbox.chatGlobal')}</Etiqueta>}
+          <Etiqueta className="bg-tag-blue-bg text-navy">{lugar}</Etiqueta>
+          <Etiqueta className={ESTADO_COLOR[c.estado]}>{conversationStatusLabels[idioma][c.estado]}</Etiqueta>
+          {row.botVivo && c.estado !== 'bot' && (
+            <Etiqueta className="bg-ai-bg text-ai">{t('inbox.botActivo')}</Etiqueta>
           )}
           {c.estado === 'resolved' && c.categoria && (
-            <span className="text-[8.5px] font-bold tracking-wider bg-cream-2 text-warm-gray px-1.5 py-0.5 rounded-full">
-              {categoryLabel(c.categoria, idioma).toUpperCase()}
-            </span>
+            <Etiqueta className="bg-cream-2 text-chat-name">{categoryLabel(c.categoria, idioma)}</Etiqueta>
           )}
         </div>
       </div>
@@ -426,16 +464,19 @@ function ConversationRow({
   );
 }
 
-function EstadoChip({ estado, idioma }: { estado: Conversation['estado']; idioma: 'es' | 'en' }) {
-  const styles: Record<string, string> = {
-    bot: 'bg-ai-bg text-ai',
-    open: 'bg-gold-bg text-warn-dark',
-    pending: 'bg-warn-bg text-warn-dark',
-    resolved: 'bg-ok-bg text-ok-dark',
-  };
+const ESTADO_COLOR: Record<Conversation['estado'], string> = {
+  bot: 'bg-ai-bg text-ai',
+  open: 'bg-gold-bg text-warn-dark',
+  pending: 'bg-warn-bg text-warn-dark',
+  resolved: 'bg-ok-bg text-ok-dark',
+};
+
+function Etiqueta({ className, children }: { className: string; children: string }) {
   return (
-    <span className={`text-[8.5px] font-bold tracking-wider px-1.5 py-0.5 rounded-full ${styles[estado]}`}>
-      {conversationStatusLabels[idioma][estado].toUpperCase()}
+    <span
+      className={`max-w-[150px] truncate font-medium leading-[18px] text-[12.5px] rounded-full px-2 ${className}`}
+    >
+      {children}
     </span>
   );
 }

@@ -18,6 +18,7 @@ import { useSiteFilter } from '@/components/Shell';
 import { fmtFecha, useDoc, type Row } from '@/lib/data';
 import { useInvestigationList, useInvestigationStats, useRunnerOnline, type InvestigationStats } from '@/lib/data-investigations';
 import { useT } from '@/lib/i18n';
+import { usePanelFixed, useSectionView } from '@/lib/nav';
 
 const PAGE_SIZE = 50;
 
@@ -40,7 +41,7 @@ function Origin({ row }: { row: Row<Investigation> }) {
   const chat = useChatLabel(row.data);
   const shown = sourceLabel(row.data) ? '' : chat;
   return (
-    <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-[12.5px] text-ink-2">
+    <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-[12.5px] text-chat-name">
       {shown}
       <button
         onClick={() => router.push(`/inbox?c=${encodeURIComponent(row.data.conversationId)}&inv=${encodeURIComponent(row.id)}`)}
@@ -76,13 +77,13 @@ function OutcomeFilter({
     <button
       onClick={onClick}
       aria-pressed={active}
-      className={`flex items-center gap-1.5 rounded-md px-1.5 py-0.5 text-[12px] text-ink-2 hover:bg-cream-1 focus-visible:outline-2 focus-visible:outline-navy touch:min-h-9 touch:px-2 ${
-        active ? 'bg-cream-2 font-semibold text-ink' : ''
+      className={`flex items-center gap-1.5 px-1.5 py-0.5 text-[12px] text-chat-name hover:bg-cream-1 focus-visible:outline-2 focus-visible:outline-navy touch:min-h-9 touch:px-2 rounded-full ${
+        active ? 'bg-cream-2 font-semibold text-chat-name' : ''
       }`}
     >
       {swatch && <span aria-hidden className={`h-2 w-2 flex-none rounded-[2px] ${swatch}`} />}
       {label}
-      <span className="font-semibold tabular-nums text-ink">{count}</span>
+      <span className="font-semibold tabular-nums text-chat-name">{count}</span>
     </button>
   );
 }
@@ -110,14 +111,14 @@ function StatsStrip({
   return (
     <section
       aria-label={t('inv.panel.region')}
-      className={`flex-none flex-wrap items-center gap-x-8 gap-y-3 border-b border-warm-border bg-white px-4 py-3 ${className}`}
+      className={`mx-4 mt-2.5 flex-none flex-wrap items-center gap-x-8 gap-y-3 rounded-[20px] bg-white px-5 py-3.5 shadow-[var(--card-shadow)] ${className}`}
     >
       <div className="w-full sm:w-auto sm:max-w-[300px]">
-        <p className="flex items-center gap-2 text-[13px] font-bold text-ink">
+        <p className="flex items-center gap-2 text-[13px] font-bold text-chat-name">
           <span aria-hidden className={`h-2 w-2 flex-none rounded-full ${runner.online ? 'bg-ok' : 'bg-warn'}`} />
           {t(runner.online ? 'inv.panel.conectado' : 'inv.panel.desconectado')}
         </p>
-        <p className={`mt-0.5 pl-4 text-[12px] ${runner.online ? 'text-warm-gray' : 'text-warn-dark'}`}>
+        <p className={`mt-0.5 pl-4 text-[12px] ${runner.online ? 'text-chat-name' : 'text-warn-dark'}`}>
           {!runner.online
             ? runner.lastSeenAt
               ? t('inv.panel.ultimaSenal', { fecha: fmtFecha(runner.lastSeenAt, true) })
@@ -134,16 +135,16 @@ function StatsStrip({
       {error ? (
         <p className="text-[12.5px] text-warn-dark">{t('inv.panel.error')}</p>
       ) : stats && finished === 0 && stats.noResult === 0 ? (
-        <p className="text-[12.5px] text-warm-gray">{t('inv.panel.vacio')}</p>
+        <p className="text-[12.5px] text-chat-name">{t('inv.panel.vacio')}</p>
       ) : (
         stats && (
           <div className="flex min-w-0 flex-1 basis-[420px] flex-wrap items-center gap-x-6 gap-y-2">
             {finished > 0 && (
               <p className="flex-none">
-                <span className="block text-[15px] font-bold leading-tight text-ink">
+                <span className="block text-[15px] font-bold leading-tight text-chat-name">
                   {t('inv.panel.pctConfirmadas', { n: Math.round((stats.confirmed / finished) * 100) })}
                 </span>
-                <span className="text-[12px] text-warm-gray">{t('inv.panel.deTerminadas', { n: finished })}</span>
+                <span className="text-[12px] text-chat-name">{t('inv.panel.deTerminadas', { n: finished })}</span>
               </p>
             )}
             <div className="min-w-[240px] flex-1">
@@ -195,7 +196,8 @@ export default function InvestigacionesPage() {
   const t = useT();
   const { siteId } = useSiteFilter();
   const list = useInvestigationList(null, PAGE_SIZE);
-  const [filter, setFilter] = useState<Filter>('todas');
+  const [filter, setFilter] = useSectionView<Filter>('/investigaciones');
+  const panelFixed = usePanelFixed();
   const [search, setSearch] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = useDoc<Investigation>(selectedId ? `investigations/${selectedId}` : null);
@@ -227,25 +229,25 @@ export default function InvestigacionesPage() {
         onFilter={setFilter}
         className={selectedId ? 'hidden md:flex' : 'flex'}
       />
-      <div className={`flex md:min-h-0 md:flex-1 ${selectedId ? 'min-h-0 flex-1' : 'flex-none'}`}>
-      <div className={`min-h-0 w-full flex-none flex-col border-r border-warm-border bg-white md:flex md:w-[380px] ${selectedId ? 'hidden' : 'flex'}`}>
-        <header className="flex-none border-b border-cream-3 px-4 pb-3 pt-4">
-          <h1 className="text-[19px] font-bold text-ink">{t('inv.titulo')}</h1>
-          <InvestigationFilters search={search} onSearch={setSearch} filter={filter} onFilter={setFilter} />
+      <div className={`flex gap-2.5 px-4 pb-2.5 pt-2.5 md:min-h-0 md:flex-1 ${selectedId ? 'min-h-0 flex-1' : 'flex-none'}`}>
+      <div className={`min-h-0 w-full flex-none flex-col overflow-hidden rounded-[20px] bg-white shadow-[var(--card-shadow)] md:flex md:w-[340px] xl:w-[380px] ${selectedId ? 'hidden' : 'flex'}`}>
+        <header className="flex-none px-4 pb-3 pt-4">
+          <h1 className="text-[19px] font-bold text-chat-name">{t('inv.titulo')}</h1>
+          <InvestigationFilters search={search} onSearch={setSearch} filter={filter} onFilter={setFilter} searchOnly={panelFixed} />
         </header>
 
         <div className="md:min-h-0 md:flex-1 md:overflow-y-auto">
           {list.error ? (
             <p className="p-4 text-[12.5px] text-warn-dark">{t('inv.errorLista')}</p>
           ) : list.loading ? null : !hasAny ? (
-            <div className="p-4 text-[12.5px] text-warm-gray">
-              <p className="font-semibold text-ink-2">{t('inv.vacioTodas')}</p>
+            <div className="p-4 text-[12.5px] text-chat-name">
+              <p className="font-semibold text-chat-name">{t('inv.vacioTodas')}</p>
               <p className="mt-1 leading-relaxed">{t('inv.comoEmpezar')}</p>
             </div>
           ) : rows.length === 0 ? (
-            <p className="p-4 text-[12.5px] text-warm-gray">{t('inv.sinCoincidencias')}</p>
+            <p className="p-4 text-[12.5px] text-chat-name">{t('inv.sinCoincidencias')}</p>
           ) : (
-            <ul>
+            <ul className="flex flex-col gap-2 px-3 pb-3">
               {rows.map((row) => (
                 <li key={row.id}>
                   <ListRow row={row} selected={selectedId === row.id} onOpen={() => setSelectedId(row.id)} />
@@ -261,11 +263,11 @@ export default function InvestigacionesPage() {
         </div>
       </div>
 
-      <div className={`min-h-0 min-w-0 flex-1 flex-col bg-white p-4 sm:p-6 md:flex ${selectedId ? 'flex' : 'hidden'}`}>
+      <div className={`min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-[20px] bg-white p-4 shadow-[var(--card-shadow)] sm:p-6 md:flex ${selectedId ? 'flex' : 'hidden'}`}>
         {selectedId && (
           <button
             onClick={() => setSelectedId(null)}
-            className="mb-2 flex flex-none items-center gap-1 self-start text-[12.5px] font-semibold text-warm-gray hover:text-ink md:hidden touch:-mt-2 touch:mb-0 touch:min-h-10 touch:pr-2"
+            className="mb-2 flex flex-none items-center gap-1 self-start text-[12.5px] font-semibold text-chat-name hover:text-navy md:hidden touch:-mt-2 touch:mb-0 touch:min-h-10 touch:pr-2"
           >
             <span className="msr text-[17px]">arrow_back</span>
             {t('inv.volver')}
@@ -277,8 +279,8 @@ export default function InvestigacionesPage() {
           !selectedId && (
             <div className="flex flex-1 flex-col items-center justify-center text-center">
               <span className="msr text-[34px] text-warm-gray-3">troubleshoot</span>
-              <p className="mt-2 text-[14px] font-bold text-ink">{t('inv.elegi')}</p>
-              <p className="mt-1 max-w-[42ch] text-[12.5px] leading-relaxed text-warm-gray">{t('inv.elegiAyuda')}</p>
+              <p className="mt-2 text-[14px] font-bold text-chat-name">{t('inv.elegi')}</p>
+              <p className="mt-1 max-w-[42ch] text-[12.5px] leading-relaxed text-chat-name">{t('inv.elegiAyuda')}</p>
             </div>
           )
         )}

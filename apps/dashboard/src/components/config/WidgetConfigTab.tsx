@@ -94,7 +94,7 @@ const M = {
     horarioSub: 'Zona horaria: America/Costa_Rica',
     textoAuto: 'El texto que ve el usuario se genera solo del horario configurado:',
     textoAutoVacio: 'sin días abiertos',
-    vistaPrevia: 'VISTA PREVIA',
+    vistaPrevia: 'Vista previa',
     vistaPreviaSub: 'Así lo ve el usuario en el sitio',
     guardar: 'Guardar cambios',
     guardando: 'Guardando…',
@@ -152,7 +152,7 @@ const M = {
     horarioSub: 'Timezone: America/Costa_Rica',
     textoAuto: 'The text the user sees is generated from the configured hours:',
     textoAutoVacio: 'no open days',
-    vistaPrevia: 'LIVE PREVIEW',
+    vistaPrevia: 'Live preview',
     vistaPreviaSub: 'What the user sees on the site',
     guardar: 'Save changes',
     guardando: 'Saving…',
@@ -229,7 +229,7 @@ export function WidgetConfigTab() {
     on: boolean,
   ) =>
     on ? (
-      <div className="mt-2 flex flex-col gap-2 border-t border-cream-3 pt-2.5">
+      <div className="mt-2 flex flex-col gap-2 pt-2.5">
         <input
           value={eff[textoKey] ?? ''}
           onChange={(e) => setW(textoKey, e.target.value)}
@@ -237,10 +237,10 @@ export function WidgetConfigTab() {
           className={inputCls}
         />
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-[10.5px] font-bold tracking-wide text-warm-gray uppercase">
+          <span className="text-chat-name text-[13px] font-semibold">
             {m.botonIcono}
           </span>
-          <div className="h-9 w-9 rounded-lg bg-cream-1 flex items-center justify-center overflow-hidden flex-none">
+          <div className="h-9 w-9 rounded-xl bg-cream-1 flex items-center justify-center overflow-hidden flex-none">
             {eff[iconoKey] ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={eff[iconoKey]} alt="" className="h-6 w-6 object-contain" />
@@ -248,7 +248,7 @@ export function WidgetConfigTab() {
               <span className="msr text-[18px] text-navy">{iconoDefault}</span>
             )}
           </div>
-          <label className="flex items-center gap-1.5 border border-warm-border text-ink text-[12px] font-semibold px-2.5 py-1.5 rounded-lg hover:border-navy cursor-pointer">
+          <label className="flex items-center gap-1.5 text-chat-name text-[12px] font-semibold px-2.5 py-1.5 cursor-pointer rounded-full bg-cream-1 hover:bg-cream-2">
             <span className="msr text-[14px]">upload</span>
             {m.iconoSubir}
             <input
@@ -261,13 +261,13 @@ export function WidgetConfigTab() {
           {override[iconoKey] !== undefined && (
             <button
               onClick={() => quitarCampo(iconoKey)}
-              className="text-warm-gray text-[12px] font-semibold px-2 py-1.5 rounded-lg hover:bg-cream-1"
+              className="text-chat-name text-[12px] font-semibold px-2 py-1.5 hover:bg-cream-1 rounded-full"
             >
               {m.iconoQuitar}
             </button>
           )}
         </div>
-        <span className="text-[10.5px] text-warm-gray-2">{m.iconoHint}</span>
+        <span className="text-[12px] text-chat-name">{m.iconoHint}</span>
       </div>
     ) : null;
 
@@ -361,15 +361,15 @@ export function WidgetConfigTab() {
     <div className="flex flex-col gap-4">
       {/* Selector de sitio + guardar */}
       <div className="flex items-center gap-2 flex-wrap">
-        <span className="text-[12px] text-warm-gray font-medium">{m.configurando}</span>
+        <span className="text-[12px] text-chat-name font-medium">{m.configurando}</span>
         {sites.map((s) => (
           <button
             key={s.id}
             onClick={() => setSiteId(s.id)}
-            className={`flex items-center gap-1.5 text-[11.5px] font-semibold px-3 py-1.5 rounded-full border transition-colors ${
+            className={`flex items-center gap-1.5 text-[12.5px] font-semibold px-3 py-1.5 rounded-full border transition-colors ${
               siteId === s.id
                 ? 'bg-navy border-navy text-white'
-                : 'bg-white border-warm-border text-warm-gray hover:border-navy'
+                : 'bg-white border-transparent text-chat-name hover:bg-cream-2'
             }`}
           >
             <span className="msr text-[14px]">{s.data.icono}</span>
@@ -378,14 +378,14 @@ export function WidgetConfigTab() {
         ))}
         <div className="flex-1" />
         {dirty && (
-          <span className="flex items-center gap-1 text-[11px] font-semibold text-warn-dark bg-warn-bg px-2.5 py-1 rounded-full">
+          <span className="flex items-center gap-1 text-[12px] font-semibold text-warn-dark bg-warn-bg px-2.5 py-1 rounded-full">
             <span className="msr text-[13px]">edit</span> {m.sinGuardar}
           </span>
         )}
         <button
           onClick={guardar}
           disabled={!dirty || busy || !siteId}
-          className="bg-navy text-white text-[12.5px] font-semibold px-4 py-2 rounded-lg hover:bg-navy-light disabled:opacity-50"
+          className="bg-navy text-white text-[12.5px] font-semibold px-4 py-2 hover:bg-navy-light disabled:opacity-50 rounded-full"
         >
           {busy ? m.guardando : m.guardar}
         </button>
@@ -399,7 +399,7 @@ export function WidgetConfigTab() {
             <Campo label={m.logo} tag={her('logoUrl')}>
               <div className="flex items-center gap-3">
                 <div
-                  className="h-12 min-w-[48px] max-w-[160px] rounded-lg flex items-center justify-center overflow-hidden text-white font-bold text-[16px] px-2"
+                  className="h-12 min-w-[48px] max-w-[160px] rounded-xl flex items-center justify-center overflow-hidden text-white font-bold text-[16px] px-2"
                   style={{ background: eff.color }}
                 >
                   {eff.logoUrl ? (
@@ -409,7 +409,7 @@ export function WidgetConfigTab() {
                     (eff.titulo[0] ?? 'A').toUpperCase()
                   )}
                 </div>
-                <label className="flex items-center gap-1.5 border border-warm-border text-ink text-[12px] font-semibold px-3 py-2 rounded-lg hover:border-navy cursor-pointer">
+                <label className="flex items-center gap-1.5 text-chat-name text-[12px] font-semibold px-3 py-2 cursor-pointer rounded-full bg-cream-1 hover:bg-cream-2">
                   <span className="msr text-[15px]">upload</span>
                   {m.logoSubir}
                   <input type="file" accept="image/png,image/jpeg" hidden onChange={subirLogo} />
@@ -417,12 +417,12 @@ export function WidgetConfigTab() {
                 {override.logoUrl !== undefined && (
                   <button
                     onClick={quitarLogo}
-                    className="text-warm-gray text-[12px] font-semibold px-2 py-2 rounded-lg hover:bg-cream-1"
+                    className="text-chat-name text-[12px] font-semibold px-2 py-2 hover:bg-cream-1 rounded-full"
                   >
                     {m.logoQuitar}
                   </button>
                 )}
-                <span className="text-[10.5px] text-warm-gray-2">{m.logoHint}</span>
+                <span className="text-[12px] text-chat-name">{m.logoHint}</span>
               </div>
             </Campo>
             <div className="grid grid-cols-2 gap-4 mt-4">
@@ -432,12 +432,12 @@ export function WidgetConfigTab() {
                     type="color"
                     value={eff.color}
                     onChange={(e) => setW('color', e.target.value)}
-                    className="h-9 w-12 rounded-lg border border-warm-border cursor-pointer bg-white p-1"
+                    className="h-10 w-12 rounded-xl cursor-pointer bg-cream-1 p-1.5"
                   />
                   <input
                     value={eff.color}
                     onChange={(e) => setW('color', e.target.value)}
-                    className={`${inputCls} font-mono uppercase`}
+                    className={`${inputCls} font-mono text-[13px] font-semibold`}
                   />
                 </div>
               </Campo>
@@ -447,12 +447,12 @@ export function WidgetConfigTab() {
                     type="color"
                     value={eff.accent ?? '#E8EEF5'}
                     onChange={(e) => setW('accent', e.target.value)}
-                    className="h-9 w-12 rounded-lg border border-warm-border cursor-pointer bg-white p-1"
+                    className="h-10 w-12 rounded-xl cursor-pointer bg-cream-1 p-1.5"
                   />
                   <input
                     value={eff.accent ?? '#E8EEF5'}
                     onChange={(e) => setW('accent', e.target.value)}
-                    className={`${inputCls} font-mono uppercase`}
+                    className={`${inputCls} font-mono text-[13px] font-semibold`}
                   />
                 </div>
               </Campo>
@@ -462,12 +462,12 @@ export function WidgetConfigTab() {
                     type="color"
                     value={eff.colorBurbuja ?? eff.color}
                     onChange={(e) => setW('colorBurbuja', e.target.value)}
-                    className="h-9 w-12 rounded-lg border border-warm-border cursor-pointer bg-white p-1"
+                    className="h-10 w-12 rounded-xl cursor-pointer bg-cream-1 p-1.5"
                   />
                   <input
                     value={eff.colorBurbuja ?? eff.color}
                     onChange={(e) => setW('colorBurbuja', e.target.value)}
-                    className={`${inputCls} font-mono uppercase`}
+                    className={`${inputCls} font-mono text-[13px] font-semibold`}
                   />
                 </div>
               </Campo>
@@ -482,10 +482,10 @@ export function WidgetConfigTab() {
                     <button
                       key={val}
                       onClick={() => setW('posicion', val)}
-                      className={`flex-1 text-[11.5px] font-semibold px-2 py-2 rounded-lg border transition-colors ${
+                      className={`flex-1 text-[12.5px] font-semibold px-2 py-2 rounded-xl border transition-colors ${
                         eff.posicion === val
                           ? 'bg-navy border-navy text-white'
-                          : 'bg-white border-warm-border text-warm-gray hover:border-navy'
+                          : 'bg-cream-1 border-transparent text-chat-name hover:bg-cream-2'
                       }`}
                     >
                       {label}
@@ -509,13 +509,13 @@ export function WidgetConfigTab() {
                   placeholder={idioma === 'es' ? 'Hola, {nombre} 👋' : 'Hi, {nombre} 👋'}
                   className={`${inputCls} resize-none`}
                 />
-                <div className="text-[10.5px] text-warm-gray-2 mt-1">{m.saludoHint}</div>
+                <div className="text-[12px] text-chat-name mt-1">{m.saludoHint}</div>
               </Campo>
             </div>
           </Card>
 
           <Card icon="apps" title={m.botones} subtitle={m.botonesSub}>
-            <div className="divide-y divide-cream-3">
+            <div className="flex flex-col">
               <ToggleRow
                 label={m.botonBot}
                 hint={m.botonBotHint}
@@ -547,7 +547,7 @@ export function WidgetConfigTab() {
                 onChange={(v) => setW('botonChatEquipo', v)}
                 extra={
                   <div className="mt-1 flex flex-col gap-1">
-                    <span className="text-[10.5px] text-warm-gray-2">{m.botonEquipoHint2}</span>
+                    <span className="text-[12px] text-chat-name">{m.botonEquipoHint2}</span>
                     <span><HerenciaTag porSitio={override.botonChatEquipo !== undefined} idioma={idioma} /></span>
                     {botonPersonalizacion('botonEquipoTexto', 'botonEquipoIcono', 'groups', eff.botonChatEquipo)}
                   </div>
@@ -565,7 +565,7 @@ export function WidgetConfigTab() {
                   onChange={(e) => setW('mensajeAgente', e.target.value)}
                   className={`${inputCls} resize-none`}
                 />
-                <span className="text-[10.5px] text-warm-gray-2">{m.bienvenidaAgenteHint}</span>
+                <span className="text-[12px] text-chat-name">{m.bienvenidaAgenteHint}</span>
               </Campo>
               <Campo label={m.bienvenidaFuera} tag={her('mensajeFueraHorario')}>
                 <textarea
@@ -574,9 +574,9 @@ export function WidgetConfigTab() {
                   onChange={(e) => setW('mensajeFueraHorario', e.target.value)}
                   className={`${inputCls} resize-none`}
                 />
-                <span className="text-[10.5px] text-warm-gray-2">{m.bienvenidaFueraHint}</span>
+                <span className="text-[12px] text-chat-name">{m.bienvenidaFueraHint}</span>
               </Campo>
-              <span className="text-[10.5px] text-warm-gray-2">{m.bienvenidaNombre}</span>
+              <span className="text-[12px] text-chat-name">{m.bienvenidaNombre}</span>
             </div>
           </Card>
 
@@ -584,38 +584,38 @@ export function WidgetConfigTab() {
             <div className="flex items-center gap-1.5 mb-3">
               <HerenciaTag porSitio={horarioPorSitio} idioma={idioma} />
             </div>
-            <div className="flex flex-col divide-y divide-cream-3">
+            <div className="flex flex-col">
               {Array.from({ length: 7 }, (_, dia) => {
                 const d = diaConfig(dia);
                 return (
                   <div key={dia} className="flex items-center gap-3 py-2">
-                    <span className="w-9 text-[12px] font-semibold text-ink-2">{m.dias[dia]}</span>
+                    <span className="w-9 text-[12px] font-semibold text-chat-name">{m.dias[dia]}</span>
                     <ToggleMini on={d.abierto} onChange={(v) => setDia(dia, { abierto: v })} />
                     {d.abierto ? (
-                      <div className="flex items-center gap-2 text-[12px] text-warm-gray">
-                        <span className="text-[10.5px] uppercase font-bold tracking-wide">{m.desde}</span>
+                      <div className="flex items-center gap-2 text-[12px] text-chat-name">
+                        <span className="text-[13px] font-semibold">{m.desde}</span>
                         <input
                           type="time"
                           value={d.desde ?? '08:00'}
                           onChange={(e) => setDia(dia, { desde: e.target.value })}
-                          className="border border-warm-border rounded-lg px-2 py-1 text-[12px] outline-none focus:border-navy"
+                          className="border px-2 py-1 text-[12px] outline-none focus:border-navy border-transparent bg-cream-1 rounded-xl"
                         />
-                        <span className="text-[10.5px] uppercase font-bold tracking-wide">{m.hasta}</span>
+                        <span className="text-[13px] font-semibold">{m.hasta}</span>
                         <input
                           type="time"
                           value={d.hasta ?? '17:00'}
                           onChange={(e) => setDia(dia, { hasta: e.target.value })}
-                          className="border border-warm-border rounded-lg px-2 py-1 text-[12px] outline-none focus:border-navy"
+                          className="border px-2 py-1 text-[12px] outline-none focus:border-navy border-transparent bg-cream-1 rounded-xl"
                         />
                       </div>
                     ) : (
-                      <span className="text-[11.5px] text-warm-gray-3">—</span>
+                      <span className="text-[12.5px] text-warm-gray-3">—</span>
                     )}
                   </div>
                 );
               })}
             </div>
-            <div className="mt-4 flex items-center gap-2 bg-info-bg rounded-lg px-3 py-2.5 text-[11.5px] text-ink-2">
+            <div className="mt-4 flex items-center gap-2 bg-info-bg rounded-xl px-3 py-2.5 text-[12.5px] text-chat-name">
               <span className="msr text-[15px] text-navy">schedule</span>
               <span>
                 {m.textoAuto}{' '}
@@ -627,8 +627,8 @@ export function WidgetConfigTab() {
 
         {/* Vista previa en vivo */}
         <aside className="w-full lg:w-[320px] flex-none lg:sticky lg:top-0">
-          <div className="text-[10.5px] font-bold tracking-wider text-warm-gray mb-0.5">{m.vistaPrevia}</div>
-          <div className="text-[11px] text-warm-gray-2 mb-3">{m.vistaPreviaSub}</div>
+          <div className="text-chat-name mb-0.5 text-[13px] font-semibold">{m.vistaPrevia}</div>
+          <div className="text-[12px] text-chat-name mb-3">{m.vistaPreviaSub}</div>
           <WidgetPreview
             config={eff}
             horarioTexto={formatSchedule(effSchedule, idioma)}
@@ -690,7 +690,7 @@ function WidgetPreview({
   ];
   return (
     <div className="flex flex-col gap-3">
-      <div className="rounded-panel overflow-hidden border border-warm-border shadow-raised bg-cream-0">
+      <div className="rounded-[20px] overflow-hidden shadow-raised bg-white">
         {/* Banner navy a sangre: cerrar arriba + saludo grande + estado translúcido + partículas */}
         <div className="relative overflow-hidden text-white" style={{ background: config.color }}>
           <div className="pointer-events-none absolute inset-0">
@@ -712,47 +712,47 @@ function WidgetPreview({
             <span className="msr text-[18px] opacity-80">close</span>
           </div>
           <div className="relative px-5 pb-9 pt-1.5">
-            <div className="text-[10.5px] font-bold uppercase tracking-[.1em] text-white/60">{config.titulo}</div>
+            <div className="text-[12.5px] font-semibold text-white">{config.titulo}</div>
             <div className="mt-1.5 text-[25px] font-bold leading-[1.15] tracking-[-.015em] text-white">
               {config.saludo?.trim()
                 ? config.saludo.replaceAll('{nombre}', nombre)
                 : t('inicio.saludo', { nombre })}
             </div>
-            <span className="mt-2.5 inline-flex self-start rounded-full bg-white/15 px-2.5 py-[3px] text-[11px] font-semibold text-white/90">
+            <span className="mt-2.5 inline-flex self-start rounded-full bg-white/15 px-2.5 py-[3px] text-[12px] font-semibold text-white">
               {idioma === 'es' ? 'Administradora' : 'Administrator'}
             </span>
-            <div className="mt-3.5 grid grid-cols-[16px_1fr] items-center gap-x-2 gap-y-0.5 rounded-[11px] bg-white/12 px-3 py-2.5">
+            <div className="mt-3.5 grid grid-cols-[16px_1fr] items-center gap-x-2 gap-y-0.5 rounded-2xl bg-white/12 px-3 py-2.5">
               <span className="col-start-1 row-start-1 h-2 w-2 justify-self-center rounded-full bg-ok" />
               <span className="col-start-2 row-start-1 text-[12.5px] font-bold text-white">{t('inicio.enLinea')}</span>
-              <span className="col-start-2 row-start-2 text-[12px] text-white/80">{t('inicio.enLineaSub')}</span>
+              <span className="col-start-2 row-start-2 text-[12px] text-white">{t('inicio.enLineaSub')}</span>
               {horarioTexto && (
                 <>
-                  <span className="msr col-start-1 row-start-3 justify-self-center text-[15px] text-white/70">schedule</span>
-                  <span className="col-start-2 row-start-3 text-[11.5px] text-white/70">{horarioTexto}</span>
+                  <span className="msr col-start-1 row-start-3 justify-self-center text-[15px] text-white">schedule</span>
+                  <span className="col-start-2 row-start-3 text-[12px] text-white">{horarioTexto}</span>
                 </>
               )}
             </div>
           </div>
         </div>
 
-        {/* Acciones: tarjeta blanca que solapa el banner (filas con divisor) */}
-        <div className="relative z-10 -mt-6 mx-4 overflow-hidden rounded-[14px] bg-white shadow-[0_12px_30px_rgba(10,29,49,.16)]">
+        {/* Acciones: tarjeta blanca que solapa el banner (ícono en círculo, sin líneas) */}
+        <div className="relative z-10 -mt-6 mx-4 overflow-hidden rounded-[20px] bg-white p-1.5 shadow-[0_12px_30px_rgba(10,29,49,.16)]">
           {botones.map((b, i) => (
-            <PreviewBoton key={i} {...b} color={config.color} last={i === botones.length - 1} />
+            <PreviewBoton key={i} {...b} color={config.color} />
           ))}
         </div>
 
         {/* Cuerpo (cream) + tab bar */}
         <div className="h-5" />
-        <div className="flex border-t border-cream-3 bg-white">
+        <div className="flex bg-white">
           <div
-            className="flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-semibold"
+            className="flex flex-1 flex-col items-center gap-0.5 py-2 text-[12px] font-semibold"
             style={{ color: config.color }}
           >
             <span className="msr msr-fill text-[18px]">home</span>
             {idioma === 'es' ? 'Inicio' : 'Home'}
           </div>
-          <div className="flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-semibold text-warm-gray-2">
+          <div className="flex flex-1 flex-col items-center gap-0.5 py-2 text-[12px] font-semibold text-chat-name">
             <span className="msr text-[18px]">confirmation_number</span>
             Tickets
           </div>
@@ -784,7 +784,6 @@ function PreviewBoton({
   color,
   badge,
   ai,
-  last,
 }: {
   icon: string;
   iconUrl?: string;
@@ -792,14 +791,13 @@ function PreviewBoton({
   color: string;
   badge?: number;
   ai?: boolean;
-  last?: boolean;
 }) {
   return (
-    <div
-      className={`flex items-center gap-2.5 bg-white px-4 py-3.5 text-[12.5px] font-semibold text-ink ${
-        last ? '' : 'border-b border-warm-border'
-      }`}
-    >
+    <div className="flex items-center gap-2.5 px-2.5 py-2 text-[13px] font-medium text-chat-name">
+      <span
+        className="flex h-9 w-9 flex-none items-center justify-center rounded-full"
+        style={{ background: `color-mix(in srgb, ${color} 10%, #fff)` }}
+      >
       {iconUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={iconUrl} alt="" className="h-[18px] w-[18px] flex-none rounded object-contain" />
@@ -808,18 +806,19 @@ function PreviewBoton({
           {icon}
         </span>
       )}
+      </span>
       <span className="flex-1 truncate">{label}</span>
       {ai && (
-        <span className="flex-none rounded-full bg-ai-bg px-1.5 py-0.5 text-[8.5px] font-extrabold tracking-wide text-ai">
+        <span className="flex-none rounded-full bg-ai-bg px-2 py-0.5 text-[10.5px] font-bold text-ai">
           AI
         </span>
       )}
       {badge != null && (
-        <span className="flex h-[17px] min-w-[17px] flex-none items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold text-white">
+        <span className="flex h-[17px] min-w-[17px] flex-none items-center justify-center rounded-full bg-danger px-1 text-[12px] font-bold text-white">
           {badge}
         </span>
       )}
-      <span className="msr flex-none text-[14px] text-warm-gray-2">chevron_right</span>
+      <span className="msr flex-none text-[14px] text-chat-name">chevron_right</span>
     </div>
   );
 }

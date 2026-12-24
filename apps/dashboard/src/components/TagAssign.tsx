@@ -25,7 +25,7 @@ export function EtiquetasBlock({
 }) {
   const asignadas = siteTags.filter((tg) => asignados.has(tg.id));
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
+    <div className="flex flex-wrap items-center gap-1.5 [&>span]:h-7 [&>span]:px-3 [&>span]:text-[12px] [&>span]:font-medium">
       {asignadas.map((tg) => (
         <TagChip
           key={tg.id}
@@ -102,9 +102,9 @@ function TagPicker({
         onClick={toggle}
         title={addLabel}
         aria-label={addLabel}
-        className="inline-flex items-center text-warm-gray border border-dashed border-warm-border rounded-full px-1.5 py-0.5 hover:border-navy hover:text-navy transition-colors"
+        className="flex h-7 w-7 items-center justify-center rounded-full bg-cream-1 text-chat-name transition-colors hover:bg-cream-2"
       >
-        <span className="msr text-[14px]">add</span>
+        <span className="msr text-[18px]">add</span>
       </button>
       {open && (
         <div
@@ -112,7 +112,7 @@ function TagPicker({
           className="fixed z-50 w-56 bg-white border border-warm-border rounded-lg shadow-raised py-1 max-h-64 overflow-y-auto"
         >
           {siteTags.length === 0 ? (
-            <div className="px-3 py-2 text-[11px] text-warm-gray-2 leading-relaxed">
+            <div className="px-3 py-2 text-[12.5px] text-chat-name leading-relaxed">
               {emptyLabel}
             </div>
           ) : (

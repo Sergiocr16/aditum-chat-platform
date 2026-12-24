@@ -11,13 +11,14 @@ import {
   useState,
 } from 'react';
 import type { Attachment, Conversation, Idioma, Message } from '@aditum-chat/shared';
-import { categoryLabel, EMOJI_CATEGORIES, formatTicketNumber } from '@aditum-chat/shared';
+import { categoryLabel, formatTicketNumber } from '@aditum-chat/shared';
 import { useAuth } from '@/lib/auth';
 import { useT } from '@/lib/i18n';
 import {
   agentEditMessage,
   agentSendAttachment,
   agentSendMessage,
+  destinosNoLeidos,
   ensureAgentConversation,
   ensureAgentGroupConversation,
   fmtHora,
@@ -34,6 +35,8 @@ import {
 } from '@/lib/data';
 import { threadKeyOf, useActiveInvestigations } from '@/lib/data-investigations';
 import { ConvertTicketModal } from './ConvertTicketModal';
+import { EmojiPicker } from './EmojiPicker';
+import { MessageMenu, type MessageAction } from './MessageMenu';
 import {
   InvestigationPanel,
   recallInvestigationPanel,
@@ -47,7 +50,7 @@ import { TicketDetailModal } from './TicketDetailModal';
 import { VisorAdjuntos, type VisorItem } from './VisorAdjuntos';
 
 /** What the side panel always leaves for the chat. */
-const CHAT_MIN_WIDTH = 320;
+export const CHAT_MIN_WIDTH = 320;
 
 export interface ConversationViewHandle {
   scrollToConversation(convId: string): void;
@@ -57,7 +60,6 @@ export interface ConversationViewHandle {
   abrirInvestigaciones(): void;
 }
 
-const EMOJIS = ['👍', '❤️', '😂', '😮', '🙏'];
 // Storage rules cap attachments at 25 MB; reject earlier for better UX.
 const MAX_ATTACHMENT_BYTES = 25 * 1024 * 1024;
 
@@ -83,9 +85,11 @@ export const ConversationView = forwardRef<
     investigacionId?: string | null;
     /** Tells the inbox when the side panel opens, since it takes the context panel's place. */
     onInvestigarChange?: (open: boolean) => void;
+    /** Shared with the context panel, so swapping one for the other doesn't move the chat. */
+    anchoPanel: ReturnType<typeof useColumnWidth>;
   }
 >(function ConversationView(
-  { conv, onBack, onOpenConversation, onOpenContext, ctxColapsado, onToggleCtx, investigacionId, onInvestigarChange },
+  { conv, onBack, onOpenConversation, onOpenContext, ctxColapsado, onToggleCtx, investigacionId, onInvestigarChange, anchoPanel },
   ref,
 ) {
   const { agent } = useAuth();
@@ -103,6 +107,7 @@ export const ConversationView = forwardRef<
   const thread = grupo ? grupoThread : directaThread;
 
   const filas: ThreadRow[] = thread.filas;
+  const vistos = useMemo(() => mensajesVistos(thread.filas, thread.convPorId), [thread.filas, thread.convPorId]);
   const hayMas = thread.hayMas;
   const cargando = thread.cargando;
   const listo = thread.listo;
@@ -171,8 +176,10 @@ export const ConversationView = forwardRef<
   const investigarAlLado = useMediaQuery('(min-width: 1280px)');
   const raizRef = useRef<HTMLDivElement>(null);
   // With the panel open the header is short on room, and the contact's name matters more.
-  const etiquetaBoton = investigarVisible ? 'hidden' : 'hidden sm:inline';
-  const anchoInvestigar = useColumnWidth('aditum-inbox-investigar', 440, 360, 760);
+  const pildora =
+    'flex h-10 items-center gap-2 rounded-full border-black/20 px-1.5 text-[14px] font-medium text-chat-name hover:bg-black/5 @lg:border @lg:px-4';
+  // Los textos salen según el ancho del encabezado, no de la pantalla: el nombre del contacto va primero.
+  const etiquetaBoton = 'hidden @2xl:inline';
   const [investigacionRequest, setInvestigacionRequest] = useState<InvestigationRequest | null>(
     investigacionId ? { nonce: 0, id: investigacionId } : null,
   );
@@ -198,7 +205,8 @@ export const ConversationView = forwardRef<
   useEffect(() => {
     if (investigacionAbierta) rememberInvestigationPanel(chatKey, { open: investigarVisible });
   }, [chatKey, investigacionAbierta, investigarVisible]);
-  useEffect(() => {
+  // Before painting: otherwise both panels show for one frame.
+  useLayoutEffect(() => {
     onInvestigarChange?.(investigarVisible);
     return () => onInvestigarChange?.(false);
   }, [investigarVisible, onInvestigarChange]);
@@ -243,6 +251,7 @@ export const ConversationView = forwardRef<
 
   const fileRef = useRef<HTMLInputElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const cajaRef = useRef<HTMLElement>(null);
   // WhatsApp-style auto-grow: the textarea tracks its content height
   // (the CSS max-height caps it; beyond that it scrolls).
   useEffect(() => {
@@ -260,6 +269,8 @@ export const ConversationView = forwardRef<
   const bodyRef = useRef<HTMLDivElement>(null);
   const ajusteScroll = useRef<number | null>(null);
   const enElFondoRef = useRef(true);
+  /** The thread's height at the last check: a scroll event in the middle of a resize isn't the user moving. */
+  const altoRef = useRef(0);
   const hayMasRef = useRef(hayMas);
   useEffect(() => {
     hayMasRef.current = hayMas;
@@ -304,12 +315,31 @@ export const ConversationView = forwardRef<
     }
   }, [filas.length, hayMas, cargando, loadOlder]);
 
+  // The thread shrinks when the message box grows (lines, emojis, a file) and reflows when a
+  // side panel opens: stay at the bottom if it was there.
+  useEffect(() => {
+    const el = bodyRef.current;
+    if (!el) return;
+    const bajar = () => {
+      altoRef.current = el.clientHeight;
+      if (enElFondoRef.current) el.scrollTop = el.scrollHeight;
+    };
+    const ro = new ResizeObserver(bajar);
+    ro.observe(el);
+    // Images take their height when they load ('load' doesn't bubble, hence the capture).
+    el.addEventListener('load', bajar, true);
+    return () => {
+      ro.disconnect();
+      el.removeEventListener('load', bajar, true);
+    };
+  }, []);
+
   function onScrollBody(e: React.UIEvent<HTMLDivElement>) {
     const el = e.currentTarget;
     const desborda = el.scrollHeight > el.clientHeight + 8;
     if (desborda && el.scrollTop < 80 && hayMas && !cargando) cargarAnteriores();
     const cerca = el.scrollHeight - el.scrollTop - el.clientHeight < 120;
-    if (cerca !== enElFondoRef.current) {
+    if (cerca !== enElFondoRef.current && (cerca || el.clientHeight === altoRef.current)) {
       enElFondoRef.current = cerca;
       setEnElFondo(cerca);
     }
@@ -556,9 +586,9 @@ export const ConversationView = forwardRef<
   }
 
   return (
-    <div ref={raizRef} className="relative flex h-full">
+    <div ref={raizRef} className={`relative flex h-full ${investigarVisible && investigarAlLado ? 'chat-split' : ''}`}>
       <div
-        className="relative flex h-full min-w-0 flex-1 flex-col"
+        className="relative flex h-full min-w-0 flex-1 flex-col font-chat"
         onDragEnter={onDragOverConv}
         onDragOver={onDragOverConv}
       >
@@ -581,7 +611,9 @@ export const ConversationView = forwardRef<
             no queda debajo). Con status bar 'default' mide 0; es solo respaldo. */}
         {/* Plum status-bar strip: iOS renders white clock text over it. */}
         <div className="md:hidden flex-none bg-navy-deep h-[env(safe-area-inset-top)]" />
-        <header className="flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-3 bg-white border-b border-warm-border">
+        <header
+          className={`@container ${showAsignar ? 'relative z-20' : ''} flex items-center gap-0.5 px-3 sm:px-4 py-2.5 bg-white border-b border-warm-border`}
+        >
           {onBack && (
             <button
               onClick={onBack}
@@ -594,7 +626,7 @@ export const ConversationView = forwardRef<
           <div className="h-9 w-9 rounded-full bg-cream-3 flex items-center justify-center text-[11px] font-bold text-ink-2 flex-none">
             {grupo ? <span className="msr text-[18px]">groups</span> : iniciales(nombre)}
           </div>
-          <div className="flex-1 min-w-0">
+          <div className="ml-1.5 flex-1 min-w-0 sm:ml-1">
             <div className="text-[13.5px] font-bold truncate">{nombre}</div>
             <div className="text-[11px] text-warm-gray truncate">
               {grupo
@@ -608,9 +640,9 @@ export const ConversationView = forwardRef<
             onClick={() => setShowConvert(true)}
             aria-label={t('inbox.convertirTicket')}
             title={t('inbox.convertirTicket')}
-            className="flex items-center gap-1.5 bg-navy text-white text-[12px] font-semibold px-2.5 sm:px-3 py-1.5 rounded-lg hover:bg-navy-light flex-none"
+            className={`${pildora} flex-none`}
           >
-            <span className="msr text-[15px]">confirmation_number</span>
+            <span className="msr text-[21px]">confirmation_number</span>
             <span className={etiquetaBoton}>{t('inbox.convertirTicket')}</span>
           </button>
           <div className="relative">
@@ -619,7 +651,9 @@ export const ConversationView = forwardRef<
             <button
               onClick={() => setShowAsignar(!showAsignar)}
               title={(activaAgente ?? activa).data.asignadoNombre ?? t('inbox.asignar')}
-              className="flex items-center gap-1.5 border border-warm-border text-ink-2 text-[12px] font-semibold px-2.5 sm:px-3 py-1.5 rounded-lg hover:border-navy flex-none"
+              aria-haspopup="menu"
+              aria-expanded={showAsignar}
+              className={`${pildora} flex-none`}
             >
               {(activaAgente ?? activa).data.asignadoNombre ? (
                 <>
@@ -628,23 +662,26 @@ export const ConversationView = forwardRef<
                     <img
                       src={(activaAgente ?? activa).data.asignadoFoto!}
                       alt=""
-                      className="h-5 w-5 rounded-full object-cover -ml-0.5"
+                      className="h-6 w-6 rounded-full object-cover -ml-1"
                     />
                   ) : (
-                    <span className="h-5 w-5 rounded-full bg-navy text-white text-[9px] font-bold flex items-center justify-center -ml-0.5">
+                    <span className="h-6 w-6 rounded-full bg-navy text-white text-[10px] font-bold flex items-center justify-center -ml-1">
                       {iniciales((activaAgente ?? activa).data.asignadoNombre!)}
                     </span>
                   )}
-                  <span className={`${etiquetaBoton} max-w-24 truncate`}>
+                  <span className="hidden max-w-24 truncate @lg:inline">
                     {(activaAgente ?? activa).data.asignadoNombre!.split(' ')[0]}
                   </span>
                 </>
               ) : (
                 <>
-                  <span className="msr text-[15px]">person_add</span>
-                  <span className={etiquetaBoton}>{t('inbox.asignar')}</span>
+                  <span className="msr text-[21px]">person_add</span>
+                  <span className="hidden @lg:inline">{t('inbox.asignar')}</span>
                 </>
               )}
+              <span aria-hidden className="-mx-1 hidden @lg:flex">
+                <span className="msr text-[20px]">arrow_drop_down</span>
+              </span>
             </button>
             {showAsignar && (
               <div className="absolute right-0 top-full mt-1 bg-white border border-warm-border rounded-lg shadow-raised z-20 w-48 py-1">
@@ -673,55 +710,61 @@ export const ConversationView = forwardRef<
               onClick={() => setWaitingOnCustomer(convEspera.id, !esperando)}
               title={t(esperando ? 'inbox.esperandoQuitar' : 'inbox.esperandoMarcar')}
               aria-pressed={esperando}
-              className={`h-8 rounded-lg flex items-center justify-center gap-1.5 border flex-none ${
+              className={`h-10 rounded-full flex items-center justify-center gap-1.5 flex-none ${
                 esperando
-                  ? 'px-2 sm:px-2.5 bg-warn-bg border-warn-bg text-warn-dark text-[12px] font-semibold'
-                  : 'w-8 border-warm-border text-warm-gray hover:border-warn-dark hover:text-warn-dark'
+                  ? 'px-1.5 @lg:px-3.5 bg-warn-bg text-warn-dark text-[13px] font-medium'
+                  : 'w-9 text-chat-name hover:bg-black/5 @lg:w-10'
               }`}
             >
-              <span className="msr text-[18px]">{esperando ? 'hourglass_top' : 'hourglass_empty'}</span>
-              {esperando && <span className="hidden sm:inline">{t('inbox.esperando')}</span>}
+              <span className="msr text-[23px]">{esperando ? 'hourglass_top' : 'hourglass_empty'}</span>
+              {esperando && <span className="hidden @min-[780px]:inline">{t('inbox.esperando')}</span>}
             </button>
           )}
           {convResolver && (
             <button
               onClick={() => setShowResolve(true)}
               title={t('inbox.resolver')}
-              className="h-8 w-8 rounded-lg flex items-center justify-center border border-warm-border text-warm-gray hover:border-ok hover:text-ok"
+              className="h-10 w-9 @lg:w-10 rounded-full flex items-center justify-center text-chat-name hover:bg-black/5 flex-none"
             >
-              <span className="msr text-[18px]">check_circle</span>
+              <span className="msr text-[23px]">check_circle</span>
             </button>
           )}
           {onOpenContext && (
             <button
               onClick={onOpenContext}
               title="Información"
-              className="lg:hidden h-8 w-8 rounded-lg flex items-center justify-center border border-warm-border text-warm-gray hover:border-navy hover:text-navy flex-none"
+              className="lg:hidden h-10 w-9 @lg:w-10 rounded-full flex items-center justify-center text-chat-name hover:bg-black/5 flex-none"
             >
-              <span className="msr text-[18px]">info</span>
+              <span className="msr text-[23px]">info</span>
             </button>
           )}
           {/* Escritorio: colapsar/mostrar el panel de contexto (persistido en el inbox). */}
           {onToggleCtx && (
             <button
-              onClick={onToggleCtx}
+              onClick={() => {
+                setInvestigarVisible(false);
+                onToggleCtx();
+              }}
               title={ctxColapsado ? 'Mostrar panel de información' : 'Ocultar panel de información'}
               aria-pressed={ctxColapsado}
-              className="hidden lg:flex h-8 w-8 rounded-lg items-center justify-center border border-warm-border text-warm-gray hover:border-navy hover:text-navy flex-none"
+              className="hidden lg:flex h-10 w-10 rounded-full items-center justify-center text-chat-name hover:bg-black/5 flex-none"
             >
-              <span className="msr text-[18px]">
+              <span className="msr text-[23px]">
                 {ctxColapsado ? 'right_panel_open' : 'right_panel_close'}
               </span>
             </button>
           )}
         </header>
 
-        <div className="relative flex-1 min-h-0">
+        {/* The background runs behind the message box too, which floats over it. */}
+        <div className="chat-doodle-bg flex min-h-0 flex-1 flex-col">
+        {/* It goes on 30px behind the message box, so messages slide under its rounded corners. */}
+        <div className="relative isolate -mb-[30px] flex-1 min-h-0">
           <div
             ref={bodyRef}
             onScroll={onScrollBody}
             onClick={() => setMenuMsg(null)}
-            className="chat-doodle-bg absolute inset-0 overflow-y-auto px-5 py-4 flex flex-col gap-2.5 [&>*:first-child]:mt-auto"
+            className="chat-thread absolute inset-0 overflow-y-auto px-5 py-4 flex flex-col gap-2.5 [&>*:first-child]:mt-auto after:h-5 after:flex-none after:content-['']"
           >
             {/* Skeleton del primer load: burbujas fantasma en vez del brinco. */}
             {!listo && (
@@ -773,6 +816,15 @@ export const ConversationView = forwardRef<
                     key={`${f.convId}_${f.msg.id}`}
                     m={md}
                     msgId={f.msg.id}
+                    continua={
+                      !!prev &&
+                      !cambioConv &&
+                      esBurbuja(prev.msg.data) &&
+                      prev.msg.data.sender.tipo === md.sender.tipo &&
+                      prev.msg.data.sender.id === md.sender.id
+                    }
+                    idioma={idioma}
+                    visto={vistos.has(f.msg.id)}
                     grupo={grupo}
                     dataConvId={dataConvId}
                     selfId={agent?.uid ?? ''}
@@ -829,33 +881,28 @@ export const ConversationView = forwardRef<
               onClick={irAlFondo}
               title={t('inbox.irAlFinal')}
               aria-label={t('inbox.irAlFinal')}
-              className="absolute right-4 bottom-4 z-10 h-10 w-10 rounded-full bg-navy text-white shadow-raised flex items-center justify-center hover:bg-navy-light transition-colors"
+              className="absolute right-4 bottom-[46px] z-10 h-10 w-10 rounded-full bg-navy text-white shadow-raised flex items-center justify-center hover:bg-navy-light transition-colors"
             >
               <span className="msr text-[22px]">arrow_downward</span>
             </button>
           )}
         </div>
 
-        <footer className="bg-white border-t border-warm-border px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-          <div className="flex gap-4 mb-2">
-            <button
-              onClick={() => setTab('responder')}
-              className={`text-[12px] font-semibold pb-1 border-b-2 ${
-                tab === 'responder' ? 'border-navy text-navy' : 'border-transparent text-warm-gray'
-              }`}
-            >
-              {t('inbox.responder')}
-            </button>
-            <button
-              onClick={() => setTab('nota')}
-              className={`flex items-center gap-1 text-[12px] font-semibold pb-1 border-b-2 ${
-                tab === 'nota' ? 'border-gold text-warn-dark' : 'border-transparent text-warm-gray'
-              }`}
-            >
-              <span className="msr text-[13px]">lock</span>
-              {t('inbox.notaInterna')}
-            </button>
-          </div>
+        <footer ref={cajaRef} className="relative px-3 pt-1 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          {showEmoji && (
+            <EmojiPicker
+              idioma={idioma}
+              textos={{ buscar: t('emoji.buscar'), recientes: t('emoji.recientes'), vacio: t('emoji.vacio') }}
+              ancla={cajaRef}
+              onPick={insertEmoji}
+              onClose={() => setShowEmoji(false)}
+            />
+          )}
+          <div
+            className={`rounded-[26px] px-3 pb-2 pt-3 shadow-[0_1px_3px_rgba(11,20,26,0.14)] ${
+              tab === 'nota' ? 'bg-gold-bg ring-1 ring-gold' : 'bg-white'
+            }`}
+          >
           {replyTo && tab === 'responder' && !editando && (
             <div className="flex items-start gap-2 mb-2 rounded-lg bg-cream-1 border-l-2 border-navy px-2.5 py-1.5">
               <div className="flex-1 min-w-0">
@@ -898,7 +945,7 @@ export const ConversationView = forwardRef<
                   className="h-10 w-10 rounded-lg object-cover flex-none border border-warm-border"
                 />
               ) : (
-                <span className="msr text-[20px] text-navy flex-none h-10 w-10 rounded-lg bg-white border border-warm-border flex items-center justify-center">
+                <span className="msr !flex text-[20px] text-navy flex-none h-10 w-10 rounded-lg bg-white border border-warm-border items-center justify-center">
                   {pendingFile.type.startsWith('video/') ? 'movie' : 'description'}
                 </span>
               )}
@@ -920,68 +967,6 @@ export const ConversationView = forwardRef<
             </div>
           )}
           {attachError && <div className="text-[11px] text-danger mb-1.5">{attachError}</div>}
-          {showEmoji && (
-            <div className="h-52 overflow-y-auto mb-2 rounded-xl border border-warm-border bg-white px-2.5 pb-2.5 pt-1">
-              {EMOJI_CATEGORIES.map((cat) => (
-                <div key={cat.label.es}>
-                  <div className="text-[10px] font-bold tracking-wide uppercase text-warm-gray-2 mt-2 mb-1 px-0.5">
-                    {cat.label[idioma]}
-                  </div>
-                  <div className="grid grid-cols-10">
-                    {cat.emojis.map((emoji) => (
-                      <button
-                        key={emoji}
-                        type="button"
-                        onMouseDown={(e) => e.preventDefault()}
-                        onClick={() => insertEmoji(emoji)}
-                        className="text-[20px] leading-none py-1 rounded-lg hover:bg-cream-1 transition-colors"
-                      >
-                        {emoji}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-          <div
-            className={`flex items-end gap-2 rounded-xl border p-2 ${
-              tab === 'nota' ? 'bg-gold-bg border-gold' : 'bg-cream-0 border-warm-border'
-            }`}
-          >
-            <button
-              type="button"
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => setShowEmoji((v) => !v)}
-              title="Emoji"
-              aria-label="Emoji"
-              className={`flex-none self-end p-1.5 transition-colors ${
-                showEmoji ? 'text-navy' : 'text-warm-gray hover:text-navy'
-              }`}
-            >
-              <span className="msr text-[20px]">{showEmoji ? 'keyboard' : 'mood'}</span>
-            </button>
-            {tab === 'responder' && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => fileRef.current?.click()}
-                  disabled={subiendo}
-                  title={t('inbox.adjuntar')}
-                  aria-label={t('inbox.adjuntar')}
-                  className="flex-none self-end p-1.5 text-warm-gray hover:text-navy disabled:opacity-40 transition-colors"
-                >
-                  <span className="msr text-[20px]">attach_file</span>
-                </button>
-                <input
-                  ref={fileRef}
-                  type="file"
-                  hidden
-                  accept="image/*,video/*,.pdf,.doc,.docx,.txt,.xlsx,.xls,.csv"
-                  onChange={onFile}
-                />
-              </>
-            )}
             <textarea
               ref={inputRef}
               rows={1}
@@ -1010,48 +995,82 @@ export const ConversationView = forwardRef<
                       ? t('inbox.placeholderRespuesta', { nombre: nombre.split(' ')[0] })
                       : t('inbox.placeholderRespuestaCorta')
               }
-              className="flex-1 bg-transparent resize-none outline-none text-[13px] leading-[1.45] px-1.5 py-1 min-h-[46px] max-h-40 overflow-y-auto"
+              className="block w-full bg-transparent resize-none outline-none text-[14.5px] leading-[22px] px-2 min-h-[22px] max-h-40 overflow-y-auto placeholder:text-warm-gray"
             />
-            <button
-              onClick={enviar}
-              disabled={
-                (!draft.trim() && !(pendingFile && tab === 'responder' && !editando)) || subiendo
-              }
-              className="bg-navy text-white text-[12px] font-semibold px-4 py-2 rounded-lg disabled:opacity-40 hover:bg-navy-light"
-            >
-              {subiendo ? (
-                <span className="msr text-[14px] animate-spin inline-block align-middle">
-                  progress_activity
+            <div className="mt-2 flex items-center gap-1">
+              {tab === 'responder' && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => fileRef.current?.click()}
+                    disabled={subiendo}
+                    title={t('inbox.adjuntar')}
+                    aria-label={t('inbox.adjuntar')}
+                    className="flex h-9 w-9 flex-none items-center justify-center rounded-full text-ink hover:bg-black/5 disabled:opacity-40 transition-colors"
+                  >
+                    <span className="msr text-[24px]">add</span>
+                  </button>
+                  <input
+                    ref={fileRef}
+                    type="file"
+                    hidden
+                    accept="image/*,video/*,.pdf,.doc,.docx,.txt,.xlsx,.xls,.csv"
+                    onChange={onFile}
+                  />
+                </>
+              )}
+              <button
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => setShowEmoji((v) => !v)}
+                title="Emoji"
+                aria-label="Emoji"
+                className={`flex h-9 w-9 flex-none items-center justify-center rounded-full hover:bg-black/5 transition-colors ${
+                  showEmoji ? 'bg-black/5 text-navy' : 'text-ink'
+                }`}
+              >
+                <span className="msr text-[23px]">mood</span>
+              </button>
+              <ModoRespuesta modo={tab} onModo={setTab} />
+              <div className="flex-1" />
+              <button
+                type="button"
+                onClick={() => abrirInvestigaciones()}
+                aria-label={t('inv.nueva')}
+                title={t('inv.nueva')}
+                className="relative flex flex-none items-center h-9 gap-1.5 rounded-full border border-claude bg-claude-bg px-3 text-[12.5px] font-semibold text-claude-dark hover:bg-claude/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-claude-dark"
+              >
+                <span className="msr text-[16px]">troubleshoot</span>
+                <span className={investigarVisible ? 'hidden' : 'hidden sm:inline'}>{t('inv.tab')}</span>
+                {atencionInvestigar && (
+                  <span
+                    role="status"
+                    aria-label={t(atencionInvestigar === 'working' ? 'inv.tabTrabajando' : 'inv.tabResultado')}
+                    title={t(atencionInvestigar === 'working' ? 'inv.tabTrabajando' : 'inv.tabResultado')}
+                    className={`absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border-2 border-white ${
+                      atencionInvestigar === 'working' ? 'bg-claude-dark motion-safe:animate-pulse' : 'bg-gold'
+                    }`}
+                  />
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={enviar}
+                disabled={
+                  (!draft.trim() && !(pendingFile && tab === 'responder' && !editando)) || subiendo
+                }
+                aria-label={editando ? 'Guardar' : t('inbox.enviar')}
+                title={editando ? 'Guardar' : `${t('inbox.enviar')} (${t('inbox.hintEnter')})`}
+                className="ml-1 flex h-9 w-9 flex-none items-center justify-center rounded-full bg-navy text-white disabled:opacity-40 hover:bg-navy-light"
+              >
+                <span className={`msr text-[19px] ${subiendo ? 'animate-spin' : ''}`}>
+                  {subiendo ? 'progress_activity' : editando ? 'check' : 'send'}
                 </span>
-              ) : editando ? (
-                'Guardar'
-              ) : (
-                t('inbox.enviar')
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={() => abrirInvestigaciones()}
-              aria-label={t('inv.nueva')}
-              title={t('inv.nueva')}
-              className="relative flex flex-none items-center gap-1.5 rounded-lg border border-claude bg-claude-bg px-3 py-2 text-[12px] font-semibold text-claude-dark hover:bg-claude/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-claude-dark"
-            >
-              <span className="msr text-[16px]">troubleshoot</span>
-              <span className={etiquetaBoton}>{t('inv.tab')}</span>
-              {atencionInvestigar && (
-                <span
-                  role="status"
-                  aria-label={t(atencionInvestigar === 'working' ? 'inv.tabTrabajando' : 'inv.tabResultado')}
-                  title={t(atencionInvestigar === 'working' ? 'inv.tabTrabajando' : 'inv.tabResultado')}
-                  className={`absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border-2 border-white ${
-                    atencionInvestigar === 'working' ? 'bg-claude-dark motion-safe:animate-pulse' : 'bg-gold'
-                  }`}
-                />
-              )}
-            </button>
+              </button>
+            </div>
           </div>
-          <div className="text-[10.5px] text-warm-gray-2 mt-1.5">{t('inbox.hintEnter')}</div>
         </footer>
+        </div>
 
         {showConvert && <ConvertTicketModal conv={activa} onClose={() => setShowConvert(false)} />}
         {showResolve && convResolver && (
@@ -1073,14 +1092,14 @@ export const ConversationView = forwardRef<
         <>
           {investigarVisible && investigarAlLado && (
             <ResizeHandle
-              onStart={(e) => anchoInvestigar.startDrag(e, -1, (raizRef.current?.clientWidth ?? 0) - CHAT_MIN_WIDTH)}
-              onReset={anchoInvestigar.reset}
+              onStart={(e) => anchoPanel.startDrag(e, -1, (raizRef.current?.clientWidth ?? 0) - CHAT_MIN_WIDTH - 10)}
+              onReset={anchoPanel.reset}
             />
           )}
           {/* Stays mounted while closed, so a half-written question isn't lost. */}
           <aside
             aria-label={t('inv.tab')}
-            style={investigarAlLado ? { width: anchoInvestigar.width, maxWidth: `calc(100% - ${CHAT_MIN_WIDTH}px)` } : undefined}
+            style={investigarAlLado ? { width: anchoPanel.width, maxWidth: `calc(100% - ${CHAT_MIN_WIDTH + 10}px)` } : undefined}
             className={
               !investigarVisible
                 ? 'hidden'
@@ -1090,17 +1109,17 @@ export const ConversationView = forwardRef<
             }
           >
             {!investigarAlLado && <div className="flex-none bg-navy-deep h-[env(safe-area-inset-top)] md:hidden" />}
-            <div className="flex flex-none items-center gap-2 border-b border-warm-border px-3 py-2.5">
+            <div className="flex flex-none items-center gap-2 px-3 pb-2 pt-3">
               <button
                 onClick={() => setInvestigarVisible(false)}
                 aria-label={t('inv.cerrarPanel')}
                 title={t('inv.cerrarPanel')}
-                className="flex flex-none rounded p-1 text-warm-gray hover:bg-cream-1 hover:text-ink focus-visible:outline-2 focus-visible:outline-ai touch:-my-1 touch:p-2.5"
+                className="flex h-10 w-10 flex-none items-center justify-center rounded-full text-chat-name hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-navy"
               >
                 <span aria-hidden className="msr text-[20px]">keyboard_double_arrow_right</span>
               </button>
-              <h2 className="flex min-w-0 items-center gap-1.5 text-[14px] font-semibold text-ink">
-                <span aria-hidden className="msr flex-none text-[17px] text-claude-dark">troubleshoot</span>
+              <h2 className="flex min-w-0 items-center gap-2 text-[16px] font-semibold text-chat-name">
+                <span aria-hidden className="msr flex-none text-[20px] text-claude-dark">troubleshoot</span>
                 <span className="truncate">{t(paneInvestigar === null ? 'inv.tituloChat' : 'inv.tab')}</span>
               </h2>
             </div>
@@ -1234,9 +1253,91 @@ export function renderMarkdown(texto: string): React.ReactNode[] {
   return out;
 }
 
+/** Whether what's typed goes to the contact or stays as an internal note. */
+function ModoRespuesta({ modo, onModo }: { modo: 'responder' | 'nota'; onModo(m: 'responder' | 'nota'): void }) {
+  const t = useT();
+  const [abierto, setAbierto] = useState(false);
+  const etiqueta = { responder: t('inbox.responder'), nota: t('inbox.notaInterna') };
+  return (
+    <div className="relative ml-1 min-w-0" onKeyDown={(e) => e.key === 'Escape' && setAbierto(false)}>
+      <button
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={abierto}
+        onClick={() => setAbierto((v) => !v)}
+        className={`flex h-9 max-w-full items-center gap-1 rounded-full border pl-3.5 pr-2 text-[13.5px] font-semibold hover:bg-black/5 ${
+          modo === 'nota' ? 'border-gold text-warn-dark' : 'border-warm-border text-ink'
+        }`}
+      >
+        {modo === 'nota' && <span className="msr text-[15px]">lock</span>}
+        <span className="truncate">{etiqueta[modo]}</span>
+        <span className="msr text-[20px]">arrow_drop_down</span>
+      </button>
+      {abierto && (
+        <>
+          <div className="fixed inset-0 z-20" onClick={() => setAbierto(false)} aria-hidden />
+          <div
+            role="menu"
+            className="absolute bottom-full left-0 z-30 mb-1.5 w-max min-w-44 rounded-2xl bg-white p-1.5 shadow-raised"
+          >
+            {(['responder', 'nota'] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                role="menuitemradio"
+                aria-checked={modo === m}
+                onClick={() => {
+                  onModo(m);
+                  setAbierto(false);
+                }}
+                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-[13.5px] text-ink hover:bg-cream-1 touch:min-h-10"
+              >
+                <span className="msr text-[18px] text-warm-gray">{m === 'nota' ? 'lock' : 'reply'}</span>
+                <span className="flex-1">{etiqueta[m]}</span>
+                {modo === m && <span className="msr text-[18px] text-navy">check</span>}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Stable ref callback, so it scrolls once when the menu opens and not on every render. */
+function mostrarMenu(el: HTMLDivElement | null) {
+  el?.scrollIntoView({ block: 'nearest' });
+}
+
+/** Whether a row draws a message bubble, and not a notice, a note or the survey. */
+function esBurbuja(m: Message): boolean {
+  return !m.interno && m.sender.tipo !== 'sistema' && m.tipoContenido !== 'sistema' && m.tipoContenido !== 'csat';
+}
+
+/** Team messages the contact has seen. Their counter holds how many are still unread, so those are the last ones. */
+function mensajesVistos(filas: { convId: string; msg: Row<Message> }[], convs: Map<string, Row<Conversation>>): Set<string> {
+  const vistos = new Set<string>();
+  const posteriores = new Map<string, number>();
+  for (let i = filas.length - 1; i >= 0; i--) {
+    const { convId, msg } = filas[i];
+    const conv = convs.get(convId);
+    const { sender, interno, bienvenida } = msg.data;
+    if (!conv || interno || (sender.tipo !== 'agent' && sender.tipo !== 'bot')) continue;
+    const sinLeer = Math.max(0, ...destinosNoLeidos(conv).map((d) => conv.data.unread?.[d] ?? 0));
+    const despues = posteriores.get(convId) ?? 0;
+    if (despues >= sinLeer) vistos.add(msg.id);
+    // Automatic greetings don't add to the counter.
+    if (!bienvenida) posteriores.set(convId, despues + 1);
+  }
+  return vistos;
+}
+
 function Burbuja({
   m,
+  idioma,
   msgId,
+  continua,
+  visto,
   grupo,
   dataConvId,
   selfId,
@@ -1252,7 +1353,12 @@ function Burbuja({
   onAbrirAdjunto,
 }: {
   m: Message;
+  idioma: Idioma;
   msgId?: string;
+  /** Follows another bubble from the same person: closer to it and without a tail. */
+  continua?: boolean;
+  /** The contact has seen it (only drawn on the team's messages). */
+  visto?: boolean;
   grupo: boolean;
   dataConvId?: string;
   selfId?: string;
@@ -1333,7 +1439,7 @@ function Burbuja({
         data-convid={dataConvId}
         className="self-center flex flex-col items-center gap-1.5"
       >
-        <span className="text-[11px] text-warm-gray bg-cream-2 rounded-full px-3 py-1">
+        <span className="text-[11px] text-warm-gray bg-white shadow-card rounded-full px-3 py-1">
           {m.texto}
         </span>
         {chipTicket}
@@ -1350,6 +1456,81 @@ function Burbuja({
       </div>
     );
   }
+  // Time and ticks. They share the text's last line when nothing comes after it, as in WhatsApp.
+  const meta = (
+    <>
+      {!!m.editadoAt && (
+        <span className="relative cursor-help group/ed">
+          editado
+          {m.textoAnterior && (
+            <span className="hidden group-hover/ed:flex flex-col gap-0.5 absolute bottom-full right-0 mb-1.5 w-max max-w-[240px] bg-[#2b2b2b] text-white text-[11px] font-normal leading-snug px-2 py-1.5 rounded-lg shadow-raised z-30 whitespace-pre-wrap break-words text-left normal-case">
+              <b className="text-[9px] font-semibold opacity-60">Versión anterior</b>
+              <span>{m.textoAnterior}</span>
+            </span>
+          )}
+          <span> · </span>
+        </span>
+      )}
+      <span title={own ? m.sender.nombre : undefined}>{fmtHora(m.createdAt)}</span>
+      {own && (
+        <span
+          role="img"
+          aria-label={t(visto ? 'inbox.visto' : 'inbox.enviado')}
+          title={t(visto ? 'inbox.visto' : 'inbox.enviado')}
+          className="msr text-[17px] leading-none text-[#54565A]"
+        >
+          {visto ? 'done_all' : 'check'}
+        </span>
+      )}
+    </>
+  );
+  const metaEnLinea = !!m.texto && !chipTicket && !(bot && m.feedback);
+  const totalReacciones = reacciones.reduce((n, [, ids]) => n + ids.length, 0);
+  const acciones: MessageAction[] = [];
+  if (onResponder && (m.texto || m.adjuntos?.length)) {
+    acciones.push({
+      icono: 'reply',
+      texto: t('msg.responder'),
+      onClick: () =>
+        onResponder({
+          messageId: msgId ?? '',
+          texto: m.texto || resumenAdjunto(m),
+          senderNombre: m.sender.nombre,
+        }),
+    });
+  }
+  if (m.texto) {
+    acciones.push({
+      icono: 'content_copy',
+      texto: t('msg.copiar'),
+      onClick: () => {
+        onMenu?.();
+        void navigator.clipboard?.writeText(m.texto);
+      },
+    });
+  }
+  if (onEditar && !!selfId && m.sender.id === selfId && m.texto) {
+    acciones.push({
+      icono: 'edit',
+      texto: t('msg.editar'),
+      onClick: () => {
+        onMenu?.();
+        onEditar();
+      },
+    });
+  }
+  if (onInvestigar) {
+    acciones.push({
+      icono: 'troubleshoot',
+      texto: t('inv.investigarMensaje'),
+      aparte: true,
+      onClick: () => {
+        onMenu?.();
+        onInvestigar();
+      },
+    });
+  }
+
   if (m.interno) {
     return (
       <div
@@ -1360,23 +1541,16 @@ function Burbuja({
           <span className="msr text-[12px]">lock</span>
           NOTA INTERNA · {m.sender.nombre}
         </div>
-        <div className="text-[13px] text-ink-2 whitespace-pre-wrap">{linkificar(m.texto)}</div>
-        <div className="text-[10px] text-warm-gray-2 text-right mt-0.5">{fmtHora(m.createdAt)}</div>
+        <div className="text-[14.2px] leading-[19px] text-ink-2 whitespace-pre-wrap">{linkificar(m.texto)}</div>
+        <div className="text-[11.5px] text-warm-gray-2 text-right mt-0.5">{fmtHora(m.createdAt)}</div>
       </div>
     );
   }
   return (
     <div
       data-convid={dataConvId}
-      className={`group flex gap-2 max-w-[75%] ${own ? 'self-end flex-row-reverse' : 'self-start'}`}
+      className={`group flex max-w-[85%] sm:max-w-[70%] ${own ? 'self-end' : 'self-start'} ${continua ? '-mt-2' : ''} ${reacciones.length > 0 ? 'mb-[30px]' : ''}`}
     >
-      <div
-        className={`h-7 w-7 rounded-full flex-none self-end flex items-center justify-center text-[9px] font-bold text-white ${
-          bot ? 'bg-ai' : own ? 'bg-navy' : 'bg-warm-gray-3'
-        }`}
-      >
-        {bot ? <span className="msr text-[15px]">smart_toy</span> : iniciales(m.sender.nombre)}
-      </div>
       <div
         ref={burbujaRef}
         data-msgid={msgId}
@@ -1402,7 +1576,9 @@ function Burbuja({
         onTouchMove={(e) => swipeMove(e.touches[0])}
         onTouchEnd={() => swipeEnd(false)}
         onTouchCancel={() => swipeEnd(true)}
-        className={`relative rounded-xl px-3 py-2 shadow-card transition-shadow ${own ? 'bg-[#D9FDD3]' : 'bg-white'}`}
+        className={`relative min-w-0 rounded-[10px] px-2.5 py-1.5 shadow-[0_1px_1px_rgba(11,20,26,0.13)] ${own ? 'bg-[#D9FDD3]' : 'bg-white'} ${
+          continua ? '' : own ? 'chat-tail-out' : 'chat-tail-in'
+        }`}
       >
         {/* Swipe-to-reply affordance: fades in as the bubble drags right. */}
         <span
@@ -1416,102 +1592,48 @@ function Burbuja({
           type="button"
           aria-label="Opciones"
           onClick={() => onMenu?.()}
-          className="absolute top-1 right-1 h-5 w-5 rounded-full text-[#8696a0] opacity-0 group-hover:opacity-100 [@media(hover:none)]:hidden hover:bg-black/5 flex items-center justify-center transition-opacity"
+          className="absolute z-10 top-1 right-1 h-5 w-5 rounded-full bg-inherit text-[#667781] opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:hidden flex items-center justify-center transition-opacity"
         >
           <span className="msr text-[16px]">expand_more</span>
         </button>
         {menuAbierto && (
-          <div
-            className={`absolute z-20 top-6 w-40 bg-white border border-warm-border rounded-lg shadow-raised py-1 ${
-              own ? 'right-1' : 'left-1'
-            }`}
-          >
-            <div className="flex justify-around px-1 pb-1 mb-1 border-b border-cream-3">
-              {EMOJIS.map((e2) => (
-                <button
-                  key={e2}
-                  onClick={() => {
-                    onMenu?.();
-                    onReaccion?.(e2);
-                  }}
-                  className="text-[17px] leading-none p-1 rounded hover:bg-cream-1"
-                >
-                  {e2}
-                </button>
-              ))}
-            </div>
-            {onResponder && (m.texto || m.adjuntos?.length) && (
-              <button
-                onClick={() =>
-                  onResponder({
-                    messageId: msgId ?? '',
-                    texto: m.texto || resumenAdjunto(m),
-                    senderNombre: m.sender.nombre,
-                  })
-                }
-                className="w-full text-left px-3 py-1.5 text-[12.5px] hover:bg-cream-1 flex items-center gap-2"
-              >
-                <span className="msr text-[15px] text-warm-gray">reply</span>
-                Responder
-              </button>
-            )}
-            {m.texto && (
-              <button
-                onClick={() => {
-                  onMenu?.();
-                  void navigator.clipboard?.writeText(m.texto);
-                }}
-                className="w-full text-left px-3 py-1.5 text-[12.5px] hover:bg-cream-1 flex items-center gap-2"
-              >
-                <span className="msr text-[15px] text-warm-gray">content_copy</span>
-                Copiar
-              </button>
-            )}
-            {onInvestigar && (
-              <button
-                onClick={() => {
-                  onMenu?.();
-                  onInvestigar();
-                }}
-                className="w-full text-left px-3 py-1.5 text-[12.5px] hover:bg-cream-1 flex items-center gap-2"
-              >
-                <span className="msr text-[15px] text-ai">troubleshoot</span>
-                {t('inv.investigarMensaje')}
-              </button>
-            )}
-            {onEditar && !!selfId && m.sender.id === selfId && m.texto && (
-              <button
-                onClick={() => {
-                  onMenu?.();
-                  onEditar();
-                }}
-                className="w-full text-left px-3 py-1.5 text-[12.5px] hover:bg-cream-1 flex items-center gap-2"
-              >
-                <span className="msr text-[15px] text-warm-gray">edit</span>
-                Editar
-              </button>
-            )}
-          </div>
+          <MessageMenu
+            idioma={idioma}
+            t={t}
+            propio={own}
+            // On the last messages it would open below the visible part of the chat.
+            alMostrar={mostrarMenu}
+            onReaccion={(emoji) => onReaccion?.(emoji)}
+            onClose={() => onMenu?.()}
+            acciones={acciones}
+          />
         )}
-        {(grupo || bot) && (
-          <div className="text-[10.5px] font-bold text-navy mb-0.5">{m.sender.nombre}</div>
+        {(grupo || bot) && !continua && (
+          <div className={`text-[13px] leading-[18px] font-semibold ${bot ? 'text-ai' : 'text-navy'}`}>{m.sender.nombre}</div>
         )}
         {m.replyTo && (
           <button
             type="button"
             onClick={() => onIrMensaje?.(m.replyTo!.messageId)}
-            className="mb-1 w-full text-left rounded-md bg-black/5 border-l-2 border-navy px-2 py-1 transition-colors hover:bg-black/10"
+            className="-mx-1 -mt-0.5 mb-1 block w-[calc(100%+8px)] text-left rounded-[7px] bg-black/5 border-l-4 border-navy px-2.5 py-1.5 transition-colors hover:bg-black/10"
           >
-            <div className="text-[10.5px] font-bold text-navy">{m.replyTo.senderNombre}</div>
-            <div className="text-[11.5px] text-warm-gray truncate max-w-[240px]">
+            <div className="text-[12.5px] font-semibold text-navy">{m.replyTo.senderNombre}</div>
+            <div className="text-[13px] text-warm-gray truncate max-w-[240px]">
               {m.replyTo.texto}
             </div>
           </button>
         )}
         <Adjuntos adjuntos={m.adjuntos} onAbrir={onAbrirAdjunto} />
         {m.texto && (
-          <div className="text-[13px] text-[#111B21] whitespace-pre-wrap break-words">
+          <div className="text-[14.2px] leading-[19px] text-chat-name whitespace-pre-wrap break-words">
             {renderMarkdown(m.texto)}
+            {/* Room for the time on the last line; if it doesn't fit, it opens a new one. */}
+            {metaEnLinea && (
+              <span
+                aria-hidden
+                className={`inline-block h-0 select-none ${own ? 'w-[58px]' : 'w-[38px]'} ${m.editadoAt ? '!w-[104px]' : ''}`}
+              />
+            )}
           </div>
         )}
         {chipTicket && <div className="mt-1">{chipTicket}</div>}
@@ -1531,38 +1653,21 @@ function Burbuja({
           </div>
         )}
         {reacciones.length > 0 && (
-          <div className="flex flex-wrap gap-1 mt-1">
-            {reacciones.map(([emoji, ids]) => {
-              const mio = !!selfId && ids.includes(selfId);
-              return (
-                <button
-                  key={emoji}
-                  onClick={() => onReaccion?.(emoji)}
-                  className={`inline-flex items-center gap-0.5 text-[11px] rounded-full px-1.5 py-0.5 border transition-colors ${
-                    mio ? 'bg-tag-blue-bg border-navy/30' : 'bg-cream-1 border-warm-border hover:bg-cream-2'
-                  }`}
-                >
-                  <span>{emoji}</span>
-                  <span className="text-[10px] text-warm-gray font-semibold">{ids.length}</span>
-                </button>
-              );
-            })}
+          <div className={`mm-reacciones ${own ? 'mm-reacciones-propio' : ''}`}>
+            {reacciones.map(([emoji]) => (
+              <button key={emoji} type="button" aria-label={emoji} onClick={() => onReaccion?.(emoji)}>
+                {emoji}
+              </button>
+            ))}
+            {totalReacciones > 1 && <span>{totalReacciones}</span>}
           </div>
         )}
-        <div className="text-[10px] text-[#667781] text-right mt-0.5">
-          {!!m.editadoAt && (
-            <span className="relative cursor-help group/ed">
-              editado
-              {m.textoAnterior && (
-                <span className="hidden group-hover/ed:flex flex-col gap-0.5 absolute bottom-full right-0 mb-1.5 w-max max-w-[240px] bg-[#2b2b2b] text-white text-[11px] font-normal leading-snug px-2 py-1.5 rounded-lg shadow-raised z-30 whitespace-pre-wrap break-words text-left normal-case">
-                  <b className="text-[9px] font-semibold opacity-60">Versión anterior</b>
-                  <span>{m.textoAnterior}</span>
-                </span>
-              )}
-              <span> · </span>
-            </span>
-          )}
-          {fmtHora(m.createdAt)}
+        <div
+          className={`flex items-center justify-end gap-0.5 text-[11px] leading-4 text-chat-text ${
+            metaEnLinea ? 'absolute bottom-1 right-2' : 'mt-0.5'
+          }`}
+        >
+          {meta}
         </div>
       </div>
     </div>
@@ -1678,7 +1783,7 @@ function CsatIndicator({
     >
       <div className="flex items-center gap-1.5 text-[9.5px] font-bold tracking-wider text-warm-gray-2">
         <span className="msr text-[13px]">reviews</span>
-        {idioma === 'es' ? 'ENCUESTA DE SATISFACCIÓN' : 'SATISFACTION SURVEY'}
+        {idioma === 'es' ? 'Encuesta de satisfacción' : 'Satisfaction survey'}
       </div>
       {rating ? (
         <>

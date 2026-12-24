@@ -6,9 +6,82 @@ import { categoryLabel, formatTicketNumber } from '@aditum-chat/shared';
 import { fmtFecha, type Row } from '@/lib/data';
 import { PrioridadChip, TicketEstadoChip } from './chips';
 
+/** A section of the context panel: its title, how many it has, and what it holds. */
+export function PanelSection({
+  title,
+  count,
+  children,
+}: {
+  title: string;
+  count?: number;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="px-4 pt-5">
+      <h3 className="mb-2.5 flex items-center gap-2 text-[13.5px] font-semibold leading-[18px] text-chat-name">
+        {title}
+        {count != null && (
+          <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-navy/10 px-1.5 text-[11px] font-semibold text-navy">
+            {count}
+          </span>
+        )}
+      </h3>
+      {children}
+    </section>
+  );
+}
+
+/** Who the chat is with, at the top of the panel. */
+export function PanelProfile({
+  avatar,
+  nombre,
+  detalle,
+  chips,
+  onClose,
+}: {
+  avatar: React.ReactNode;
+  nombre: string;
+  detalle?: string;
+  chips: string[];
+  /** Only the phone's drawer has it. */
+  onClose?(): void;
+}) {
+  return (
+    <div className="relative flex flex-col items-center px-4 pt-6 text-center">
+      <div className="flex h-[68px] w-[68px] items-center justify-center rounded-full bg-navy text-[22px] font-semibold text-white">
+        {avatar}
+      </div>
+      <div className="mt-3 max-w-full truncate text-[17px] font-semibold leading-tight text-chat-name">{nombre}</div>
+      {detalle && <div className="mt-1 max-w-full truncate text-[13px] text-chat-name">{detalle}</div>}
+      <div className="mt-3 flex flex-wrap justify-center gap-1.5">
+        {chips.map((c) => (
+          <span key={c} className="rounded-full bg-navy/10 px-2.5 py-1 text-[11.5px] font-medium text-navy">
+            {c}
+          </span>
+        ))}
+      </div>
+      {onClose && (
+        <button
+          onClick={onClose}
+          title="Cerrar"
+          aria-label="Cerrar"
+          className="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full text-chat-name hover:bg-black/5 lg:hidden"
+        >
+          <span className="msr text-[22px]">close</span>
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** "app-aditum" → "App Aditum". */
+export function capitalizar(texto: string): string {
+  return texto.replace(/-/g, ' ').replace(/(^|\s)\p{L}/gu, (l) => l.toUpperCase());
+}
+
 /**
- * Lista del panel de contexto con: filtro por tipo (chips), scroll con
- * max-height y paginación "ver más". Se usa para conversaciones anteriores y
+ * Lista del panel de contexto con: filtro por tipo (chips) y paginación
+ * "ver más" (el scroll es el del panel). Se usa para conversaciones anteriores y
  * tickets previos, en el panel de residente y el de equipo.
  */
 export function PanelLista<T>({
@@ -20,8 +93,7 @@ export function PanelLista<T>({
   filtroSelect,
   idioma,
   pageSize = 6,
-  maxH = 'max-h-[260px]',
-  gap = 'gap-0.5',
+  gap = 'gap-2',
 }: {
   items: T[];
   keyDe(item: T): string;
@@ -34,7 +106,6 @@ export function PanelLista<T>({
   filtroSelect?: boolean;
   idioma: Idioma;
   pageSize?: number;
-  maxH?: string;
   /** Separación entre ítems (más aire para cards). */
   gap?: string;
 }) {
@@ -69,7 +140,7 @@ export function PanelLista<T>({
           <select
             value={filtro ?? ''}
             onChange={(e) => reset(e.target.value || null)}
-            className="w-full border border-warm-border rounded-lg px-2 py-1.5 text-[11.5px] text-ink bg-white outline-none focus:border-navy"
+            className="w-full rounded-xl border-0 bg-cream-1 px-3 py-2 text-[13px] text-chat-name outline-none focus:ring-2 focus:ring-navy/40"
           >
             <option value="">{idioma === 'es' ? 'Todas las categorías' : 'All categories'}</option>
             {claves.map((k) => (
@@ -79,7 +150,7 @@ export function PanelLista<T>({
             ))}
           </select>
         ) : (
-          <div className="flex flex-wrap gap-1">
+          <div className="mb-0.5 flex flex-wrap gap-1.5">
             <Chip active={!filtro} onClick={() => reset(null)}>
               {idioma === 'es' ? 'Todas' : 'All'}
             </Chip>
@@ -90,7 +161,7 @@ export function PanelLista<T>({
             ))}
           </div>
         ))}
-      <div className={`${maxH} overflow-y-auto flex flex-col ${gap} -mx-1 px-1`}>
+      <div className={`flex flex-col ${gap}`}>
         {mostrados.map((it) => (
           <div key={keyDe(it)}>{render(it)}</div>
         ))}
@@ -98,7 +169,7 @@ export function PanelLista<T>({
       {filtrados.length > visibles && (
         <button
           onClick={() => setVisibles((v) => v + pageSize)}
-          className="self-start text-[11px] font-semibold text-navy hover:underline px-1"
+          className="self-start text-[12.5px] font-semibold text-navy hover:underline px-1"
         >
           {idioma === 'es' ? 'Ver más' : 'Show more'} ({filtrados.length - visibles})
         </button>
@@ -134,42 +205,42 @@ export function ConvHistorialRow({
   verCompleta: string;
 }) {
   return (
-    <div className="rounded-lg transition-colors hover:bg-cream-1">
+    <div className="rounded-2xl bg-cream-1 transition-colors hover:bg-cream-2">
       <div className="group flex items-center">
         <button
           onClick={onAbrir}
           title={verCompleta}
-          className="flex-1 min-w-0 text-left px-2 py-2 outline-none"
+          className="flex-1 min-w-0 rounded-2xl py-3 pl-3 pr-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-navy/40"
         >
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
             {/* Las conversaciones del canal bot se diferencian de las de agente. */}
             {cv.data.subcanal === 'bot' ? (
               <>
-                <span className="msr text-[15px] text-ai flex-none">smart_toy</span>
-                <span className="text-[9px] font-bold tracking-wide bg-ai-bg text-ai px-1.5 py-0.5 rounded-full flex-none">
-                  BOT
+                <span className="msr text-[18px] text-ai flex-none">smart_toy</span>
+                <span className="flex-none text-[13px] font-medium text-chat-name">
+                  Bot
                 </span>
               </>
             ) : (
               <>
-                <span className="msr text-[15px] text-warm-gray-3 group-hover:text-navy flex-none">
+                <span className="msr text-[18px] text-navy flex-none">
                   forum
                 </span>
-                <span className="text-[9px] font-bold tracking-wide bg-cream-2 text-warm-gray px-1.5 py-0.5 rounded-full truncate">
-                  {categoryLabel(cv.data.categoria, idioma).toUpperCase() || '—'}
+                <span className="truncate text-[13px] font-medium text-chat-name">
+                  {categoryLabel(cv.data.categoria, idioma) || '—'}
                 </span>
               </>
             )}
             <EstrellasCsat rating={cv.data.csatRating} />
             {tickets.length > 0 && (
               <span
-                className="msr text-[13px] text-navy flex-none"
+                className="msr text-[16px] text-navy flex-none"
                 title={`${tickets.length} ticket(s)`}
               >
                 confirmation_number
               </span>
             )}
-            <span className="text-[10px] text-warm-gray-2 ml-auto flex-none">
+            <span className="ml-auto flex-none text-[12px] text-chat-name">
               {fmtFecha(cv.data.resueltaAt ?? cv.data.updatedAt)}
             </span>
           </div>
@@ -177,18 +248,18 @@ export function ConvHistorialRow({
         <button
           onClick={onMenu}
           aria-label={idioma === 'es' ? 'Opciones' : 'Options'}
-          className={`flex-none p-1.5 mr-1 rounded-md hover:bg-cream-2 ${
-            abierto ? 'text-navy' : 'text-warm-gray-3 hover:text-navy'
+          className={`mr-1.5 flex h-8 w-8 flex-none items-center justify-center rounded-full hover:bg-black/5 ${
+            abierto ? 'text-navy' : 'text-chat-name'
           }`}
         >
-          <span className="msr text-[16px]">more_vert</span>
+          <span className="msr text-[19px]">more_vert</span>
         </button>
       </div>
       {abierto && (
         <div className="px-2 pb-2 pt-0.5 flex flex-col gap-0.5">
           <button
             onClick={onCrearTicket}
-            className="flex items-center gap-1.5 text-left text-[12px] px-2 py-1.5 rounded-md hover:bg-cream-2"
+            className="flex items-center gap-2 rounded-xl px-2.5 py-2 text-left text-[13px] text-chat-name hover:bg-black/5"
           >
             <span className="msr text-[15px] text-navy">add</span>
             {idioma === 'es' ? 'Crear ticket para la conversación' : 'Create ticket for this conversation'}
@@ -197,13 +268,13 @@ export function ConvHistorialRow({
             <button
               key={tk.id}
               onClick={() => onVerTicket(tk)}
-              className="flex items-center gap-1.5 text-left text-[12px] px-2 py-1.5 rounded-md hover:bg-cream-2"
+              className="flex items-center gap-2 rounded-xl px-2.5 py-2 text-left text-[13px] text-chat-name hover:bg-black/5"
             >
-              <span className="msr text-[15px] text-warm-gray-3 flex-none">confirmation_number</span>
-              <span className="font-mono font-semibold text-warm-gray-2 flex-none">
+              <span className="msr text-[17px] flex-none">confirmation_number</span>
+              <span className="font-mono text-[12px] font-semibold flex-none">
                 {formatTicketNumber(tk.data.numero)}
               </span>
-              <span className="truncate text-ink">{tk.data.asunto}</span>
+              <span className="truncate">{tk.data.asunto}</span>
             </button>
           ))}
         </div>
@@ -212,7 +283,7 @@ export function ConvHistorialRow({
   );
 }
 
-/** Ticket como card: número + estado, asunto, prioridad · asignado · fecha. */
+/** Ticket como card: número y fecha, asunto, asignado, estado y prioridad. */
 export function TicketCard({
   tk,
   idioma,
@@ -225,19 +296,23 @@ export function TicketCard({
   return (
     <button
       onClick={onClick}
-      className="group w-full text-left rounded-lg border border-warm-border bg-white px-2.5 py-1.5 shadow-card hover:border-navy/60 hover:shadow-raised transition-all outline-none focus-visible:border-navy"
+      className="w-full rounded-2xl bg-cream-1 px-3 py-2.5 text-left outline-none transition-colors hover:bg-cream-2 focus-visible:ring-2 focus-visible:ring-navy/40"
     >
-      <div className="flex items-center gap-1.5">
-        <span className="font-mono text-[10.5px] font-bold text-navy flex-none">
-          {formatTicketNumber(tk.data.numero)}
-        </span>
-        <span className="text-[12px] font-semibold text-ink truncate flex-1">{tk.data.asunto}</span>
-        <TicketEstadoChip estado={tk.data.estado} idioma={idioma} />
-      </div>
-      <div className="flex items-center gap-1.5 mt-1 text-[10px] text-warm-gray-2">
-        <PrioridadChip prioridad={tk.data.prioridad} idioma={idioma} />
-        {tk.data.asignadoNombre && <span className="truncate">{tk.data.asignadoNombre}</span>}
+      <div className="flex items-center gap-1.5 text-[12px] text-chat-name">
+        <span className="font-mono font-semibold text-navy">{formatTicketNumber(tk.data.numero)}</span>
         <span className="ml-auto flex-none">{fmtFecha(tk.data.updatedAt)}</span>
+      </div>
+      <div className="mt-1 line-clamp-2 text-[13.5px] font-medium leading-[18px] text-chat-name">{tk.data.asunto}</div>
+      {tk.data.asignadoNombre && (
+        <div className="mt-1 flex items-center gap-1 text-[12px] text-chat-name">
+          <span aria-hidden className="msr text-[15px]">person</span>
+          <span className="truncate">{tk.data.asignadoNombre}</span>
+        </div>
+      )}
+      {/* The low-priority chip is gray elsewhere; in this panel all text is black. */}
+      <div className="mt-2 flex flex-wrap items-center gap-1.5 [&_.text-warm-gray]:!text-chat-name">
+        <TicketEstadoChip estado={tk.data.estado} idioma={idioma} />
+        <PrioridadChip prioridad={tk.data.prioridad} idioma={idioma} />
       </div>
     </button>
   );
@@ -275,8 +350,8 @@ function Chip({
     <button
       type="button"
       onClick={onClick}
-      className={`text-[9.5px] font-bold tracking-wide px-2 py-0.5 rounded-full transition-colors ${
-        active ? 'bg-navy text-white' : 'bg-cream-2 text-warm-gray hover:bg-cream-3'
+      className={`rounded-full px-3 py-1 text-[12px] font-medium transition-colors ${
+        active ? 'bg-navy text-white' : 'bg-cream-1 text-chat-name hover:bg-cream-2'
       }`}
     >
       {children}

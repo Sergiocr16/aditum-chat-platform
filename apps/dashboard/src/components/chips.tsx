@@ -19,7 +19,7 @@ export function TagChip({
   const s = tagChipStyle(color);
   return (
     <span
-      className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full border whitespace-nowrap"
+      className="inline-flex items-center gap-1 text-[12px] font-semibold px-2 py-0.5 rounded-full border whitespace-nowrap"
       style={{ backgroundColor: s.backgroundColor, color: s.color, borderColor: s.borderColor }}
     >
       {nombre}
@@ -41,7 +41,7 @@ export function TagChip({
 }
 
 const base =
-  'inline-flex items-center gap-1 text-[10px] font-bold tracking-wide px-2 py-0.5 rounded-full whitespace-nowrap';
+  'tk-chip inline-flex items-center gap-1 px-2 py-0.5 rounded-full whitespace-nowrap text-[12.5px] font-medium';
 
 const ESTADO_STYLES: Record<TicketStatus, string> = {
   abierto: 'bg-gold-bg text-warn-dark',
@@ -58,7 +58,7 @@ export function TicketEstadoChip({ estado, idioma }: { estado: TicketStatus; idi
 const PRIORIDAD_STYLES: Record<TicketPriority, string> = {
   alta: 'bg-danger-bg text-danger',
   media: 'bg-warn-bg text-warn-dark',
-  baja: 'bg-cream-2 text-warm-gray',
+  baja: 'bg-cream-2 text-chat-name',
 };
 
 export function PrioridadChip({ prioridad, idioma }: { prioridad: TicketPriority; idioma: Idioma }) {
@@ -71,8 +71,8 @@ export function PrioridadChip({ prioridad, idioma }: { prioridad: TicketPriority
 
 export function SitioChip({ nombre }: { nombre: string }) {
   return (
-    <span className="inline-flex text-[8.5px] font-bold tracking-wider bg-tag-blue-bg text-navy px-1.5 py-0.5 rounded whitespace-nowrap">
-      {nombre.toUpperCase()}
+    <span className="inline-flex bg-tag-blue-bg text-navy py-0.5 whitespace-nowrap text-[12.5px] font-medium rounded-full px-2">
+      {nombre}
     </span>
   );
 }
@@ -82,7 +82,7 @@ const SLA_STYLES: Record<SlaEstado, string> = {
   por_vencer: 'bg-warn-bg text-warn-dark',
   vencido: 'bg-danger-bg text-danger',
   cumplido: 'bg-ok-bg text-ok-dark',
-  pausado: 'bg-cream-2 text-warm-gray',
+  pausado: 'bg-cream-2 text-chat-name',
 };
 
 const SLA_ICONS: Partial<Record<SlaEstado, string>> = {
@@ -91,7 +91,7 @@ const SLA_ICONS: Partial<Record<SlaEstado, string>> = {
 };
 
 export function SlaChip({ sla, idioma }: { sla?: TicketSla | null; idioma: Idioma }) {
-  if (!sla) return <span className="text-[11px] text-warm-gray-3">—</span>;
+  if (!sla) return <span className="text-[12px] text-warm-gray-3">—</span>;
   const icon = SLA_ICONS[sla.estado];
   return (
     <span className={`${base} ${SLA_STYLES[sla.estado]}`}>

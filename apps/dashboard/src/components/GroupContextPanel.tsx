@@ -6,7 +6,7 @@ import { categoryLabel, ticketStatusLabels } from '@aditum-chat/shared';
 import { useAuth } from '@/lib/auth';
 import { useT } from '@/lib/i18n';
 import { InvestigationsButton } from './InvestigationsButton';
-import { ConvHistorialRow, PanelLista, TicketCard } from './PanelLista';
+import { capitalizar, ConvHistorialRow, PanelLista, PanelProfile, PanelSection, TicketCard } from './PanelLista';
 import {
   fmtFecha,
   iniciales,
@@ -84,51 +84,33 @@ export function GroupContextPanel({
 
   return (
     <aside
-      className={`${abierto ? 'flex' : 'hidden'} ${colapsado ? 'lg:hidden' : 'lg:flex'} fixed inset-y-0 right-0 z-40 w-full max-w-sm shadow-2xl lg:static lg:z-auto lg:w-[280px] lg:max-w-none lg:shadow-none flex-col flex-none bg-white overflow-y-auto`}
+      className={`${abierto ? 'flex' : 'hidden'} ${colapsado ? 'lg:hidden' : 'lg:flex'} fixed inset-y-0 right-0 z-40 w-full max-w-sm shadow-2xl lg:static lg:z-auto lg:w-[400px] lg:max-w-none chat-card-side flex-col flex-none lg:shrink bg-white overflow-y-auto pb-6`}
       style={width ? { width } : undefined}
     >
       {/* Franja plum tras el status bar del teléfono (texto iOS en blanco). */}
       <div className="lg:hidden flex-none bg-navy-deep h-[env(safe-area-inset-top)]" />
       {/* Identidad del equipo */}
-      <div className="p-4 flex items-start gap-3 border-b border-cream-3">
-        <div className="h-10 w-10 rounded-full flex-none flex items-center justify-center bg-navy-deep text-white">
-          <span className="msr text-[20px]">groups</span>
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="text-[14px] font-bold leading-tight truncate">
-            {c.groupName ?? c.clientNombre ?? t('ctx.equipo')}
-          </div>
-          <div className="text-[11.5px] text-warm-gray truncate mt-0.5">{t('ctx.equipo')}</div>
-          <div className="flex gap-1.5 mt-2 flex-wrap">
-            <span className="text-[9px] font-bold tracking-wide bg-tag-blue-bg text-navy px-1.5 py-0.5 rounded">
-              {c.siteId.replace(/-/g, ' ').toUpperCase()}
-            </span>
-          </div>
-        </div>
-        {onClose && (
-          <button
-            onClick={onClose}
-            title="Cerrar"
-            className="lg:hidden text-warm-gray-2 hover:text-ink flex-none"
-          >
-            <span className="msr text-[18px]">close</span>
-          </button>
-        )}
-      </div>
+      <PanelProfile
+        avatar={<span className="msr text-[32px]">groups</span>}
+        nombre={c.groupName ?? c.clientNombre ?? t('ctx.equipo')}
+        detalle={t('ctx.equipo')}
+        chips={[capitalizar(c.siteId)]}
+        onClose={onClose}
+      />
 
       {/* Condominios que administra el grupo: conteo + lista desplegable. */}
       {(group?.data.clients?.length ?? 0) > 0 && (
-        <Section title={t('ctx.groupClients')} count={group!.data.clients.length}>
+        <PanelSection title={t('ctx.groupClients')} count={group!.data.clients.length}>
           <GroupClientsList
             clients={group!.data.clients}
             label={t('ctx.groupClientsCount', { n: group!.data.clients.length })}
           />
-        </Section>
+        </PanelSection>
       )}
 
       {/* Etiquetas del grupo */}
       {c.groupId && (
-        <Section title={t('ctx.etiquetas')} count={groupTags.size || undefined}>
+        <PanelSection title={t('ctx.etiquetas')} count={groupTags.size || undefined}>
           <EtiquetasBlock
             siteTags={siteTags}
             asignados={groupTags}
@@ -138,23 +120,29 @@ export function GroupContextPanel({
             addLabel={t('ctx.agregarEtiqueta')}
             emptyLabel={t('ctx.sinEtiquetasSitio')}
           />
-        </Section>
+        </PanelSection>
       )}
 
       {/* Cliente / condominio (conversaciones legacy clavadas a un cliente) */}
       {client && clienteMeta && (
-        <Section title={t('ctx.cliente')}>
-          <div className="flex items-center gap-2">
-            <span className="msr text-[17px] text-warm-gray-2 flex-none">apartment</span>
-            <span className="text-[12.5px] font-semibold truncate">{client.data.nombre}</span>
+        <PanelSection title={t('ctx.cliente')}>
+          <div className="rounded-2xl bg-cream-1 p-3">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-navy/10 text-navy">
+                <span className="msr text-[19px]">apartment</span>
+              </span>
+              <span className="min-w-0 text-[13.5px] font-medium leading-[18px] text-chat-name">
+                {client.data.nombre}
+              </span>
+            </div>
+            <div className="mt-2 text-[12.5px] leading-relaxed text-chat-name">{clienteMeta}</div>
           </div>
-          <div className="text-[11px] text-warm-gray mt-1.5 leading-relaxed">{clienteMeta}</div>
-        </Section>
+        </PanelSection>
       )}
 
       {/* Etiquetas del condominio (solo si la conversación tiene cliente) */}
       {c.clientId && (
-        <Section title={t('ctx.etiquetas')} count={asignadas.size || undefined}>
+        <PanelSection title={t('ctx.etiquetas')} count={asignadas.size || undefined}>
           <EtiquetasBlock
             siteTags={siteTags}
             asignados={asignadas}
@@ -164,29 +152,28 @@ export function GroupContextPanel({
             addLabel={t('ctx.agregarEtiqueta')}
             emptyLabel={t('ctx.sinEtiquetasSitio')}
           />
-        </Section>
+        </PanelSection>
       )}
 
       <InvestigationsButton onOpen={onOpenInvestigations} />
 
       {/* Tickets del condominio — clic abre el detalle */}
       {tickets.length > 0 && (
-        <Section title={t('ctx.ticketsCliente')} count={tickets.length}>
+        <PanelSection title={t('ctx.ticketsCliente')} count={tickets.length}>
           <PanelLista
             items={tickets}
             idioma={idioma}
-            gap="gap-1.5"
             keyDe={(tk) => tk.id}
             filtroDe={(tk) => tk.data.estado}
             etiquetaFiltro={(k) => ticketStatusLabels[idioma][k as Ticket['estado']]}
             render={(tk) => <TicketCard tk={tk} idioma={idioma} onClick={() => setTicketSel(tk)} />}
           />
-        </Section>
+        </PanelSection>
       )}
 
       {/* Conversaciones anteriores del equipo — clic abre el segmento completo */}
       {anteriores.length > 0 && (
-        <Section title={t('inbox.convAnteriores')} count={anteriores.length}>
+        <PanelSection title={t('inbox.convAnteriores')} count={anteriores.length}>
           <PanelLista
             items={anteriores}
             idioma={idioma}
@@ -214,32 +201,32 @@ export function GroupContextPanel({
               />
             )}
           />
-        </Section>
+        </PanelSection>
       )}
 
       {/* Participantes del equipo */}
       {participantes.length > 0 && (
-        <Section title={t('ctx.participantes')} count={participantes.length} last>
-          <div className="flex flex-col gap-2">
+        <PanelSection title={t('ctx.participantes')} count={participantes.length}>
+          <div className="flex flex-col gap-3 rounded-2xl bg-cream-1 p-3">
             {participantes.map(([id, p]) => (
               <div key={id} className="flex items-center gap-2.5">
                 <div
-                  className={`h-7 w-7 rounded-full flex-none flex items-center justify-center text-[10px] font-bold ${
-                    p.tipo === 'agent' ? 'bg-navy text-white' : 'bg-cream-3 text-ink-2'
+                  className={`h-9 w-9 rounded-full flex-none flex items-center justify-center text-[12px] font-semibold ${
+                    p.tipo === 'agent' ? 'bg-navy text-white' : 'bg-navy/10 text-navy'
                   }`}
                 >
                   {iniciales(p.nombre)}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="text-[12.5px] font-semibold truncate">{p.nombre}</div>
-                  <div className="text-[10.5px] text-warm-gray-2 truncate">
+                  <div className="truncate text-[13.5px] font-medium text-chat-name">{p.nombre}</div>
+                  <div className="truncate text-[12px] text-chat-name">
                     {p.tipo === 'agent' ? 'Soporte' : (p.rol ?? '—')}
                   </div>
                 </div>
               </div>
             ))}
           </div>
-        </Section>
+        </PanelSection>
       )}
 
       {ticketSel && <TicketDetailModal ticket={ticketSel} onClose={() => setTicketSel(null)} />}
@@ -251,31 +238,5 @@ export function GroupContextPanel({
         />
       )}
     </aside>
-  );
-}
-
-function Section({
-  title,
-  count,
-  last,
-  children,
-}: {
-  title: string;
-  count?: number;
-  last?: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className={`px-4 py-3.5 ${last ? '' : 'border-b border-cream-3'}`}>
-      <div className="flex items-center gap-1.5 mb-2.5">
-        <span className="text-[9.5px] font-bold tracking-wider text-warm-gray-2">{title}</span>
-        {count != null && (
-          <span className="text-[9px] font-bold text-warm-gray-2 bg-cream-2 rounded-full min-w-[16px] h-4 px-1 inline-flex items-center justify-center">
-            {count}
-          </span>
-        )}
-      </div>
-      {children}
-    </div>
   );
 }

@@ -74,7 +74,7 @@ export function useColumnWidth(key: string, def: number, min: number, max: numbe
 
 /**
  * Divisor vertical arrastrable entre dos columnas. Doble clic restablece.
- * La línea visible es fina; la zona de agarre se extiende a los lados.
+ * Es el espacio entre las dos tarjetas: solo se ve una marca al pasar el cursor.
  */
 export function ResizeHandle({
   onStart,
@@ -92,10 +92,11 @@ export function ResizeHandle({
       role="separator"
       aria-orientation="vertical"
       title="Arrastrá para ajustar el ancho · doble clic para restablecer"
-      className={`group relative w-px flex-none cursor-col-resize bg-warm-border hover:bg-navy/50 active:bg-navy transition-colors ${className}`}
+      className={`group relative flex w-2.5 flex-none cursor-col-resize items-center justify-center ${className}`}
     >
-      {/* Zona de agarre más ancha que la línea visible. */}
-      <span className="absolute inset-y-0 -left-2 -right-2 z-10" />
+      <span className="h-12 w-1 rounded-full bg-navy/50 opacity-0 transition-opacity group-hover:opacity-100 group-active:bg-navy" />
+      {/* Zona de agarre un poco más ancha que el espacio. */}
+      <span className="absolute inset-y-0 -left-1 -right-1 z-10" />
     </div>
   );
 }

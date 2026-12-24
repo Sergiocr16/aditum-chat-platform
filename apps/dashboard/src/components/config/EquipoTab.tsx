@@ -154,7 +154,7 @@ export function EquipoTab() {
         {error ? <div className="text-danger text-[12px]">{error}</div> : <span />}
         <button
           onClick={() => setModal({ modo: 'crear' })}
-          className="flex items-center gap-1.5 bg-navy text-white text-[12.5px] font-semibold px-4 py-2 rounded-lg hover:bg-navy-light"
+          className="flex items-center gap-1.5 bg-navy text-white text-[12.5px] font-semibold px-4 py-2 hover:bg-navy-light rounded-full"
         >
           <span className="msr text-[16px]">person_add</span>
           {m.invitar}
@@ -162,10 +162,10 @@ export function EquipoTab() {
       </div>
 
       {/* Tabla de miembros */}
-      <div className="bg-white border border-warm-border shadow-card rounded-lg overflow-x-auto">
+      <div className="bg-white overflow-x-auto rounded-[20px] shadow-[var(--card-shadow)]">
         <table className="w-full text-left">
           <thead>
-            <tr className="border-b border-cream-3 text-[10px] font-bold tracking-wider text-warm-gray uppercase">
+            <tr className="border-b border-cream-3 text-chat-name text-[13px] font-semibold">
               <th className="px-4 py-3">{m.miembro}</th>
               <th className="px-4 py-3 hidden md:table-cell">{m.correo}</th>
               <th className="px-4 py-3">{m.rol}</th>
@@ -191,37 +191,37 @@ export function EquipoTab() {
                           className="h-8 w-8 rounded-full object-cover flex-none"
                         />
                       ) : (
-                        <div className="h-8 w-8 rounded-full bg-cream-3 text-ink-2 flex items-center justify-center text-[11px] font-bold flex-none">
+                        <div className="h-8 w-8 rounded-full bg-cream-3 text-chat-name flex items-center justify-center text-[12px] font-bold flex-none">
                           {iniciales(p.nombre)}
                         </div>
                       )}
                       <div>
-                        <div className="text-[12.5px] font-semibold text-ink">{p.nombre}</div>
-                        <div className="text-[10.5px] text-warm-gray-2">{p.nombreChat}</div>
+                        <div className="text-[12.5px] font-semibold text-chat-name">{p.nombre}</div>
+                        <div className="text-[12px] text-chat-name">{p.nombreChat}</div>
                       </div>
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-[12px] text-warm-gray hidden md:table-cell">
+                  <td className="px-4 py-3 text-[12px] text-chat-name hidden md:table-cell">
                     {p.email}
                   </td>
                   <td className="px-4 py-3">
                     <span
-                      className={`text-[10px] font-bold tracking-wider px-2 py-0.5 rounded-full ${
-                        p.rol === 'admin' ? 'bg-navy text-white' : 'bg-cream-2 text-warm-gray'
+                      className={`px-2 py-0.5 rounded-full text-[12.5px] font-medium ${
+                        p.rol === 'admin' ? 'bg-navy text-white' : 'bg-cream-2 text-chat-name'
                       }`}
                     >
-                      {(p.rol === 'admin' ? m.admin : m.agente).toUpperCase()}
+                      {(p.rol === 'admin' ? m.admin : m.agente)}
                     </span>
                   </td>
                   <td className="px-4 py-3 hidden md:table-cell">
-                    <span className="flex items-center gap-1.5 text-[11.5px] text-warm-gray">
+                    <span className="flex items-center gap-1.5 text-[12.5px] text-chat-name">
                       <span
                         className={`h-2 w-2 rounded-full ${enLinea ? 'bg-ok' : 'bg-warm-gray-4'}`}
                       />
                       {enLinea ? m.enLinea : p.presencia === 'ausente' ? m.ausente : m.desconectado}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-[11.5px] text-warm-gray hidden md:table-cell">
+                  <td className="px-4 py-3 text-[12.5px] text-chat-name hidden md:table-cell">
                     {m.cargaFmt(p.carga?.chats ?? 0, p.carga?.tickets ?? 0)}
                   </td>
                   <td className="px-4 py-3">
@@ -234,8 +234,8 @@ export function EquipoTab() {
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-end gap-0.5">
                       {confirmando?.uid === row.id ? (
-                        <span className="flex items-center gap-1.5 text-[11.5px] whitespace-nowrap">
-                          <span className="text-warm-gray">
+                        <span className="flex items-center gap-1.5 text-[12.5px] whitespace-nowrap">
+                          <span className="text-chat-name">
                             {confirmando.accion === 'eliminar'
                               ? m.confirmarEliminar
                               : m.confirmarReset}
@@ -248,7 +248,7 @@ export function EquipoTab() {
                           </button>
                           <button
                             onClick={() => setConfirmando(null)}
-                            className="font-semibold text-warm-gray hover:underline"
+                            className="font-semibold text-chat-name hover:underline"
                           >
                             {m.no}
                           </button>
@@ -259,7 +259,7 @@ export function EquipoTab() {
                             onClick={() => setConfirmando({ uid: row.id, accion: 'reset' })}
                             disabled={busyUid === row.id}
                             title={m.restablecer}
-                            className="text-warm-gray hover:text-navy p-1 rounded-lg hover:bg-cream-1 disabled:opacity-40"
+                            className="text-chat-name hover:text-navy p-1 rounded-xl hover:bg-cream-1 disabled:opacity-40"
                           >
                             <span className="msr text-[17px]">key</span>
                           </button>
@@ -268,14 +268,14 @@ export function EquipoTab() {
                               onClick={() => setConfirmando({ uid: row.id, accion: 'eliminar' })}
                               disabled={busyUid === row.id}
                               title={m.eliminar}
-                              className="text-warm-gray hover:text-danger p-1 rounded-lg hover:bg-cream-1 disabled:opacity-40"
+                              className="text-chat-name hover:text-danger p-1 rounded-xl hover:bg-cream-1 disabled:opacity-40"
                             >
                               <span className="msr text-[17px]">delete</span>
                             </button>
                           )}
                           <button
                             onClick={() => setModal({ modo: 'editar', row })}
-                            className="text-warm-gray hover:text-navy p-1 rounded-lg hover:bg-cream-1"
+                            className="text-chat-name hover:text-navy p-1 rounded-xl hover:bg-cream-1"
                             title={m.editar}
                           >
                             <span className="msr text-[18px]">more_horiz</span>
@@ -295,7 +295,7 @@ export function EquipoTab() {
       <Card icon="shield_person" title={m.permisos} subtitle={m.permisosSub}>
         <table className="w-full text-left">
           <thead>
-            <tr className="border-b border-cream-3 text-[10px] font-bold tracking-wider text-warm-gray uppercase">
+            <tr className="border-b border-cream-3 text-chat-name text-[13px] font-semibold">
               <th className="py-2" />
               <th className="py-2 w-14 sm:w-24 text-center">{m.admin}</th>
               <th className="py-2 w-14 sm:w-24 text-center">{m.agente}</th>
@@ -305,8 +305,8 @@ export function EquipoTab() {
             {m.permisoFilas.map((fila) => (
               <tr key={fila.label} className="border-b border-cream-3 last:border-0">
                 <td className="py-2.5">
-                  <span className="flex items-center gap-2 text-[12.5px] text-ink-2">
-                    <span className="msr text-[16px] text-warm-gray">{fila.icon}</span>
+                  <span className="flex items-center gap-2 text-[12.5px] text-chat-name">
+                    <span className="msr text-[16px] text-chat-name">{fila.icon}</span>
                     {fila.label}
                   </span>
                 </td>
@@ -340,13 +340,13 @@ export function EquipoTab() {
             className="bg-white rounded-panel shadow-raised w-full max-w-md p-5"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center gap-2 text-[14px] font-bold text-ink">
+            <div className="flex items-center gap-2 text-[14px] font-bold text-chat-name">
               <span className="msr text-[20px] text-navy">key</span>
               {m.claveTitulo}
             </div>
-            <p className="text-[12.5px] text-warm-gray mt-1.5">{m.claveDe(claveNueva.nombre)}</p>
-            <div className="mt-3 flex items-center gap-2 bg-cream-1 border border-warm-border rounded-lg px-3 py-2.5">
-              <code className="flex-1 font-mono text-[15px] font-semibold text-ink tracking-wide">
+            <p className="text-[12.5px] text-chat-name mt-1.5">{m.claveDe(claveNueva.nombre)}</p>
+            <div className="mt-3 flex items-center gap-2 bg-cream-1 rounded-xl px-3 py-2.5">
+              <code className="flex-1 font-mono text-[15px] text-chat-name text-[13px] font-semibold">
                 {claveNueva.password}
               </code>
               <button
@@ -354,20 +354,20 @@ export function EquipoTab() {
                   void navigator.clipboard?.writeText(claveNueva.password);
                   setCopiado(true);
                 }}
-                className="flex items-center gap-1 text-[11.5px] font-semibold text-navy hover:underline flex-none"
+                className="flex items-center gap-1 text-[12.5px] font-semibold text-navy hover:underline flex-none"
               >
                 <span className="msr text-[15px]">{copiado ? 'check' : 'content_copy'}</span>
                 {copiado ? m.copiado : m.copiar}
               </button>
             </div>
-            <div className="mt-3 flex items-start gap-2 bg-gold-bg text-warn-dark text-[11.5px] rounded-lg px-3 py-2 leading-relaxed">
+            <div className="mt-3 flex items-start gap-2 bg-gold-bg text-warn-dark text-[12.5px] rounded-xl px-3 py-2 leading-relaxed">
               <span className="msr text-[15px] flex-none mt-px">warning</span>
               {m.claveAviso}
             </div>
             <div className="mt-4 flex justify-end">
               <button
                 onClick={() => setClaveNueva(null)}
-                className="bg-navy text-white text-[12.5px] font-semibold px-4 py-2 rounded-lg hover:bg-navy-light"
+                className="bg-navy text-white text-[12.5px] font-semibold px-4 py-2 hover:bg-navy-light rounded-full"
               >
                 {m.cerrar}
               </button>

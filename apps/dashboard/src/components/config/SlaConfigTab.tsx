@@ -127,20 +127,20 @@ export function SlaConfigTab() {
   }
 
   const numCls =
-    'w-24 border border-warm-border rounded-lg px-3 py-2 text-[13px] text-ink outline-none focus:border-navy bg-white';
+    'w-24 border px-3 py-2 text-[13px] text-chat-name outline-none focus:border-navy border-transparent bg-cream-1 rounded-xl';
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-2 justify-end">
         {dirty && (
-          <span className="flex items-center gap-1 text-[11px] font-semibold text-warn-dark bg-warn-bg px-2.5 py-1 rounded-full">
+          <span className="flex items-center gap-1 text-[12px] font-semibold text-warn-dark bg-warn-bg px-2.5 py-1 rounded-full">
             <span className="msr text-[13px]">edit</span> {m.sinGuardar}
           </span>
         )}
         <button
           onClick={guardar}
           disabled={!dirty || busy}
-          className="bg-navy text-white text-[12.5px] font-semibold px-4 py-2 rounded-lg hover:bg-navy-light disabled:opacity-50"
+          className="bg-navy text-white text-[12.5px] font-semibold px-4 py-2 hover:bg-navy-light disabled:opacity-50 rounded-full"
         >
           {busy ? m.guardando : m.guardar}
         </button>
@@ -157,7 +157,7 @@ export function SlaConfigTab() {
             className={numCls}
           />
         </Campo>
-        <div className="divide-y divide-cream-3 mt-2">
+        <div className=" mt-2">
           <ToggleRow
             label={m.pausarConBot}
             hint={m.pausarConBotHint}
@@ -179,12 +179,12 @@ export function SlaConfigTab() {
             [
               ['alta', m.alta, 'bg-danger-bg text-danger'],
               ['media', m.media, 'bg-warn-bg text-warn-dark'],
-              ['baja', m.baja, 'bg-cream-2 text-warm-gray'],
+              ['baja', m.baja, 'bg-cream-2 text-chat-name'],
             ] as const
           ).map(([key, label, chip]) => (
             <div key={key} className="flex flex-col gap-2">
-              <span className={`self-start text-[10px] font-bold tracking-wider px-2 py-0.5 rounded-full ${chip}`}>
-                {label.toUpperCase()}
+              <span className={`self-start px-2 py-0.5 rounded-full text-[12.5px] font-medium ${chip}`}>
+                {label}
               </span>
               <div className="flex items-center gap-2">
                 <input
@@ -196,7 +196,7 @@ export function SlaConfigTab() {
                   }
                   className={numCls}
                 />
-                <span className="text-[11.5px] text-warm-gray">{m.horas}</span>
+                <span className="text-[12.5px] text-chat-name">{m.horas}</span>
               </div>
             </div>
           ))}
@@ -215,12 +215,12 @@ export function SlaConfigTab() {
                 onChange={(e) => set('avisoPorcentaje', Number(e.target.value))}
                 className={numCls}
               />
-              <span className="text-[11px] text-warm-gray">
+              <span className="text-[12px] text-chat-name">
                 {m.avisoHint.replace('{n}', String(policy.avisoPorcentaje))}
               </span>
             </div>
           </Campo>
-          <div className="divide-y divide-cream-3">
+          <div className="flex flex-col">
             <ToggleRow
               label={m.escalar}
               hint={m.escalarHint}
@@ -237,7 +237,7 @@ export function SlaConfigTab() {
                 onChange={(e) => set('reasignarTrasMin', Number(e.target.value))}
                 className={numCls}
               />
-              <span className="text-[11px] text-warm-gray">{m.reasignarHint}</span>
+              <span className="text-[12px] text-chat-name">{m.reasignarHint}</span>
             </div>
           </Campo>
         </div>
@@ -253,7 +253,7 @@ export function SlaConfigTab() {
               onChange={(e) => set('autoResolveWaitingHours', Number(e.target.value))}
               className={numCls}
             />
-            <span className="text-[11px] text-warm-gray">{m.esperaHint}</span>
+            <span className="text-[12px] text-chat-name">{m.esperaHint}</span>
           </div>
         </Campo>
       </Card>

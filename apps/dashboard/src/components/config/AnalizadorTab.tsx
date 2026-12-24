@@ -318,19 +318,19 @@ const M = {
   },
 } as const;
 
-const inputClass = 'w-full rounded-lg border border-warm-border px-2.5 py-2 text-[13px] outline-none focus:border-navy';
+const inputClass = 'w-full border px-2.5 py-2 text-[13px] outline-none focus:border-navy border-transparent bg-cream-1 rounded-xl';
 /** What a saved secret's field shows. Why it can stay empty goes under the field, where it wraps on a phone. */
 const SAVED_MASK = '••••••••';
-const hintClass = 'text-[11.5px] leading-snug text-warm-gray';
+const hintClass = 'text-[12.5px] leading-snug text-chat-name';
 const removeLink = 'ml-auto text-[12px] font-semibold text-warn-dark hover:underline touch:min-h-10';
 const primaryButton =
-  'rounded-lg bg-navy px-3.5 py-2 text-[12.5px] font-semibold text-white hover:brightness-110 disabled:opacity-40';
+  'bg-navy px-3.5 py-2 text-[12.5px] font-semibold text-white hover:brightness-110 disabled:opacity-40 rounded-full';
 const secondaryButton =
-  'rounded-lg border border-warm-border px-3.5 py-2 text-[12.5px] font-semibold hover:border-navy disabled:opacity-40';
+  'px-3.5 py-2 text-[12.5px] font-semibold disabled:opacity-40 rounded-full bg-cream-1 hover:bg-cream-2';
 
 type Tone = 'ok' | 'bad' | 'pending';
 
-const TONE_TEXT: Record<Tone, string> = { ok: 'text-ok-dark', bad: 'text-warn-dark', pending: 'text-ink-2' };
+const TONE_TEXT: Record<Tone, string> = { ok: 'text-ok-dark', bad: 'text-warn-dark', pending: 'text-chat-name' };
 const TONE_DOT: Record<Tone, string> = { ok: 'bg-ok', bad: 'bg-warn', pending: 'bg-warm-gray-3 motion-safe:animate-pulse' };
 
 const toneOf = (status: 'ok' | 'failed' | string): Tone => (status === 'ok' ? 'ok' : status === 'failed' ? 'bad' : 'pending');
@@ -354,19 +354,19 @@ function Section({
   return (
     <section
       data-testid={testId}
-      className="overflow-hidden rounded-lg border border-warm-border bg-white shadow-card lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
+      className="overflow-hidden bg-white lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] rounded-[20px] shadow-[var(--card-shadow)]"
     >
       <div className="min-w-0 p-5">
         <header className="mb-4 flex items-start gap-2.5">
           <span className="msr mt-0.5 text-[19px] text-navy">{icon}</span>
           <div>
-            <h3 className="text-[14px] font-bold text-ink">{title}</h3>
-            <p className="mt-0.5 text-[12px] text-warm-gray">{subtitle}</p>
+            <h3 className="text-[14px] font-bold text-chat-name">{title}</h3>
+            <p className="mt-0.5 text-[12px] text-chat-name">{subtitle}</p>
           </div>
         </header>
         {children}
       </div>
-      <div className="min-w-0 border-t border-cream-3 bg-cream-1 p-5 lg:border-l lg:border-t-0">{status}</div>
+      <div className="min-w-0 bg-cream-1 p-5">{status}</div>
     </section>
   );
 }
@@ -381,7 +381,7 @@ function StatusTitle({ tone, children }: { tone: Tone; children: React.ReactNode
 }
 
 function StatusEmpty({ children }: { children: React.ReactNode }) {
-  return <p className="text-[12.5px] leading-relaxed text-warm-gray">{children}</p>;
+  return <p className="text-[12.5px] leading-relaxed text-chat-name">{children}</p>;
 }
 
 function CheckList({ children }: { children: React.ReactNode }) {
@@ -389,7 +389,7 @@ function CheckList({ children }: { children: React.ReactNode }) {
 }
 
 function Meta({ children }: { children: React.ReactNode }) {
-  return <p className="mt-2 text-[11.5px] leading-relaxed text-warm-gray">{children}</p>;
+  return <p className="mt-2 text-[12.5px] leading-relaxed text-chat-name">{children}</p>;
 }
 
 function CheckRow({ check, label }: { check: InvestigatorDbCheck | InvestigatorPiCheck; label: string }) {
@@ -400,7 +400,7 @@ function CheckRow({ check, label }: { check: InvestigatorDbCheck | InvestigatorP
       </span>
       <span className="min-w-0">
         <span className="font-semibold">{label}: </span>
-        <span className="break-words text-ink-2">{check.detail}</span>
+        <span className="break-words text-chat-name">{check.detail}</span>
       </span>
     </li>
   );
@@ -420,7 +420,7 @@ function ConfirmBar({
   onConfirm(): void;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg bg-warn-bg px-3 py-2 text-[12px] text-warn-dark">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl bg-warn-bg px-3 py-2 text-[12px] text-warn-dark">
       <span className="min-w-0 flex-1 basis-64">{text}</span>
       <button type="button" onClick={onCancel} className="font-semibold hover:underline">
         {cancel}
@@ -438,7 +438,7 @@ function WithCode({ text }: { text: string }) {
     <>
       {text.split('`').map((part, i) =>
         i % 2 ? (
-          <code key={i} className="rounded bg-cream-2 px-1 font-mono text-[11px] text-ink-2">
+          <code key={i} className="rounded bg-cream-2 px-1 font-mono text-[12px] text-chat-name">
             {part}
           </code>
         ) : (
@@ -468,7 +468,7 @@ function PiStatus({ idioma, config }: { idioma: Idioma; config: InvestigatorPiCo
           <div className="mt-3">
             {config?.hostKeyFingerprint && (
               <Meta>
-                {m.pi.huella}: <span className="break-all font-mono text-[11px]">{config.hostKeyFingerprint}</span>
+                {m.pi.huella}: <span className="break-all font-mono text-[12px]">{config.hostKeyFingerprint}</span>
               </Meta>
             )}
             {test.finishedAt != null && <Meta>{fmtFecha(test.finishedAt, true)}</Meta>}
@@ -499,11 +499,11 @@ function AnalyzerStatus({
       ) : install?.status === 'failed' ? (
         <>
           <StatusTitle tone="bad">{steps.fallo}</StatusTitle>
-          <p className="mt-1.5 pl-4 text-[12.5px] text-ink-2">
+          <p className="mt-1.5 pl-4 text-[12.5px] text-chat-name">
             {step}
             {install.detail ? `: ${install.detail}` : ''}
           </p>
-          {gatewayOnline && <p className="mt-1.5 pl-4 text-[12.5px] text-ink-2">{m.piOnline}</p>}
+          {gatewayOnline && <p className="mt-1.5 pl-4 text-[12.5px] text-chat-name">{m.piOnline}</p>}
         </>
       ) : gatewayOnline ? (
         <StatusTitle tone="ok">{m.piOnline}</StatusTitle>
@@ -516,7 +516,7 @@ function AnalyzerStatus({
         <div className="mt-3">
           {install.commit && (
             <Meta>
-              {steps.version}: <span className="font-mono text-[11px]">{install.commit.slice(0, 8)}</span>
+              {steps.version}: <span className="font-mono text-[12px]">{install.commit.slice(0, 8)}</span>
             </Meta>
           )}
           {install.finishedAt != null && (
@@ -526,8 +526,8 @@ function AnalyzerStatus({
           )}
           {install.log.length > 0 && (
             <details className="mt-2" open={install.status === 'failed'}>
-              <summary className="cursor-pointer text-[12px] font-semibold text-ink-2 touch:py-2.5">{steps.detalle}</summary>
-              <pre className="mt-1.5 max-h-56 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-cream-3 bg-white p-2 font-mono text-[11px] text-ink-2">
+              <summary className="cursor-pointer text-[12px] font-semibold text-chat-name touch:py-2.5">{steps.detalle}</summary>
+              <pre className="mt-1.5 max-h-56 overflow-auto whitespace-pre-wrap break-words rounded-xl bg-white p-2.5 font-mono text-[12px] text-chat-name">
                 {install.log.join('\n')}
               </pre>
             </details>
@@ -572,7 +572,7 @@ function DbStatus({
         {!gatewayOnline && <p className="text-[12.5px] text-warn-dark">{m.piApagada}</p>}
         {gatewayOnline && publicIp && (
           <Meta>
-            {m.ipFirewall} <span className="font-mono text-[11px] font-semibold text-ink-2">{publicIp}</span>
+            {m.ipFirewall} <span className="font-mono text-[12px] font-semibold text-chat-name">{publicIp}</span>
           </Meta>
         )}
         {test && test.status !== 'pending' && test.finishedAt != null && <Meta>{fmtFecha(test.finishedAt, true)}</Meta>}
@@ -641,7 +641,7 @@ function AnalyzerSection({
             />
             {config?.hasClaudeToken && !token && <span className={hintClass}>{m.tokenGuardado}</span>}
           </Campo>
-          <p className="text-[11.5px] text-warm-gray">
+          <p className="text-[12.5px] text-chat-name">
             <WithCode text={m.tokenAyuda} />
           </p>
           <Campo label={m.tuContrasena}>
@@ -654,7 +654,7 @@ function AnalyzerSection({
               data-testid="pi-install-password"
             />
           </Campo>
-          <p className="text-[11.5px] text-warm-gray">{m.tuContrasenaAyuda}</p>
+          <p className="text-[12.5px] text-chat-name">{m.tuContrasenaAyuda}</p>
           {error && <p className="text-[12px] text-warn-dark">{error}</p>}
           {confirming ? (
             <ConfirmBar
@@ -749,8 +749,8 @@ function PiSection({ idioma, config }: { idioma: Idioma; config: InvestigatorPiC
             {keepsPassword && !password && <span className={hintClass}>{m.contrasenaGuardada}</span>}
           </Campo>
         </div>
-        {hasSaved && !keepsPassword && !password && <p className="text-[11.5px] text-warn-dark">{m.contrasenaDeNuevo}</p>}
-        <p className="text-[11.5px] text-warm-gray">{m.pi.aviso}</p>
+        {hasSaved && !keepsPassword && !password && <p className="text-[12.5px] text-warn-dark">{m.contrasenaDeNuevo}</p>}
+        <p className="text-[12.5px] text-chat-name">{m.pi.aviso}</p>
         {error && <p className="text-[12px] text-warn-dark">{error}</p>}
         <div className="flex flex-wrap items-center gap-2">
           <button type="submit" disabled={!canSave} className={primaryButton}>
@@ -862,7 +862,7 @@ function WriterSection({ idioma }: { idioma: Idioma }) {
             <>
               <StatusTitle tone={toneOf(test.status)}>{test.status === 'pending' ? e.pendiente : test.status === 'ok' ? e.correcta : e.fallida}</StatusTitle>
               {test.checks && (
-                <ul className="mt-2 space-y-1 text-[12.5px] leading-snug text-ink-2">
+                <ul className="mt-2 space-y-1 text-[12.5px] leading-snug text-chat-name">
                   {test.checks.map((check) => (
                     <li key={check.id} className={`break-words ${check.ok ? '' : 'text-warn-dark'}`}>{check.detail}</li>
                   ))}
@@ -870,10 +870,10 @@ function WriterSection({ idioma }: { idioma: Idioma }) {
               )}
               {(test.tables?.length ?? 0) > 0 && (
                 <div className="mt-2.5">
-                  <p className="text-[12px] font-semibold text-warm-gray">{e.tablas}</p>
+                  <p className="text-[12px] font-semibold text-chat-name">{e.tablas}</p>
                   <ul className="mt-0.5 space-y-0.5 text-[12px] leading-snug">
                     {test.tables!.map((table) => (
-                      <li key={table.name} className="break-words"><span className="font-mono">{table.name}</span> <span className="text-warm-gray">{table.privileges.join(', ')}</span></li>
+                      <li key={table.name} className="break-words"><span className="font-mono">{table.name}</span> <span className="text-chat-name">{table.privileges.join(', ')}</span></li>
                     ))}
                   </ul>
                 </div>
@@ -884,9 +884,9 @@ function WriterSection({ idioma }: { idioma: Idioma }) {
             {online ? e.writerConectado : e.writerDesconectado}
           </p>
           {state?.data.publicIp && <Meta>{e.ipSalida.replace('{ip}', state.data.publicIp)}</Meta>}
-          <div className="mt-3 border-t border-cream-3 pt-3">
-            <p className="text-[13px] font-bold text-ink">{enabled ? e.encendidas.replace('{name}', writes!.data.by) : e.apagadas}</p>
-            <p className="mt-0.5 text-[12px] leading-snug text-warm-gray">{e.interruptorAyuda}</p>
+          <div className="mt-3 pt-3">
+            <p className="text-[13px] font-bold text-chat-name">{enabled ? e.encendidas.replace('{name}', writes!.data.by) : e.apagadas}</p>
+            <p className="mt-0.5 text-[12px] leading-snug text-chat-name">{e.interruptorAyuda}</p>
             <button
               type="button"
               disabled={busy || (!enabled && test?.status !== 'ok')}
@@ -945,11 +945,11 @@ function WriterSection({ idioma }: { idioma: Idioma }) {
             rows={3}
             spellCheck={false}
             placeholder={saved?.data.hasCa ? e.caGuardado : '-----BEGIN CERTIFICATE-----'}
-            className={`${inputClass} font-mono text-[11.5px]`}
+            className={`${inputClass} font-mono text-[12.5px]`}
           />
         </Campo>
-        <p className="text-[11.5px] leading-snug text-warm-gray">{e.caAyuda}</p>
-        <p className="text-[11.5px] leading-snug text-warm-gray">{e.aviso}</p>
+        <p className="text-[12.5px] leading-snug text-chat-name">{e.caAyuda}</p>
+        <p className="text-[12.5px] leading-snug text-chat-name">{e.aviso}</p>
         {error && <p className="text-[12px] text-warn-dark">{error}</p>}
         <div className="flex flex-wrap items-center gap-2">
           <button type="submit" disabled={!host.trim() || !user.trim() || !database.trim() || (!password && !hasSaved) || (!ca.trim() && !saved?.data.hasCa) || busy} className={primaryButton}>
@@ -967,7 +967,7 @@ function WriterSection({ idioma }: { idioma: Idioma }) {
           )}
         </div>
         {confirmRemove && (
-          <div className="flex flex-wrap items-center gap-2 text-[12.5px] text-ink">
+          <div className="flex flex-wrap items-center gap-2 text-[12.5px] text-chat-name">
             <span>{e.quitarConfirmar}</span>
             <button
               type="button"
@@ -984,24 +984,24 @@ function WriterSection({ idioma }: { idioma: Idioma }) {
             >
               {e.quitar}
             </button>
-            <button type="button" onClick={() => setConfirmRemove(false)} className="font-semibold text-warm-gray hover:underline">
+            <button type="button" onClick={() => setConfirmRemove(false)} className="font-semibold text-chat-name hover:underline">
               {m.cancelar}
             </button>
           </div>
         )}
       </form>
-      <div className="mt-5 border-t border-cream-3 pt-3">
-        <p className="text-[12.5px] font-semibold text-warm-gray">{e.registro}</p>
+      <div className="mt-5 pt-3">
+        <p className="text-[12.5px] font-semibold text-chat-name">{e.registro}</p>
         {audit.length === 0 ? (
-          <p className="mt-1 text-[12.5px] text-warm-gray">{e.sinRegistro}</p>
+          <p className="mt-1 text-[12.5px] text-chat-name">{e.sinRegistro}</p>
         ) : (
           <ul className="mt-1.5 space-y-1">
             {audit.map((entry) => (
               <li key={entry.id} className="flex flex-wrap items-baseline gap-x-2 text-[12.5px] leading-snug">
-                <span className="font-semibold text-ink">{e.eventos[entry.data.event]}</span>
-                {entry.data.by && <span className="text-ink-2">{entry.data.by.nombre}</span>}
-                <span className="text-warm-gray">{fmtFecha(entry.data.at, true)}</span>
-                {entry.data.detail && <span className="w-full break-words text-[12px] text-ink-2">{entry.data.detail}</span>}
+                <span className="font-semibold text-chat-name">{e.eventos[entry.data.event]}</span>
+                {entry.data.by && <span className="text-chat-name">{entry.data.by.nombre}</span>}
+                <span className="text-chat-name">{fmtFecha(entry.data.at, true)}</span>
+                {entry.data.detail && <span className="w-full break-words text-[12px] text-chat-name">{entry.data.detail}</span>}
               </li>
             ))}
           </ul>
@@ -1058,7 +1058,7 @@ function BacklogSection({ idioma }: { idioma: Idioma }) {
             <StatusTitle tone={toneOf(test.status)}>{test.status === 'ok' ? b.correcta : b.fallida}</StatusTitle>
             {test.title && <Meta>{test.title}</Meta>}
             {test.problems.length > 0 && (
-              <ul className="mt-2 space-y-1 text-[12.5px] leading-snug text-ink-2">
+              <ul className="mt-2 space-y-1 text-[12.5px] leading-snug text-chat-name">
                 {test.problems.map((problem) => <li key={problem} className="break-words">{problem}</li>)}
               </ul>
             )}
@@ -1094,7 +1094,7 @@ function BacklogSection({ idioma }: { idioma: Idioma }) {
           />
           {hasSaved && !token && <span className={hintClass}>{b.tokenGuardado}</span>}
         </Campo>
-        <p className="text-[11.5px] text-warm-gray">{b.aviso}</p>
+        <p className="text-[12.5px] text-chat-name">{b.aviso}</p>
         {error && <p className="text-[12px] text-warn-dark">{error}</p>}
         <div className="flex flex-wrap items-center gap-2">
           <button type="submit" disabled={!database.trim() || (!token.trim() && !hasSaved) || busy} className={primaryButton}>
@@ -1235,8 +1235,8 @@ export function AnalizadorTab() {
             />
             {keepsPassword && !password && <span className={hintClass}>{m.contrasenaGuardada}</span>}
           </Campo>
-          {hasSaved && !keepsPassword && !password && <p className="text-[11.5px] text-warn-dark">{m.contrasenaDeNuevo}</p>}
-          <p className="text-[11.5px] text-warm-gray">{m.aviso}</p>
+          {hasSaved && !keepsPassword && !password && <p className="text-[12.5px] text-warn-dark">{m.contrasenaDeNuevo}</p>}
+          <p className="text-[12.5px] text-chat-name">{m.aviso}</p>
           {error && <p className="text-[12px] text-warn-dark">{error}</p>}
           <div className="flex flex-wrap items-center gap-2">
             <button type="submit" disabled={!canSave} className={primaryButton}>

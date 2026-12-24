@@ -3,11 +3,13 @@
 // Pantalla 1h — Reportes (solo Admin): SLA, primera respuesta y calificaciones.
 // Todo con datos reales de metrics_daily + la colección csat; sin mocks.
 
+import { PageHero } from '@/components/PageHero';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import type { Idioma, SlaPolicy } from '@aditum-chat/shared';
 import { useAuth } from '@/lib/auth';
 import { useSiteFilter } from '@/components/Shell';
+import { usePanelFixed, useSectionView } from '@/lib/nav';
 import { iniciales, useDoc, useSites, useTeam } from '@/lib/data';
 import { mediana, useCsatRatings, useDailyMetrics } from '@/lib/data-contactos';
 
@@ -124,7 +126,10 @@ export default function ReportesPage() {
   const m = M[idioma];
   const { siteId: siteGlobal } = useSiteFilter();
 
-  const [rango, setRango] = useState<7 | 30 | 90>(30);
+  // Con el panel del menú fijo, el rango se elige ahí.
+  const [vista, setVista] = useSectionView('/reportes');
+  const rango = Number(vista) as 7 | 30 | 90;
+  const panelFijo = usePanelFixed();
   const [agenteId, setAgenteId] = useState('');
   const [siteLocal, setSiteLocal] = useState('');
 
@@ -298,7 +303,7 @@ export default function ReportesPage() {
         <div className="text-center max-w-sm">
           <span className="msr text-[44px] block mb-3 text-warm-gray-3">lock</span>
           <div className="text-[15px] font-bold mb-1">{m.accesoTitulo}</div>
-          <p className="text-[12.5px] text-warm-gray leading-relaxed">{m.accesoTexto}</p>
+          <p className="text-[12.5px] text-chat-name leading-relaxed">{m.accesoTexto}</p>
         </div>
       </div>
     );
@@ -326,20 +331,13 @@ export default function ReportesPage() {
   const totalDist = csat.dist.reduce((a, b) => a + b, 0);
 
   return (
-    <div className="h-full overflow-y-auto">
-      <header className="px-4 sm:px-6 pt-5 pb-4 border-b border-warm-border bg-white sticky top-0 z-10">
-        <div className="flex items-center gap-3 flex-wrap">
-          <h1 className="text-[15px] font-bold">{m.titulo}</h1>
-          <span className="flex items-center gap-1 text-[11px] text-warm-gray">
-            <span className="msr text-[13px]">shield_person</span>
-            {m.soloAdmin} · {rangoLabel}
-          </span>
-        </div>
-        <div className="flex items-center gap-2 mt-3 flex-wrap">
+    <div className="h-full overflow-y-auto px-4 pb-6 pt-2.5">
+      <PageHero icon="monitoring" title={m.titulo} detail={`${m.soloAdmin} · ${rangoLabel}`}>
           <select
             value={rango}
-            onChange={(e) => setRango(Number(e.target.value) as 7 | 30 | 90)}
-            className="text-[12px] font-medium bg-white border border-warm-border rounded-lg px-2.5 py-1.5 outline-none cursor-pointer"
+            onChange={(e) => setVista(e.target.value)}
+            hidden={panelFijo}
+            className="h-10 min-w-0 cursor-pointer rounded-xl max-md:flex-[1_1_40%] border border-transparent bg-cream-1 px-3 text-[13.5px] font-medium outline-none focus:border-navy"
           >
             <option value={7}>{m.rango7}</option>
             <option value={30}>{m.rango30}</option>
@@ -348,7 +346,7 @@ export default function ReportesPage() {
           <select
             value={agenteId}
             onChange={(e) => setAgenteId(e.target.value)}
-            className="text-[12px] font-medium bg-white border border-warm-border rounded-lg px-2.5 py-1.5 outline-none cursor-pointer"
+            className="h-10 min-w-0 cursor-pointer rounded-xl max-md:flex-[1_1_40%] border border-transparent bg-cream-1 px-3 text-[13.5px] font-medium outline-none focus:border-navy"
           >
             <option value="">{m.todosAgentes}</option>
             {team.map((t) => (
@@ -357,12 +355,12 @@ export default function ReportesPage() {
               </option>
             ))}
           </select>
-          <div className="flex items-center gap-1 text-[12px] font-medium bg-white border border-warm-border rounded-lg px-2.5 py-1.5">
-            <span className="msr text-[15px] text-warm-gray">language</span>
+          <div className="flex h-10 min-w-0 items-center gap-1.5 rounded-xl bg-cream-1 max-md:flex-[1_1_40%] px-3 text-[13.5px] font-medium">
+            <span className="msr text-[15px] text-chat-name">language</span>
             <select
               value={siteLocal}
               onChange={(e) => setSiteLocal(e.target.value)}
-              className="outline-none cursor-pointer bg-transparent"
+              className="w-full min-w-0 outline-none cursor-pointer bg-transparent"
             >
               <option value="">{m.todosSitios}</option>
               {sites.map((s) => (
@@ -372,10 +370,9 @@ export default function ReportesPage() {
               ))}
             </select>
           </div>
-        </div>
-      </header>
+      </PageHero>
 
-      <div className="p-4 sm:p-6 flex flex-col gap-5">
+      <div className="mt-4 flex flex-col gap-4">
         {/* KPIs */}
         <div className="grid grid-cols-2 md:grid-cols-3 2xl:grid-cols-6 gap-4">
           <KpiCard
@@ -470,7 +467,7 @@ export default function ReportesPage() {
                   const pct = totalDist > 0 ? (count / totalDist) * 100 : 0;
                   return (
                     <div key={estrellas} className="flex items-center gap-3">
-                      <span className="w-9 flex-none text-[12px] font-semibold text-ink-2 flex items-center gap-0.5 justify-end">
+                      <span className="w-9 flex-none text-[12px] font-semibold text-chat-name flex items-center gap-0.5 justify-end">
                         {estrellas}
                         <span className="msr msr-fill text-[13px] text-[#E3A93C]">star</span>
                       </span>
@@ -483,7 +480,7 @@ export default function ReportesPage() {
                           style={{ width: `${pct}%`, background: SERIE }}
                         />
                       </div>
-                      <span className="w-20 flex-none text-[11.5px] text-warm-gray tabular-nums">
+                      <span className="w-20 flex-none text-[12.5px] text-chat-name tabular-nums">
                         {count} · {Math.round(pct)}%
                       </span>
                     </div>
@@ -511,19 +508,19 @@ export default function ReportesPage() {
         </div>
 
         {/* Desempeño por agente */}
-        <div className="bg-white rounded-card shadow-card border border-cream-3 p-5">
+        <div className="bg-white p-5 rounded-[20px] shadow-[var(--card-shadow)]">
           <div className="flex items-baseline justify-between gap-3 flex-wrap mb-3">
-            <div className="text-[13px] font-bold">{m.tablaTitulo}</div>
+            <div className="text-[15px] font-semibold">{m.tablaTitulo}</div>
             <Link
               href="/configuracion"
-              className="text-[11.5px] font-semibold text-navy hover:underline"
+              className="text-[12.5px] font-semibold text-navy hover:underline"
             >
               {m.editarConfig}
             </Link>
           </div>
           {filasAgentes.length > 0 || (agg?.botResueltas ?? 0) > 0 ? (
             <div className="flex flex-col">
-              <div className="hidden sm:flex items-center gap-3 pb-2 text-[10px] font-bold tracking-wider text-warm-gray-2 uppercase">
+              <div className="hidden sm:flex items-center gap-3 pb-2 text-chat-name text-[13px] font-semibold">
                 <span className="w-8" />
                 <span className="w-[150px] flex-none" />
                 <span className="w-16 flex-none text-right">{m.colResueltas}</span>
@@ -586,12 +583,12 @@ function KpiCard({
       ? m.sinPrevio
       : `${redondeado > 0 ? '+' : ''}${redondeado.toFixed(decimales)}${unidad} ${m.vsAnterior}`;
   return (
-    <div className="bg-white rounded-card shadow-card border border-cream-3 p-4">
+    <div className="bg-white p-4 rounded-[20px] shadow-[var(--card-shadow)]">
       <div className="text-[26px] font-bold leading-tight">{valor}</div>
-      <div className="text-[11.5px] text-warm-gray mt-1">{label}</div>
+      <div className="text-[12.5px] text-chat-name mt-1">{label}</div>
       <div
-        className={`flex items-center gap-1 text-[10.5px] font-medium mt-2 ${
-          redondeado === null ? 'text-warm-gray-3' : positiva ? 'text-ok-dark' : 'text-warm-gray-2'
+        className={`flex items-center gap-1 text-[12px] font-medium mt-2 ${
+          redondeado === null ? 'text-chat-name' : positiva ? 'text-ok-dark' : 'text-chat-name'
         }`}
       >
         <span className="msr text-[13px]">{redondeado === null ? 'remove' : icono}</span>
@@ -603,8 +600,8 @@ function KpiCard({
 
 function ChartCard({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
-    <div className="bg-white rounded-card shadow-card border border-cream-3 p-5">
-      <div className="text-[13px] font-bold mb-2">{titulo}</div>
+    <div className="bg-white p-5 rounded-[20px] shadow-[var(--card-shadow)]">
+      <div className="text-[15px] font-semibold mb-2">{titulo}</div>
       {children}
     </div>
   );
@@ -612,7 +609,7 @@ function ChartCard({ titulo, children }: { titulo: string; children: React.React
 
 function SinDatos({ m }: { m: Msgs }) {
   return (
-    <div className="h-[180px] flex items-center justify-center text-[12px] text-warm-gray-2">
+    <div className="h-[180px] flex items-center justify-center text-[12px] text-chat-name">
       {m.sinDatos}
     </div>
   );
@@ -620,7 +617,7 @@ function SinDatos({ m }: { m: Msgs }) {
 
 function Leyenda({ items }: { items: { color: string; label: string; dash?: boolean }[] }) {
   return (
-    <div className="flex items-center gap-5 mt-2 text-[11px] text-warm-gray flex-wrap">
+    <div className="flex items-center gap-5 mt-2 text-[12px] text-chat-name flex-wrap">
       {items.map((it) => (
         <span key={it.label} className="flex items-center gap-1.5">
           {it.dash ? (
@@ -751,15 +748,15 @@ function FilaAgente({
   pct: number;
 }) {
   return (
-    <div className="flex items-center gap-3 py-2.5 border-b border-cream-3 last:border-b-0">
-      <div className="h-8 w-8 rounded-full flex-none flex items-center justify-center text-[10.5px] font-bold bg-cream-3 text-ink-2">
+    <div className="flex items-center gap-3 py-2.5 last:border-b-0">
+      <div className="h-8 w-8 rounded-full flex-none flex items-center justify-center text-[12px] font-bold bg-cream-3 text-chat-name">
         {iniciales(nombre)}
       </div>
       <div className="w-[150px] flex-none text-[12.5px] font-semibold truncate">{nombre}</div>
-      <div className="w-16 flex-none text-right text-[12px] text-ink-2 tabular-nums hidden sm:block">
+      <div className="w-16 flex-none text-right text-[12px] text-chat-name tabular-nums hidden sm:block">
         {resueltas}
       </div>
-      <div className="w-14 flex-none text-right text-[12px] text-ink-2 tabular-nums hidden sm:block">
+      <div className="w-14 flex-none text-right text-[12px] text-chat-name tabular-nums hidden sm:block">
         {csat != null ? `${csat.toFixed(1)} ★` : '—'}
       </div>
       <div className="flex-1 h-2 rounded-full bg-cream-2 overflow-hidden sm:ml-3">
@@ -786,15 +783,15 @@ function FilaBot({
 }) {
   const pct = utilPct != null ? Math.round(utilPct) : null;
   return (
-    <div className="flex items-center gap-3 py-2.5 bg-ai-bg/40 -mx-2 px-2 rounded-card mt-1">
+    <div className="flex items-center gap-3 py-2.5 bg-ai-bg/40 -mx-2 px-2 rounded-xl mt-1">
       <div className="h-8 w-8 rounded-full flex-none flex items-center justify-center bg-ai-bg text-ai">
         <span className="msr text-[17px]">smart_toy</span>
       </div>
       <div className="w-[150px] flex-none text-[12.5px] font-semibold truncate">{nombre}</div>
-      <div className="w-16 flex-none text-right text-[12px] text-ink-2 tabular-nums hidden sm:block">
+      <div className="w-16 flex-none text-right text-[12px] text-chat-name tabular-nums hidden sm:block">
         {resueltas}
       </div>
-      <div className="w-14 flex-none text-right text-[12px] text-warm-gray-3 hidden sm:block">—</div>
+      <div className="w-14 flex-none text-right text-[12px] text-chat-name hidden sm:block">—</div>
       <div className="flex-1 h-2 rounded-full bg-cream-2 overflow-hidden sm:ml-3">
         {pct != null && (
           <div className="h-full rounded-full" style={{ width: `${pct}%`, background: BOT }} />
@@ -803,7 +800,7 @@ function FilaBot({
       <div className="w-11 flex-none text-right text-[12.5px] font-bold" title={`${votos} votos`}>
         {pct != null ? `${pct}%` : '—'}
       </div>
-      <span className="text-[10px] text-ai font-semibold flex-none hidden md:block">
+      <span className="text-[12px] text-ai font-semibold flex-none hidden md:block">
         {etiquetaUtil}
       </span>
     </div>

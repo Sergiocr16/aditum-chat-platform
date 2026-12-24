@@ -84,7 +84,7 @@ export function EtiquetasTab() {
     <div className="flex flex-col gap-4">
       {/* Selector de sitio */}
       <div className="flex items-center gap-2 flex-wrap">
-        <span className="text-[12px] font-semibold text-warm-gray">{m.sitio}</span>
+        <span className="text-[12px] font-semibold text-chat-name">{m.sitio}</span>
         {sites.map((s) => (
           <button
             key={s.id}
@@ -92,7 +92,7 @@ export function EtiquetasTab() {
             className={`flex items-center gap-1.5 text-[12px] font-semibold px-3 py-1.5 rounded-full border transition-colors ${
               siteId === s.id
                 ? 'bg-navy border-navy text-white'
-                : 'bg-white border-warm-border text-warm-gray hover:border-navy'
+                : 'bg-white border-transparent text-chat-name hover:bg-cream-2'
             }`}
           >
             <span className="msr text-[15px]">{s.data.icono || 'apartment'}</span>
@@ -102,17 +102,17 @@ export function EtiquetasTab() {
       </div>
 
       <Card icon="sell" title={m.titulo} subtitle={m.sub}>
-        <div className="flex flex-col divide-y divide-cream-3">
+        <div className="flex flex-col">
           {tags.map((t) => (
             <TagRow key={t.id} tag={t} m={m} />
           ))}
           {tags.length === 0 && (
-            <div className="py-6 text-center text-[12px] text-warm-gray-2">{m.vacio}</div>
+            <div className="py-6 text-center text-[12px] text-chat-name">{m.vacio}</div>
           )}
         </div>
 
         {/* Alta de etiqueta */}
-        <div className="mt-4 pt-4 border-t border-cream-3 flex items-center gap-2">
+        <div className="mt-4 pt-4 flex items-center gap-2">
           <ColorInput value={color} onChange={setColor} />
           <input
             value={nombre}
@@ -122,12 +122,12 @@ export function EtiquetasTab() {
             }}
             placeholder={m.nombrePh}
             maxLength={24}
-            className="flex-1 border border-warm-border rounded-lg px-3 py-2 text-[13px] text-ink outline-none focus:border-navy bg-white"
+            className="flex-1 border px-3 py-2 text-[13px] text-chat-name outline-none focus:border-navy border-transparent bg-cream-1 rounded-xl"
           />
           <button
             onClick={agregar}
             disabled={!nombre.trim() || !siteId || guardando}
-            className="flex items-center gap-1.5 bg-navy text-white text-[12.5px] font-semibold px-3.5 py-2 rounded-lg disabled:opacity-40 hover:bg-navy-light transition-colors"
+            className="flex items-center gap-1.5 bg-navy text-white text-[12.5px] font-semibold px-3.5 py-2 disabled:opacity-40 hover:bg-navy-light transition-colors rounded-full"
           >
             <span className="msr text-[16px]">add</span>
             {m.agregar}
@@ -165,12 +165,12 @@ function TagRow({ tag, m }: { tag: Row<Tag>; m: Msgs }) {
           if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
         }}
         maxLength={24}
-        className="flex-1 min-w-0 border border-transparent hover:border-warm-border rounded-lg px-2 py-1.5 text-[13px] text-ink outline-none focus:border-navy bg-transparent focus:bg-white transition-colors"
+        className="flex-1 min-w-0 border border-transparent hover:bg-cream-1 rounded-xl px-2 py-1.5 text-[13px] text-chat-name outline-none focus:border-navy bg-transparent focus:bg-white transition-colors"
       />
       <TagChip nombre={tag.data.nombre} color={tag.data.color} />
       {porBorrar ? (
-        <span className="flex items-center gap-1.5 text-[11.5px]">
-          <span className="text-warm-gray">{m.confirmar}</span>
+        <span className="flex items-center gap-1.5 text-[12.5px]">
+          <span className="text-chat-name">{m.confirmar}</span>
           <button
             onClick={() => borrarTag(tag.id)}
             className="font-semibold text-danger hover:underline"
@@ -179,7 +179,7 @@ function TagRow({ tag, m }: { tag: Row<Tag>; m: Msgs }) {
           </button>
           <button
             onClick={() => setPorBorrar(false)}
-            className="font-semibold text-warm-gray hover:underline"
+            className="font-semibold text-chat-name hover:underline"
           >
             {m.no}
           </button>
@@ -188,7 +188,7 @@ function TagRow({ tag, m }: { tag: Row<Tag>; m: Msgs }) {
         <button
           onClick={() => setPorBorrar(true)}
           title={m.borrar}
-          className="msr text-[17px] text-warm-gray-3 hover:text-danger flex-none"
+          className="msr text-[17px] text-chat-name hover:text-danger flex-none"
         >
           delete
         </button>
@@ -201,7 +201,7 @@ function TagRow({ tag, m }: { tag: Row<Tag>; m: Msgs }) {
 function ColorInput({ value, onChange }: { value: string; onChange(v: string): void }) {
   return (
     <label
-      className="h-7 w-7 flex-none rounded-lg border border-warm-border cursor-pointer overflow-hidden relative"
+      className="h-7 w-7 flex-none rounded-full cursor-pointer overflow-hidden relative"
       style={{ backgroundColor: value }}
       title={value}
     >

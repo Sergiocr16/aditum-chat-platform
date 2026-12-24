@@ -22,7 +22,7 @@ demo/           Host-simulator page. scripts/verify-*.mjs headless checks.
 
 - **Shadow DOM isolation:** CSS is imported inline (`styles.css?inline`) and injected into the
   shadow root so host styles never leak in/out. `@font-face` doesn't work inside Shadow DOM, so
-  fonts (Material Symbols Rounded, Instrument Sans) are injected into the host `<head>` instead.
+  fonts (Material Symbols Rounded, and Roboto, the closest to WhatsApp's) are injected into the host `<head>` instead.
 - **Host handshake:** the host encrypts the user identity (AES-256-GCM, 5-min payload) and sets
   `window.AditumChatSettings = { siteId, payload, payloadUrl? }` (with `payloadUrl` the widget
   fetches a FRESH payload at session time — the embedded one expires in 5 min). `widgetSession` (a Cloud Function) decrypts
@@ -40,10 +40,16 @@ demo/           Host-simulator page. scripts/verify-*.mjs headless checks.
 - **Other data.ts APIs:** `sendMessage` (with `replyTo`), `editMessage` (stores `textoAnterior` for
   the "edited" hover), `sendAttachment` (Storage `adjuntos/{convId}/…`, persists the tokened
   download URL), `submitCsat` (`csat/{id}`, 1–5), `subscribeMyCsat` (so a rated conversation never
-  re-prompts), `toggleReaction` (`👍❤️😂😮🙏`), `setTyping`/`subscribeTyping` (**RTDB**,
+  re-prompts), `toggleReaction` (any emoji; the quick ones are `EMOJI_REACTIONS` in shared, and the menu is `ui/MessageMenu.tsx`, twin of the console's), `setTyping`/`subscribeTyping` (**RTDB**,
   `onDisconnect().remove()`, degrades gracefully), `setViewing` (**RTDB presence**
   `presence/{contactId}` — Chat heartbeats it every 45 s while visible so `pushNotify` doesn't
   push a conversation the user is looking at), `markRead`, `toggleMute`, ticket subscriptions.
+- **Bubbles** look like the console's (WhatsApp style): no avatars, a tail (`.ac-pico`) on the first of a run from the
+  same person, the time on the text's last line (`.ac-meta-linea`). The background `ui/chat-fondo.svg` is a copy of
+  `apps/dashboard/public/chat-fondo.svg`, inlined in `widget.js` by the build: keep both equal.
+- **Message box** (`.ac-composer` > `.ac-comp-caja`): like the console's, a card floating over the chat background
+  (`.ac-chat-fondo` wraps thread and box), with quote and file inside it. The emoji picker (`EmojiPicker.tsx`, `.ac-emo`) floats over it and is the twin of
+  the console's: change both. Its emojis and search come from `packages/shared/src/emoji.ts`.
 - **Touch UX (`hover: none`):** the message-actions menu opens by tapping the bubble (the hover
   chevron is hidden); **swiping a bubble right quotes it** (WhatsApp-style; threshold 56px raw,
   0.55 damping, vertical drags stay scrolls) — the reply path for media messages, whose tap opens
@@ -51,6 +57,9 @@ demo/           Host-simulator page. scripts/verify-*.mjs headless checks.
   composer textarea auto-grows up to 120px. Image/PDF attachments open in the in-app `Visor`
   (arrows, keys, swipe); videos stay inline; other files keep the download tile. Quotes of
   attachment-only messages use `messagePreview` ("📷 Foto").
+- **What opens** (`irAVistaInicial` in App.tsx, for the bubble and the host's `open()`): the chat with unread messages, else the
+  agent conversation if one isn't resolved, else the home. On desktop the wide panel is 1320×840 at most by default; the user can
+  drag its free edges and the split between columns, or hide the left column while a chat is open (`ui/PanelSize.tsx`, kept in the host page's localStorage).
 - **Welcome / auto-reply** is server-side (`functions/welcome.ts`); the widget just renders those
   first messages. Launcher button text/icon and the AI chip come from `session.widgetConfig`.
 - **Branding from config:** `--ac-primary` (color), `--ac-accent`, and `--ac-bubble`

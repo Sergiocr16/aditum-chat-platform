@@ -4,10 +4,14 @@
 
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import type { Contact, Idioma } from '@aditum-chat/shared';
-import { formatTicketNumber, ticketStatusLabels } from '@aditum-chat/shared';
+import type { Contact, Idioma, Ticket } from '@aditum-chat/shared';
 import { useAuth } from '@/lib/auth';
+import { PageHero } from '@/components/PageHero';
+import { capitalizar, PanelProfile, PanelSection, TicketCard } from '@/components/PanelLista';
 import { useSiteFilter } from '@/components/Shell';
+import { TicketDetailModal } from '@/components/TicketDetailModal';
+import { useT } from '@/lib/i18n';
+import { usePanelFixed, useSectionOptions, useSectionView } from '@/lib/nav';
 import {
   ensureAgentConversation,
   fmtRelativo,
@@ -22,7 +26,7 @@ import { useClients, useContactConversations, useContacts } from '@/lib/data-con
 const M = {
   es: {
     titulo: 'Contactos',
-    dirAuto: 'Directorio automático',
+    guardados: 'Contactos guardados',
     dirAutoHint: 'Los contactos se guardan automáticamente al escribir por el chat',
     todosClientes: 'Todos los clientes',
     todosSitios: 'Todos los sitios',
@@ -46,7 +50,7 @@ const M = {
   },
   en: {
     titulo: 'Contacts',
-    dirAuto: 'Automatic directory',
+    guardados: 'Saved contacts',
     dirAutoHint: 'Contacts are saved automatically when they write through the chat',
     todosClientes: 'All clients',
     todosSitios: 'All sites',
@@ -77,7 +81,10 @@ export default function ContactosPage() {
   const router = useRouter();
   const { siteId: siteGlobal } = useSiteFilter();
 
-  const [clientId, setClientId] = useState('');
+  // Con el panel del menú fijo, el cliente se elige ahí.
+  const [clientId, setClientId] = useSectionView('/contactos');
+  const panelFijo = usePanelFixed();
+  const t = useT();
   const [siteLocal, setSiteLocal] = useState('');
   const [rol, setRol] = useState('');
   const [busqueda, setBusqueda] = useState('');
@@ -94,6 +101,17 @@ export default function ContactosPage() {
   });
   const clients = useClients();
   const sites = useSites();
+  const todosLosClientes = t('nav.op.contactosTodos');
+  useSectionOptions(
+    '/contactos',
+    useMemo(
+      () => [
+        { value: '', icon: 'group', label: todosLosClientes },
+        ...clients.map((c) => ({ value: c.id, icon: 'apartment', label: c.data.nombre })),
+      ],
+      [clients, todosLosClientes],
+    ),
+  );
 
   const siteNombre = useMemo(
     () => Object.fromEntries(sites.map((s) => [s.id, s.data.nombre])),
@@ -134,119 +152,93 @@ export default function ContactosPage() {
 
   return (
     <div className="flex h-full">
-      <section className="flex-1 min-w-0 flex flex-col">
-        <header className="px-5 pt-4 pb-3 border-b border-warm-border bg-white">
-          <div className="flex items-center gap-3 flex-wrap">
-            <h1 className="text-[15px] font-bold">
-              {m.titulo}{' '}
-              <span className="text-warm-gray font-medium">
-                · {todos.length.toLocaleString(idioma === 'es' ? 'es-CR' : 'en-US')}
-              </span>
-            </h1>
-            <span
-              title={m.dirAutoHint}
-              className="flex items-center gap-1 text-[10.5px] font-semibold bg-info-bg text-navy px-2.5 py-1 rounded-full cursor-default"
-            >
-              <span className="msr text-[13px]">sync</span>
-              {m.dirAuto}
-            </span>
-            <span className="text-[11px] text-warm-gray-2 hidden xl:inline">{m.dirAutoHint}</span>
-          </div>
-
-          <div className="flex items-center gap-2 mt-3 flex-wrap">
-            <select
-              value={clientId}
-              onChange={(e) => setClientId(e.target.value)}
-              className="text-[12px] font-medium bg-white border border-warm-border rounded-lg px-2.5 py-1.5 outline-none cursor-pointer"
-            >
-              <option value="">{m.todosClientes}</option>
-              {clients.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.data.nombre}
-                </option>
-              ))}
-            </select>
-
-            <div className="flex items-center gap-1 text-[12px] font-medium bg-white border border-warm-border rounded-lg px-2.5 py-1.5">
-              <span className="msr text-[15px] text-warm-gray">language</span>
-              <select
-                value={siteLocal}
-                onChange={(e) => setSiteLocal(e.target.value)}
-                className="outline-none cursor-pointer bg-transparent"
-              >
-                <option value="">
-                  {siteGlobal ? (siteNombre[siteGlobal] ?? siteGlobal) : m.todosSitios}
-                </option>
-                {sites.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.data.nombre}
+      <div className="tb-page min-w-0 flex-1">
+        <div className="mb-5">
+          <PageHero icon="group" title={m.titulo} detail={m.dirAutoHint} />
+        </div>
+        <section className="tb-card">
+          <h2 className="tb-card-title">
+            {m.guardados}
+            <span className="tb-count">{todos.length.toLocaleString(idioma === 'es' ? 'es-CR' : 'en-US')}</span>
+          </h2>
+          <div className="tb-toolbar">
+            {!panelFijo && (
+              <Filtro label={m.todosClientes} value={clientId} onChange={setClientId}>
+                {clients.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.data.nombre}
                   </option>
                 ))}
-              </select>
-            </div>
-
-            <select
-              value={rol}
-              onChange={(e) => setRol(e.target.value)}
-              className="text-[12px] font-medium bg-white border border-warm-border rounded-lg px-2.5 py-1.5 outline-none cursor-pointer"
+              </Filtro>
+            )}
+            <Filtro
+              label={siteGlobal ? (siteNombre[siteGlobal] ?? siteGlobal) : m.todosSitios}
+              value={siteLocal}
+              onChange={setSiteLocal}
             >
-              <option value="">{m.todosRoles}</option>
-              {roles.map((r) => (
-                <option key={r} value={r}>
-                  {r}
+              {sites.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.data.nombre}
                 </option>
               ))}
-            </select>
-
-            <div className="flex items-center gap-1.5 flex-1 min-w-[180px] max-w-[320px] bg-white border border-warm-border rounded-lg px-2.5 py-1.5">
-              <span className="msr text-[15px] text-warm-gray">search</span>
+            </Filtro>
+            <Filtro label={m.todosRoles} value={rol} onChange={setRol}>
+              {roles.map((r) => (
+                <option key={r} value={r}>
+                  {capitalizar(r)}
+                </option>
+              ))}
+            </Filtro>
+            <div className="tb-search">
+              <span aria-hidden className="msr">
+                search
+              </span>
               <input
                 value={busqueda}
                 onChange={(e) => setBusqueda(e.target.value)}
                 placeholder={m.buscar}
-                className="flex-1 min-w-0 text-[12px] outline-none bg-transparent placeholder:text-warm-gray-3"
+                aria-label={m.buscar}
               />
             </div>
           </div>
-        </header>
-
-        <div className="flex-1 overflow-auto">
-          <table className="w-full min-w-[680px] text-left">
-            <thead className="sticky top-0 bg-cream-1 z-10">
-              <tr className="text-[9.5px] font-bold tracking-wider text-warm-gray-2 border-b border-warm-border">
-                <th className="px-5 py-2.5">{m.colContacto.toUpperCase()}</th>
-                <th className="px-3 py-2.5">{m.colCliente.toUpperCase()}</th>
-                <th className="px-3 py-2.5">{m.colSitio.toUpperCase()}</th>
-                <th className="px-3 py-2.5">{m.colActividad.toUpperCase()}</th>
-                <th className="px-3 py-2.5">{m.colActividadDetalle.toUpperCase()}</th>
-                <th className="px-3 py-2.5" />
-              </tr>
-            </thead>
-            <tbody>
-              {filtrados.map((c) => (
-                <ContactRow
-                  key={c.id}
-                  contact={c}
-                  activo={c.id === selId}
-                  siteNombre={siteNombre[c.data.siteId] ?? c.data.siteId.replace(/-/g, ' ')}
-                  clientNombre={
-                    c.data.clientId ? (clientNombre[c.data.clientId] ?? c.data.clientId) : '—'
-                  }
-                  m={m}
-                  onSelect={() => setSelId(c.id === selId ? null : c.id)}
-                  onConversar={() => void conversar(c)}
-                />
-              ))}
-            </tbody>
-          </table>
-          {filtrados.length === 0 && (
-            <div className="p-8 text-sm text-warm-gray-2 text-center">
-              <span className="msr text-[36px] block mb-2 text-warm-gray-3">group</span>
+          {filtrados.length === 0 ? (
+            <div className="tb-empty">
+              <span aria-hidden className="msr">
+                group
+              </span>
               {m.sinResultados}
             </div>
+          ) : (
+            <table className="tb-table tb-plain">
+              <thead>
+                <tr>
+                  <th>{m.colContacto}</th>
+                  <th>{m.colCliente}</th>
+                  <th>{m.colSitio}</th>
+                  <th>{m.colActividad}</th>
+                  {!sel && <th>{m.colActividadDetalle}</th>}
+                  {!sel && <th className="tb-actions" />}
+                </tr>
+              </thead>
+              <tbody>
+                {filtrados.map((c) => (
+                  <ContactRow
+                    key={c.id}
+                    contact={c}
+                    activo={c.id === selId}
+                    corta={!!sel}
+                    siteNombre={siteNombre[c.data.siteId] ?? capitalizar(c.data.siteId)}
+                    clientNombre={c.data.clientId ? (clientNombre[c.data.clientId] ?? c.data.clientId) : '—'}
+                    m={m}
+                    onSelect={() => setSelId(c.id === selId ? null : c.id)}
+                    onConversar={() => void conversar(c)}
+                  />
+                ))}
+              </tbody>
+            </table>
           )}
-        </div>
-      </section>
+        </section>
+      </div>
 
       {sel && (
         <>
@@ -258,7 +250,7 @@ export default function ContactosPage() {
           />
           <ContactPanel
             contact={sel}
-            siteNombre={siteNombre[sel.data.siteId] ?? sel.data.siteId.replace(/-/g, ' ')}
+            siteNombre={siteNombre[sel.data.siteId] ?? capitalizar(sel.data.siteId)}
             idioma={idioma}
             m={m}
             onClose={() => setSelId(null)}
@@ -275,6 +267,7 @@ type Msgs = (typeof M)[Idioma];
 function ContactRow({
   contact,
   activo,
+  corta,
   siteNombre,
   clientNombre,
   m,
@@ -283,6 +276,8 @@ function ContactRow({
 }: {
   contact: Row<Contact>;
   activo: boolean;
+  /** Next to the open panel, which already has what the last two columns say. */
+  corta: boolean;
   siteNombre: string;
   clientNombre: string;
   m: Msgs;
@@ -291,61 +286,69 @@ function ContactRow({
 }) {
   const c = contact.data;
   return (
-    <tr
-      onClick={onSelect}
-      className={`border-b border-cream-3 cursor-pointer transition-colors ${
-        activo ? 'bg-info-bg' : 'bg-white hover:bg-cream-0'
-      }`}
-    >
-      <td className="px-5 py-3">
-        <div className="flex items-center gap-2.5">
-          <div className="h-8 w-8 rounded-full flex-none flex items-center justify-center text-[10.5px] font-bold bg-cream-3 text-ink-2">
+    <tr onClick={onSelect} className={activo ? '[&>td]:!bg-navy/5' : ''}>
+      <td className="tb-main">
+        <div className="tb-item">
+          <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-navy/10 text-[13px] font-semibold text-navy">
             {iniciales(c.nombre)}
-          </div>
-          <div className="min-w-0">
-            <div className="text-[13px] font-semibold truncate">{c.nombre}</div>
-            {c.email && <div className="text-[11px] text-warm-gray truncate">{c.email}</div>}
-          </div>
+          </span>
+          <span className="tb-item-text">
+            <span className="tb-item-name">{c.nombre}</span>
+            {c.email && <span className="tb-item-meta [overflow-wrap:anywhere]">{c.email}</span>}
+          </span>
         </div>
       </td>
-      <td className="px-3 py-3 text-[12px] text-ink-2">{clientNombre}</td>
-      <td className="px-3 py-3">
-        <span className="text-[8.5px] font-bold tracking-wider bg-tag-blue-bg text-navy px-1.5 py-0.5 rounded whitespace-nowrap">
-          {siteNombre.toUpperCase()}
-        </span>
-      </td>
-      <td className="px-3 py-3 text-[11.5px] text-warm-gray whitespace-nowrap">
-        {fmtRelativo(c.lastActivity)}
-      </td>
-      <td className="px-3 py-3 text-[11.5px] text-warm-gray whitespace-nowrap">
+      <td data-label={m.colCliente}>{clientNombre}</td>
+      <td data-label={m.colSitio}>{siteNombre}</td>
+      <td data-label={m.colActividad}>{fmtRelativo(c.lastActivity)}</td>
+      {!corta && (
+      <>
+      <td data-label={m.colActividadDetalle}>
         {c.conversacionesCount ?? 0} {m.conversaciones} · {c.ticketsCount ?? 0} {m.tickets}
       </td>
-      <td className="px-3 py-3">
-        <div className="flex items-center gap-1 justify-end pr-2">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onConversar();
-            }}
-            className="flex items-center gap-1 text-[11px] font-semibold text-navy border border-warm-border rounded-full px-2.5 py-1 hover:bg-info-bg transition-colors"
-          >
-            <span className="msr text-[13px]">chat</span>
-            {m.conversar}
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onSelect();
-            }}
-            className="text-warm-gray-2 hover:text-ink p-1"
-            aria-label="Ver información"
-            title="Ver información"
-          >
-            <span className="msr text-[17px]">more_horiz</span>
-          </button>
-        </div>
+      <td className="tb-actions">
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onConversar();
+          }}
+          className="inline-flex h-9 items-center gap-1.5 rounded-full bg-navy/10 px-3.5 text-[13px] font-semibold text-navy transition-colors hover:bg-navy/20"
+        >
+          <span aria-hidden className="msr text-[17px]">
+            chat
+          </span>
+          {m.conversar}
+        </button>
       </td>
+      </>
+      )}
     </tr>
+  );
+}
+
+function Filtro({
+  label,
+  value,
+  onChange,
+  children,
+}: {
+  /** What no choice means, like "All sites". */
+  label: string;
+  value: string;
+  onChange(v: string): void;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="tb-select">
+      <select value={value} onChange={(e) => onChange(e.target.value)} aria-label={label}>
+        <option value="">{label}</option>
+        {children}
+      </select>
+      <span aria-hidden className="msr">
+        expand_more
+      </span>
+    </div>
   );
 }
 
@@ -367,63 +370,48 @@ function ContactPanel({
   const c = contact.data;
   const convs = useContactConversations(contact.id);
   const tickets = useContactTickets(contact.id);
+  const [ticket, setTicket] = useState<Row<Ticket> | null>(null);
 
   return (
-    <aside className="fixed inset-y-0 right-0 z-40 w-full max-w-sm shadow-2xl lg:static lg:z-auto lg:max-w-none lg:w-[300px] lg:shadow-none flex-none border-l border-warm-border bg-white overflow-y-auto">
+    <aside className="chat-card-side fixed inset-y-0 right-0 z-40 w-full max-w-sm flex-none overflow-y-auto bg-white pb-6 shadow-2xl lg:static lg:z-auto lg:w-[320px]">
       {/* Franja plum tras el status bar del teléfono (texto iOS en blanco). */}
       <div className="lg:hidden bg-navy-deep h-[env(safe-area-inset-top)]" />
-      <div className="p-4 border-b border-cream-3">
-        <div className="flex items-start gap-3">
-          <div className="h-11 w-11 rounded-full flex-none flex items-center justify-center text-[13px] font-bold bg-cream-3 text-ink-2">
-            {iniciales(c.nombre)}
-          </div>
-          <div className="flex-1 min-w-0">
-            <div className="text-[14px] font-bold truncate">{c.nombre}</div>
-            {c.email && <div className="text-[11.5px] text-warm-gray truncate">{c.email}</div>}
-          </div>
-          <button onClick={onClose} className="text-warm-gray-2 hover:text-ink" title={m.cerrar}>
-            <span className="msr text-[18px]">close</span>
-          </button>
-        </div>
-        <div className="flex gap-1.5 mt-2.5 flex-wrap">
-          {c.rol && (
-            <span className="text-[9px] font-bold tracking-wide bg-cream-2 text-ink-2 px-1.5 py-0.5 rounded">
-              {c.rol.toUpperCase()}
-            </span>
-          )}
-          <span className="text-[9px] font-bold tracking-wide bg-tag-blue-bg text-navy px-1.5 py-0.5 rounded">
-            {siteNombre.toUpperCase()}
-          </span>
-        </div>
+      <div className="relative">
+        <PanelProfile
+          avatar={iniciales(c.nombre)}
+          nombre={c.nombre}
+          detalle={c.email}
+          chips={[...(c.rol ? [capitalizar(c.rol)] : []), siteNombre]}
+        />
+        <button
+          onClick={onClose}
+          title={m.cerrar}
+          aria-label={m.cerrar}
+          className="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full text-chat-name hover:bg-black/5"
+        >
+          <span className="msr text-[22px]">close</span>
+        </button>
+      </div>
+      <div className="px-4 pt-5">
         <button
           onClick={onConversar}
-          className="w-full mt-3 flex items-center justify-center gap-1.5 bg-navy text-white text-[12.5px] font-semibold rounded-lg px-3 py-2 hover:bg-navy-light transition-colors"
+          className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-navy px-4 text-[14px] font-semibold text-white transition-colors hover:bg-navy-light"
         >
-          <span className="msr text-[15px]">chat</span>
+          <span aria-hidden className="msr text-[18px]">chat</span>
           {m.iniciarConversacion}
         </button>
       </div>
 
-      <div className="p-4 border-b border-cream-3">
-        <div className="flex items-center gap-1.5 text-[9.5px] font-bold tracking-wider text-warm-gray-2 mb-2">
-          <span className="msr text-[13px]">forum</span>
-          {m.convRecientes.toUpperCase()}
-        </div>
-        {convs.length === 0 && (
-          <div className="text-[11.5px] text-warm-gray-2">{m.sinConversaciones}</div>
-        )}
+      <PanelSection title={m.convRecientes} count={convs.length || undefined}>
+        {convs.length === 0 && <div className="text-[13px] text-chat-name">{m.sinConversaciones}</div>}
         <div className="flex flex-col gap-2">
           {convs.map((cv) => (
-            <div key={cv.id} className="rounded-card bg-cream-0 border border-cream-3 px-2.5 py-2">
+            <div key={cv.id} className="rounded-2xl bg-cream-1 px-3 py-2.5 text-chat-name">
               <div className="flex items-baseline gap-2">
-                <span className="text-[11.5px] font-semibold truncate flex-1">
-                  {cv.data.clientNombre ?? siteNombre}
-                </span>
-                <span className="text-[10px] text-warm-gray-2 flex-none">
-                  {fmtRelativo(cv.data.updatedAt)}
-                </span>
+                <span className="flex-1 truncate text-[13.5px] font-medium">{cv.data.clientNombre ?? siteNombre}</span>
+                <span className="flex-none text-[12px]">{fmtRelativo(cv.data.updatedAt)}</span>
               </div>
-              <div className="text-[11px] text-warm-gray truncate mt-0.5">
+              <div className="mt-0.5 truncate text-[12.5px]">
                 {cv.data.lastMessage
                   ? `${cv.data.lastMessage.senderNombre ? cv.data.lastMessage.senderNombre.split(' ')[0] + ': ' : ''}${cv.data.lastMessage.texto}`
                   : '—'}
@@ -431,28 +419,17 @@ function ContactPanel({
             </div>
           ))}
         </div>
-      </div>
+      </PanelSection>
 
-      <div className="p-4">
-        <div className="flex items-center gap-1.5 text-[9.5px] font-bold tracking-wider text-warm-gray-2 mb-2">
-          <span className="msr text-[13px]">confirmation_number</span>
-          {m.ticketsSec.toUpperCase()}
-        </div>
-        {tickets.length === 0 && <div className="text-[11.5px] text-warm-gray-2">{m.sinTickets}</div>}
-        <div className="flex flex-col gap-1.5">
+      <PanelSection title={m.ticketsSec} count={tickets.length || undefined}>
+        {tickets.length === 0 && <div className="text-[13px] text-chat-name">{m.sinTickets}</div>}
+        <div className="flex flex-col gap-2">
           {tickets.map((tk) => (
-            <div key={tk.id} className="flex items-center gap-2 text-[11.5px]">
-              <span className="font-mono font-semibold text-warm-gray flex-none">
-                {formatTicketNumber(tk.data.numero)}
-              </span>
-              <span className="truncate flex-1">{tk.data.asunto}</span>
-              <span className="text-[9px] font-bold text-warm-gray-2 flex-none">
-                {ticketStatusLabels[idioma][tk.data.estado]}
-              </span>
-            </div>
+            <TicketCard key={tk.id} tk={tk} idioma={idioma} onClick={() => setTicket(tk)} />
           ))}
         </div>
-      </div>
+      </PanelSection>
+      {ticket && <TicketDetailModal ticket={ticket} onClose={() => setTicket(null)} />}
     </aside>
   );
 }
