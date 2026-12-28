@@ -217,6 +217,7 @@ export const ConversationView = forwardRef<
     texto: string;
     senderNombre: string;
   } | null>(null);
+  // `convId_msgId`: the automatic messages have the same id in every conversation of the thread.
   const [menuMsg, setMenuMsg] = useState<string | null>(null);
   const [editando, setEditando] = useState<{ convId: string; msgId: string; texto: string } | null>(
     null,
@@ -828,8 +829,12 @@ export const ConversationView = forwardRef<
                     grupo={grupo}
                     dataConvId={dataConvId}
                     selfId={agent?.uid ?? ''}
-                    menuAbierto={menuMsg === f.msg.id}
-                    onMenu={() => setMenuMsg((prev) => (prev === f.msg.id ? null : f.msg.id))}
+                    menuAbierto={menuMsg === `${f.convId}_${f.msg.id}`}
+                    onMenu={() =>
+                      setMenuMsg((prev) =>
+                        prev === `${f.convId}_${f.msg.id}` ? null : `${f.convId}_${f.msg.id}`,
+                      )
+                    }
                     onReaccion={(emoji) =>
                       agent && toggleReaction(f.convId, f.msg.id, emoji, agent.uid, md.reacciones)
                     }
@@ -1301,11 +1306,6 @@ function ModoRespuesta({ modo, onModo }: { modo: 'responder' | 'nota'; onModo(m:
   );
 }
 
-/** Stable ref callback, so it scrolls once when the menu opens and not on every render. */
-function mostrarMenu(el: HTMLDivElement | null) {
-  el?.scrollIntoView({ block: 'nearest' });
-}
-
 /** Where a conversation was resolved: just the check, and a click shows or hides the text. */
 function MarcaResuelta({ texto }: { texto: string }) {
   const [abierta, setAbierta] = useState(false);
@@ -1508,12 +1508,14 @@ function Burbuja({
     acciones.push({
       icono: 'reply',
       texto: t('msg.responder'),
-      onClick: () =>
+      onClick: () => {
+        onMenu?.();
         onResponder({
           messageId: msgId ?? '',
           texto: m.texto || resumenAdjunto(m),
           senderNombre: m.sender.nombre,
-        }),
+        });
+      },
     });
   }
   if (m.texto) {
@@ -1608,6 +1610,7 @@ function Burbuja({
         <button
           type="button"
           aria-label="Opciones"
+          data-flecha
           onClick={() => onMenu?.()}
           className="absolute z-10 top-1 right-1 h-5 w-5 rounded-full bg-inherit text-[#667781] opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:hidden flex items-center justify-center transition-opacity"
         >
@@ -1618,8 +1621,7 @@ function Burbuja({
             idioma={idioma}
             t={t}
             propio={own}
-            // On the last messages it would open below the visible part of the chat.
-            alMostrar={mostrarMenu}
+            ancla={() => burbujaRef.current}
             onReaccion={(emoji) => onReaccion?.(emoji)}
             onClose={() => onMenu?.()}
             acciones={acciones}

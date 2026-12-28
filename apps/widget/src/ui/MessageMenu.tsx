@@ -1,6 +1,6 @@
-import { useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Idioma } from '@aditum-chat/shared';
-import { EMOJI_REACTIONS } from '@aditum-chat/shared';
+import { EMOJI_REACTIONS, placeMessageMenu } from '@aditum-chat/shared';
 import { EmojiPicker } from './EmojiPicker';
 
 export interface MessageAction {
@@ -14,6 +14,7 @@ export interface MessageAction {
 /**
  * A message's menu, like WhatsApp's: a pill with the quick reactions and, below it, the actions.
  * "+" and "React" swap them for the emoji picker, to react with any other one.
+ * It floats over the whole chat, so opening it never moves the chat; a click outside or Escape closes it.
  * The console's twin is apps/dashboard/src/components/MessageMenu.tsx: keep them alike.
  */
 export function MessageMenu({
@@ -21,7 +22,7 @@ export function MessageMenu({
   t,
   propio,
   acciones,
-  alMostrar,
+  ancla,
   onReaccion,
   onClose,
 }: {
@@ -29,12 +30,12 @@ export function MessageMenu({
   t(
     key: 'msg.reaccionar' | 'msg.masEmojis' | 'emoji.buscar' | 'emoji.recientes' | 'emoji.vacio',
   ): string;
-  /** On one's own messages it hangs from the right edge. */
+  /** On one's own messages it opens towards the left. */
   propio: boolean;
   /** Reply and copy first: "React" goes after the first two, as in WhatsApp. */
   acciones: MessageAction[];
-  /** Called with the menu when it opens and when it grows, to scroll it into view. */
-  alMostrar(el: HTMLDivElement | null): void;
+  /** The message's bubble, which the menu opens next to. */
+  ancla(): HTMLElement | null;
   onReaccion(emoji: string): void;
   onClose(): void;
 }) {
@@ -44,6 +45,51 @@ export function MessageMenu({
     onClose();
     onReaccion(emoji);
   };
+
+  // Before painting, so it never shows somewhere else first. The picker is taller: measured again.
+  useLayoutEffect(() => {
+    const colocar = () => {
+      const menu = menuRef.current;
+      const burbuja = ancla();
+      if (!menu || !burbuja) return;
+      const chat = menu.closest('.ac-chat')?.getBoundingClientRect();
+      const hilo = burbuja.closest('.ac-chat-body')?.getBoundingClientRect();
+      if (!chat || !hilo) return;
+      // Hidden on touch screens, where it has no size.
+      const flecha = burbuja.querySelector('[data-flecha]')?.getBoundingClientRect();
+      const { left, top } = placeMessageMenu({
+        bubble: burbuja.getBoundingClientRect(),
+        arrow: flecha?.width ? flecha : null,
+        menu: { width: menu.offsetWidth, height: menu.offsetHeight },
+        // The thread goes on 30px behind the message box.
+        thread: { top: hilo.top, bottom: hilo.bottom - 30, left: hilo.left, right: hilo.right },
+        frame: chat,
+        own: propio,
+      });
+      menu.style.left = `${left - chat.left}px`;
+      menu.style.top = `${top - chat.top}px`;
+    };
+    colocar();
+    // A phone's keyboard, when searching an emoji, only resizes the visual viewport.
+    window.addEventListener('resize', colocar);
+    window.visualViewport?.addEventListener('resize', colocar);
+    return () => {
+      window.removeEventListener('resize', colocar);
+      window.visualViewport?.removeEventListener('resize', colocar);
+    };
+    // `ancla` is a new function on every render, for the same bubble.
+  }, [eligiendo]);
+
+  const cerrar = useRef(onClose);
+  cerrar.current = onClose;
+  useEffect(() => {
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') cerrar.current();
+    };
+    document.addEventListener('keydown', tecla);
+    return () => document.removeEventListener('keydown', tecla);
+  }, []);
+
   const items: MessageAction[] = [
     ...acciones.slice(0, 2),
     { icono: 'mood', texto: t('msg.reaccionar'), onClick: () => setEligiendo(true) },
@@ -51,52 +97,47 @@ export function MessageMenu({
   ];
 
   return (
-    <div
-      ref={menuRef}
-      class={`ac-mm ${propio ? 'ac-mm-propio' : ''}`}
-      onClick={(e) => e.stopPropagation()}
-      onDblClick={(e) => e.stopPropagation()}
-      // Scrolling the emojis isn't swiping the bubble to quote it.
-      onTouchStart={(e) => e.stopPropagation()}
-    >
-      {eligiendo ? (
-        <div key="emojis" ref={alMostrar}>
-          <EmojiPicker
-            idioma={idioma}
-            textos={{ buscar: t('emoji.buscar'), recientes: t('emoji.recientes'), vacio: t('emoji.vacio') }}
-            ancla={menuRef}
-            enMenu
-            onPick={reaccionar}
-            onClose={onClose}
-          />
-        </div>
-      ) : (
-        <div key="menu" ref={alMostrar} class="ac-mm-cuerpo">
-          <div class="ac-mm-emojis">
-            {EMOJI_REACTIONS.map((e) => (
-              <button key={e} type="button" aria-label={e} onClick={() => reaccionar(e)}>
-                {e}
-              </button>
-            ))}
-            <button
-              type="button"
-              aria-label={t('msg.masEmojis')}
-              title={t('msg.masEmojis')}
-              onClick={() => setEligiendo(true)}
-            >
-              <span class="ac-icon">add</span>
-            </button>
+    <div class="ac-mm-fondo" onClick={onClose}>
+      <div ref={menuRef} class="ac-mm" onClick={(e) => e.stopPropagation()}>
+        {eligiendo ? (
+          <div key="emojis">
+            <EmojiPicker
+              idioma={idioma}
+              textos={{ buscar: t('emoji.buscar'), recientes: t('emoji.recientes'), vacio: t('emoji.vacio') }}
+              ancla={menuRef}
+              enMenu
+              onPick={reaccionar}
+              onClose={onClose}
+            />
           </div>
-          <div class="ac-mm-lista">
-            {items.map((a) => (
-              <button key={a.icono} type="button" class={a.aparte ? 'ac-mm-aparte' : undefined} onClick={a.onClick}>
-                <span class="ac-icon">{a.icono}</span>
-                {a.texto}
+        ) : (
+          <div key="menu" class="ac-mm-cuerpo">
+            <div class="ac-mm-emojis">
+              {EMOJI_REACTIONS.map((e) => (
+                <button key={e} type="button" aria-label={e} onClick={() => reaccionar(e)}>
+                  {e}
+                </button>
+              ))}
+              <button
+                type="button"
+                aria-label={t('msg.masEmojis')}
+                title={t('msg.masEmojis')}
+                onClick={() => setEligiendo(true)}
+              >
+                <span class="ac-icon">add</span>
               </button>
-            ))}
+            </div>
+            <div class="ac-mm-lista">
+              {items.map((a) => (
+                <button key={a.icono} type="button" class={a.aparte ? 'ac-mm-aparte' : undefined} onClick={a.onClick}>
+                  <span class="ac-icon">{a.icono}</span>
+                  {a.texto}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

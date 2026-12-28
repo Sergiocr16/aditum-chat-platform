@@ -354,13 +354,10 @@ select.bg-transparent {
 }
 
 /* A message's menu and reactions. Same styles in apps/widget/src/ui/styles.css (.ac-mm). */
-.mm { position: absolute; z-index: 20; top: 24px; left: 0; cursor: default; pointer-events: none; }
-.mm-propio { left: auto; right: 0; }
-/* Scrolled into view, it stays clear of the message box. */
-.mm > div { scroll-margin-bottom: 38px; pointer-events: auto; }
-.mm::after { content: ''; display: block; height: 38px; }
-.mm-cuerpo { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
-.mm-propio .mm-cuerpo { align-items: flex-end; }
+/* Over everything and see-through: it catches the click that closes the menu, which MessageMenu places. */
+.mm-fondo { position: fixed; inset: 0; z-index: 60; cursor: default; }
+.mm { position: absolute; top: 0; left: 0; width: max-content; }
+.mm-cuerpo { display: flex; flex-direction: column; align-items: center; gap: 5px; }
 .mm-cuerpo button { border: 0; background: none; padding: 0; cursor: pointer; font-family: inherit; color: var(--color-chat-name); }
 .mm-emojis, .mm-lista {
   background: #fff;
@@ -389,7 +386,7 @@ select.bg-transparent {
   content: ''; position: absolute; top: -6px; left: 6px; right: 6px; border-top: 1px solid rgba(11, 20, 26, 0.12);
 }
 /* The full picker, inside the menu instead of over the message box. */
-.mm .emo { position: static; width: min(348px, calc(100vw - 48px)); height: 360px; }
+.mm .emo { position: static; width: min(348px, calc(100vw - 48px)); height: min(360px, calc(100dvh - 16px)); }
 /* Reactions hang from the bubble's lower edge. */
 .mm-reacciones {
   position: absolute; z-index: 1; top: calc(100% - 5px); left: 8px;

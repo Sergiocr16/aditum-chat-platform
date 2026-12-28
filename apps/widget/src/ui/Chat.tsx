@@ -374,6 +374,7 @@ export function Chat({
   const [draft, setDraft] = useState('');
   const [replyTo, setReplyTo] = useState<Fila | null>(null);
   const [editando, setEditando] = useState<Fila | null>(null);
+  // `convId_msgId`: the automatic messages have the same id in every conversation of the thread.
   const [menuMsg, setMenuMsg] = useState<string | null>(null);
   const [typingNames, setTypingNames] = useState<string[]>([]);
   const [csatEnviados, setCsatEnviados] = useState<Set<string>>(new Set());
@@ -945,6 +946,8 @@ export function Chat({
 
   const mostrarChips = !grupo && estado === 'bot' && filas.length <= 1;
 
+  const filaMenu = menuMsg ? filas.find((f) => `${f.convId}_${f.msg.id}` === menuMsg) : undefined;
+
   return (
     <div class="ac-chat" onDragEnter={onDragOverChat} onDragOver={onDragOverChat}>
       {dragging && (
@@ -963,6 +966,63 @@ export function Chat({
             </div>
           </div>
         </div>
+      )}
+      {/* Out of the thread, so it floats over the message box too. */}
+      {filaMenu && (
+        <MessageMenu
+          idioma={session.idioma}
+          t={t}
+          propio={filaMenu.msg.data.sender.id === session.contactId}
+          ancla={() =>
+            bodyRef.current?.querySelector<HTMLElement>(`[data-clave="${CSS.escape(menuMsg!)}"]`) ?? null
+          }
+          onReaccion={(emoji) =>
+            void toggleReaction(fb, session, filaMenu.convId, filaMenu.msg.id, emoji, filaMenu.msg.data.reacciones)
+          }
+          onClose={() => setMenuMsg(null)}
+          acciones={[
+            {
+              icono: 'reply',
+              texto: t('msg.responder'),
+              onClick: () => {
+                setReplyTo(filaMenu);
+                setEditando(null);
+                setMenuMsg(null);
+                // Foco inmediato en el input para responder de una vez.
+                requestAnimationFrame(() => inputRef.current?.focus());
+              },
+            },
+            ...(filaMenu.msg.data.texto
+              ? [
+                  {
+                    icono: 'content_copy',
+                    texto: t('msg.copiar'),
+                    onClick: () => {
+                      setMenuMsg(null);
+                      void navigator.clipboard?.writeText(filaMenu.msg.data.texto);
+                    },
+                  },
+                ]
+              : []),
+            ...(filaMenu.msg.data.sender.id === session.contactId &&
+            filaMenu.msg.data.tipoContenido === 'texto' &&
+            filaMenu.convId === activa?.id
+              ? [
+                  {
+                    icono: 'edit',
+                    texto: t('msg.editar'),
+                    onClick: () => {
+                      setEditando(filaMenu);
+                      setReplyTo(null);
+                      setDraft(filaMenu.msg.data.texto);
+                      setMenuMsg(null);
+                      requestAnimationFrame(() => inputRef.current?.focus());
+                    },
+                  },
+                ]
+              : []),
+          ]}
+        />
       )}
       <div class="ac-chat-header">
         {inicioHeader}
@@ -1051,6 +1111,7 @@ export function Chat({
             fila.convId === activa?.id &&
             (!filas[i - 1] || filas[i - 1].convId !== fila.convId);
           const m = fila.msg;
+          const clave = `${fila.convId}_${m.id}`;
           const prev = filas[i - 1];
           const next = filas[i + 1];
           const cambioConv = prev && prev.convId !== fila.convId;
@@ -1173,7 +1234,8 @@ export function Chat({
                   <div
                     class={`ac-burbuja ${own ? 'ac-burbuja-own' : ''} ${continua ? '' : 'ac-pico'}`}
                     data-msgid={m.id}
-                    onDblClick={() => setMenuMsg(menuMsg === m.id ? null : m.id)}
+                    data-clave={clave}
+                    onDblClick={() => setMenuMsg(menuMsg === clave ? null : clave)}
                     onClick={(e) => {
                       if (swipeReciente.current) {
                         swipeReciente.current = false;
@@ -1186,7 +1248,7 @@ export function Chat({
                         !(e.target as HTMLElement).closest('a, button')
                       ) {
                         e.stopPropagation();
-                        setMenuMsg(menuMsg === m.id ? null : m.id);
+                        setMenuMsg(menuMsg === clave ? null : clave);
                       }
                     }}
                     onTouchStart={(e) => swipeStart(e.currentTarget as HTMLElement, e.touches[0])}
@@ -1196,10 +1258,11 @@ export function Chat({
                   >
                     <button
                       class="ac-msg-mas"
+                      data-flecha
                       aria-label="Opciones"
                       onClick={(e) => {
                         e.stopPropagation();
-                        setMenuMsg(menuMsg === m.id ? null : m.id);
+                        setMenuMsg(menuMsg === clave ? null : clave);
                       }}
                     >
                       <span class="ac-icon">expand_more</span>
@@ -1279,58 +1342,6 @@ export function Chat({
                         toggleReaction(fb, session, fila.convId, m.id, emoji, m.data.reacciones)
                       }
                     />
-                    {menuMsg === m.id && (
-                      <MessageMenu
-                        idioma={session.idioma}
-                        t={t}
-                        propio={own}
-                        alMostrar={mostrarMenu}
-                        onReaccion={(emoji) =>
-                          void toggleReaction(fb, session, fila.convId, m.id, emoji, m.data.reacciones)
-                        }
-                        onClose={() => setMenuMsg(null)}
-                        acciones={[
-                          {
-                            icono: 'reply',
-                            texto: t('msg.responder'),
-                            onClick: () => {
-                              setReplyTo(fila);
-                              setEditando(null);
-                              setMenuMsg(null);
-                              // Foco inmediato en el input para responder de una vez.
-                              requestAnimationFrame(() => inputRef.current?.focus());
-                            },
-                          },
-                          ...(m.data.texto
-                            ? [
-                                {
-                                  icono: 'content_copy',
-                                  texto: t('msg.copiar'),
-                                  onClick: () => {
-                                    setMenuMsg(null);
-                                    void navigator.clipboard?.writeText(m.data.texto);
-                                  },
-                                },
-                              ]
-                            : []),
-                          ...(own && m.data.tipoContenido === 'texto' && esActiva
-                            ? [
-                                {
-                                  icono: 'edit',
-                                  texto: t('msg.editar'),
-                                  onClick: () => {
-                                    setEditando(fila);
-                                    setReplyTo(null);
-                                    setDraft(m.data.texto);
-                                    setMenuMsg(null);
-                                    requestAnimationFrame(() => inputRef.current?.focus());
-                                  },
-                                },
-                              ]
-                            : []),
-                        ]}
-                      />
-                    )}
                   </div>
                 </div>
               )}
@@ -1776,15 +1787,6 @@ function CsatCard({
       )}
     </div>
   );
-}
-
-/** On the last messages the menu opens below the visible part of the chat: scroll the chat
- *  (and never the host page, as scrollIntoView could). Stable, so it runs once per opening. */
-function mostrarMenu(el: HTMLDivElement | null) {
-  const body = el?.closest('.ac-chat-body');
-  if (!el || !body) return;
-  const falta = el.getBoundingClientRect().bottom - body.getBoundingClientRect().bottom + 48;
-  if (falta > 0) body.scrollTop += falta;
 }
 
 function iniciales(nombre: string): string {

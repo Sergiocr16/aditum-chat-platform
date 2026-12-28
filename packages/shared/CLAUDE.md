@@ -20,6 +20,7 @@ The shared source of truth for the data model, design system, and i18n. `"type":
   **No teal.**
 - **`emoji.ts`** — emoji picker data for both apps: categories, search by name (es/en, no accents) and recents
   (localStorage). `emojiData.ts` is generated from `emojibase-data`; it weighs about 37 KB gzipped in `widget.js`.
+- **`menuPosition.ts`** — `placeMessageMenu`: where a message's menu opens (down or up), for the console and the widget.
 - **`schedule.ts`** — business-hours types/helpers.
 - **`index.ts`** — barrel; also exports `formatTicketNumber` (`#TK-0042`),
   `contactIdFor(siteId, externalId)` = `${siteId}_${externalId}`,
