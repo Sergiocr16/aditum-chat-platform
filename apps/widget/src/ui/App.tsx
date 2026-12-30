@@ -269,6 +269,37 @@ export function App({ settings, onReady, emit }: Props) {
     setTicketSel(null);
   }
 
+  // Un clic fuera del panel lo cierra. Se decide al soltar: arrastrar (seleccionar texto de la página,
+  // cambiar el tamaño del panel) o desplazar con el dedo no cuenta como clic.
+  const cerrarRef = useRef(cerrarPanel);
+  cerrarRef.current = cerrarPanel;
+  useEffect(() => {
+    if (!openPanel) return;
+    let inicio: { x: number; y: number } | null = null;
+    const alPresionar = (e: PointerEvent) => {
+      const dentro = e
+        .composedPath()
+        .some((n) => n instanceof Element && (n.classList.contains('ac-panel') || n.classList.contains('ac-bubble')));
+      const enBarra = e.clientX >= document.documentElement.clientWidth; // la barra de desplazamiento
+      inicio = e.button === 0 && !dentro && !enBarra ? { x: e.clientX, y: e.clientY } : null;
+    };
+    const alSoltar = (e: PointerEvent) => {
+      if (inicio && Math.hypot(e.clientX - inicio.x, e.clientY - inicio.y) < 8) cerrarRef.current();
+      inicio = null;
+    };
+    const alCancelar = () => {
+      inicio = null;
+    };
+    window.addEventListener('pointerdown', alPresionar, true);
+    window.addEventListener('pointerup', alSoltar, true);
+    window.addEventListener('pointercancel', alCancelar, true);
+    return () => {
+      window.removeEventListener('pointerdown', alPresionar, true);
+      window.removeEventListener('pointerup', alSoltar, true);
+      window.removeEventListener('pointercancel', alCancelar, true);
+    };
+  }, [openPanel]);
+
   /** Dónde abre el widget: el chat con no leídos, si no la conversación abierta con un agente, si no el inicio. */
   function irAVistaInicial() {
     const unreadBot = directaBot?.data.unread?.[contactId] ?? 0;
@@ -335,7 +366,7 @@ export function App({ settings, onReady, emit }: Props) {
   const amplio = esEscritorio ? view !== 'inicio' || tamano.narrow : enChat || view === 'tickets';
 
   return (
-    <div class={`ac-root ac-${posicion} ${openPanel ? 'ac-abierto' : ''}`} style={`--ac-primary:${color};--ac-accent:${accent};--ac-bubble:${colorBurbuja};--ac-kb:${keyboardInset}px`}>
+    <div class={`ac-root ac-${posicion} ${openPanel ? 'ac-abierto' : ''} ${openPanel && esEscritorio && view !== 'inicio' ? 'ac-boton-arriba' : ''}`} style={`--ac-primary:${color};--ac-accent:${accent};--ac-bubble:${colorBurbuja};--ac-kb:${keyboardInset}px`}>
       {openPanel && esEscritorio && (
         <div
           ref={tamano.panelRef}

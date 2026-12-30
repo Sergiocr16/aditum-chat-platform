@@ -50,7 +50,8 @@ export function usePanelSize(anchoredRight: boolean) {
     const room = anchoredRight ? box.right - 12 : window.innerWidth - box.left - 12;
     // The home on its own only takes the narrow panel's size.
     const maxW = panel.querySelector('.ac-escritorio-solo') ? Math.min(room, TWO_COLUMNS - 1) : room;
-    const maxH = box.bottom - 12;
+    // Same limit as the CSS height: the bubble needs its room whether it's below the panel or above it.
+    const maxH = (panel.parentElement?.getBoundingClientRect().bottom ?? box.bottom) - 90;
     const clamp = (v: number, lo: number, hi: number) => Math.round(Math.max(Math.min(lo, hi), Math.min(hi, v)));
     let next = size;
     const move = (ev: PointerEvent) => {

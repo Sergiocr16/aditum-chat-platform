@@ -160,6 +160,9 @@ interface Props {
   onIrTicket?(ticketId: string): void;
 }
 
+/** Unsent text and file per chat: closing the panel unmounts it, and a click outside can be an accident. */
+const borradores = new Map<string, { texto: string; archivo: File | null }>();
+
 export function Chat({
   fb,
   session,
@@ -371,7 +374,8 @@ export function Chat({
   }, [grupo, modo, convsCargadas, activa?.data.escaladoAt, activa?.data.escaladoA]);
 
   // --- Estado de UI del chat.
-  const [draft, setDraft] = useState('');
+  const claveBorrador = `${session.contactId}:${tipo}:${modo}`;
+  const [draft, setDraft] = useState(() => borradores.get(claveBorrador)?.texto ?? '');
   const [replyTo, setReplyTo] = useState<Fila | null>(null);
   const [editando, setEditando] = useState<Fila | null>(null);
   // `convId_msgId`: the automatic messages have the same id in every conversation of the thread.
@@ -475,8 +479,16 @@ export function Chat({
   const [showEmoji, setShowEmoji] = useState(false);
 
   // --- WhatsApp-style staged attachment: pick → preview + caption → send as one message.
-  const [pendingFile, setPendingFile] = useState<File | null>(null);
+  const [pendingFile, setPendingFile] = useState<File | null>(
+    () => borradores.get(claveBorrador)?.archivo ?? null,
+  );
   const [uploading, setUploading] = useState(false);
+  useEffect(() => {
+    if (editando) return; // the box holds a sent message's text, not a draft
+    // A file on its way isn't a draft anymore, or reopening would offer to send it twice.
+    if (uploading || (!draft && !pendingFile)) borradores.delete(claveBorrador);
+    else borradores.set(claveBorrador, { texto: draft, archivo: pendingFile });
+  }, [claveBorrador, draft, pendingFile, uploading, editando]);
   const [attachError, setAttachError] = useState<string | null>(null);
   const attachErrorTimer = useRef<number | null>(null);
   // Drag & drop de adjuntos sobre la ventana del chat.

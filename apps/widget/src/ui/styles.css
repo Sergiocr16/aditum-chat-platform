@@ -45,6 +45,9 @@
   left: var(--ac-off-x); bottom: var(--ac-off-y); align-items: flex-start;
 }
 
+/* Desktop, with a chat or ticket open: the panel drops to the corner and the close button goes above it. */
+.ac-boton-arriba { flex-direction: column-reverse; }
+
 .ac-icon {
   font-family: "Material Symbols Rounded";
   font-weight: normal;
