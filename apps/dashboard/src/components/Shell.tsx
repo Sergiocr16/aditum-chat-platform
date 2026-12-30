@@ -7,7 +7,7 @@ import { CHATS_SECTION, NavViewsProvider } from '@/lib/nav';
 import { type MainNavProps, MobileNav, NavRail } from './MainNav';
 import { NavPanel } from './NavPanel';
 import { useMediaQuery } from './ResizeHandle';
-import { toDate, useConversations, useSites } from '@/lib/data';
+import { toDate, useConversations, useSites, withoutParkedBots } from '@/lib/data';
 import { playNotificationSound } from '@/lib/sound';
 import {
   deshabilitarPush,
@@ -85,7 +85,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
   // Conversaciones del sitio (global): alimenta el aviso sonoro en cualquier
   // página y el chip de no-leídos junto a "Inbox".
   const convsGlobal = useConversations(siteId, 'todas', agent?.uid ?? '_');
-  const inboxUnread = convsGlobal.filter((c) => (c.data.unread?.agentes ?? 0) > 0).length;
+  const enEspera = useConversations(siteId, 'esperando', agent?.uid ?? '_');
+  const inboxUnread = withoutParkedBots(convsGlobal, enEspera).filter(
+    (c) => (c.data.unread?.agentes ?? 0) > 0,
+  ).length;
   const vistosRef = useRef<Map<string, number> | null>(null);
   useEffect(() => {
     if (convsGlobal.length === 0) return;

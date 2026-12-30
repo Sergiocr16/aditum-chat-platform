@@ -128,7 +128,8 @@ which repository is production's. Without it the code index stops syncing and th
   header (`setWaitingOnCustomer`, stamps `waitingSince`); it stays ACTIVE (same segment, still in
   the thread/widget `[bot,open,pending]` queries) but leaves the inbox working filters (Todas/Mías/
   Sin asignar/Equipos only list `[bot,open]`) — it shows only under "En espera" until the customer
-  replies. The customer's next message reopens it via the
+  replies. The contact's live bot conversation leaves with it (`withoutParkedBots`, console only: the doc
+  isn't touched) unless something newer than `waitingSince` happens in the bot chat. The customer's next message reopens it via the
   `reopenOnCustomerReply` trigger (`functions/waiting.ts`) — contacts can't write `estado`. With no
   reply, `slaEngine` auto-resolves it after `settings/sla.autoResolveWaitingHours` (default 24,
   0 = off; category `sin_respuesta`, `resueltaPor:'sistema'`); an agent message restarts the window.

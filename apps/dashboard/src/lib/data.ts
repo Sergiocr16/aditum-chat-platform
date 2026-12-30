@@ -106,6 +106,30 @@ export function useConversations(siteId: string | null, filtro: InboxFiltro, uid
 }
 
 /**
+ * Drops the live bot conversations of contacts whose agent conversation is
+ * waiting on the customer: the bot one never closes by itself, so it would keep
+ * a parked contact in the working queue. It counts again once something newer
+ * than the parking happens in it (the customer went back to the bot).
+ */
+export function withoutParkedBots(
+  rows: Row<Conversation>[],
+  waiting: Row<Conversation>[],
+): Row<Conversation>[] {
+  const parkedAt = new Map<string, number>();
+  for (const { data } of waiting) {
+    if (data.tipo !== 'directa' || !data.contactId) continue;
+    // Null while the server confirms the timestamp: it was parked just now.
+    const since = toDate(data.waitingSince)?.getTime() ?? Infinity;
+    parkedAt.set(data.contactId, Math.max(since, parkedAt.get(data.contactId) ?? 0));
+  }
+  return rows.filter(({ data }) => {
+    if (data.subcanal !== 'bot' || data.estado !== 'bot' || !data.contactId) return true;
+    const since = parkedAt.get(data.contactId);
+    return since === undefined || (toDate(data.lastMessage?.at)?.getTime() ?? 0) > since;
+  });
+}
+
+/**
  * Inbox row after collapsing a contact's channel docs (bot + agente) into one:
  * the freshest doc represents the contact, unread is summed across its docs.
  */

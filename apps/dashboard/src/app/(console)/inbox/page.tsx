@@ -16,6 +16,7 @@ import {
   useConversations,
   useDoc,
   useSites,
+  withoutParkedBots,
   type InboxFiltro,
   type InboxRow,
 } from '@/lib/data';
@@ -60,6 +61,7 @@ export default function InboxPage() {
   }, []);
 
   const convs = useConversations(siteId, filtro, agent?.uid ?? '_');
+  const enEspera = useConversations(siteId, 'esperando', agent?.uid ?? '_');
   const sites = useSites();
   const siteNombre = useMemo(
     () => Object.fromEntries(sites.map((s) => [s.id, s.data.nombre])),
@@ -70,7 +72,7 @@ export default function InboxPage() {
   // bot doc AND a live agent doc); registry-style filters stay one row per doc.
   const filas = useMemo<InboxRow[]>(() => {
     const colapsar = filtro === 'todas' || filtro === 'mias' || filtro === 'sin_asignar';
-    if (colapsar) return collapseByContact(convs);
+    if (colapsar) return collapseByContact(withoutParkedBots(convs, enEspera));
     if (filtro === 'resueltas') {
       // One row per chat, its most recent resolved segment: resolving again
       // must not stack rows. Bot cycles live under the Bot filter (the
@@ -83,7 +85,7 @@ export default function InboxPage() {
       unreadTotal: c.data.unread?.agentes ?? 0,
       botVivo: false,
     }));
-  }, [convs, filtro]);
+  }, [convs, enEspera, filtro]);
 
   const abiertas = filas.filter((r) => r.conv.data.estado !== 'resolved').length;
   // La selección puede venir de fuera de la lista filtrada (ej. "Ver conversación
